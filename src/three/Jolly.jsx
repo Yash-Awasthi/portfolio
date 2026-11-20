@@ -13,8 +13,8 @@ const FURRY = ['Body', 'ArmL', 'ArmR', 'LegL', 'LegR'];
 const DRAW_BASE = { LegL: 0, LegR: 0, Body: 100, ArmL: 200, ArmR: 200 };
 
 const ROOT = new THREE.Color(0.46, 0.34, 0.25);
-const TIP = new THREE.Color(0.70, 0.55, 0.42);
-const SKIN = new THREE.Color(0.84, 0.60, 0.42);
+const TIP = new THREE.Color(0.7, 0.55, 0.42);
+const SKIN = new THREE.Color(0.84, 0.6, 0.42);
 const BLUSH = new THREE.Color(0.8, 0.36, 0.33);
 
 // Shared by every shell: per-bone fur lag, the paws pressing in, and the clock for wind and breath.
@@ -156,7 +156,10 @@ diffuseColor.a = furA;
 
 function furMaterial(layer) {
   const m = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0, envMapIntensity: 0.18, toneMapped: false });
-  if (layer > 0) { m.transparent = true; m.depthWrite = false; }
+  if (layer > 0) {
+    m.transparent = true;
+    m.depthWrite = false;
+  }
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, {
       uLayer: { value: layer },
@@ -169,7 +172,9 @@ function furMaterial(layer) {
       uTip: { value: TIP },
       ...FUR_U,
     });
-    s.vertexShader = FUR_VERT_HEAD + s.vertexShader.replace('#include <skinning_vertex>', '#include <skinning_vertex>\n' + FUR_VERT_BODY);
+    s.vertexShader =
+      FUR_VERT_HEAD +
+      s.vertexShader.replace('#include <skinning_vertex>', '#include <skinning_vertex>\n' + FUR_VERT_BODY);
     s.fragmentShader = FUR_FRAG_HEAD + s.fragmentShader.replace('#include <map_fragment>', FUR_FRAG_BODY);
   };
   m.customProgramCacheKey = () => 'jolly-fur';
@@ -177,7 +182,15 @@ function furMaterial(layer) {
 }
 
 function skinMaterial() {
-  const m = new THREE.MeshPhysicalMaterial({ color: SKIN, toneMapped: false, envMapIntensity: 0.4, roughness: 0.55, sheen: 0.4, sheenRoughness: 0.6, sheenColor: new THREE.Color(1, 0.85, 0.75) });
+  const m = new THREE.MeshPhysicalMaterial({
+    color: SKIN,
+    toneMapped: false,
+    envMapIntensity: 0.4,
+    roughness: 0.55,
+    sheen: 0.4,
+    sheenRoughness: 0.6,
+    sheenColor: new THREE.Color(1, 0.85, 0.75),
+  });
   m.userData.joy = { value: 0 };
   m.userData.blush = { value: 0 };
   m.onBeforeCompile = (s) => {
@@ -202,7 +215,12 @@ diffuseColor.rgb = mix(diffuseColor.rgb, uBlush, blush) * mix(mix(0.55, 0.95, uJ
   return m;
 }
 
-const EYE = new THREE.MeshStandardMaterial({ color: '#030303', toneMapped: false, envMapIntensity: 0, roughness: 0.45 });
+const EYE = new THREE.MeshStandardMaterial({
+  color: '#030303',
+  toneMapped: false,
+  envMapIntensity: 0,
+  roughness: 0.45,
+});
 const GLINT = new THREE.MeshBasicMaterial({ color: '#ffffff', toneMapped: false });
 const MOUTH = new THREE.MeshBasicMaterial({ color: '#1a1412', side: THREE.DoubleSide });
 const MOUTH_LINE = new THREE.Color('#1a1412');
@@ -218,10 +236,34 @@ function setMorph(mesh, name, v) {
 
 const BUBBLE = new THREE.MeshStandardMaterial({ color: '#fbf7f2', roughness: 0.6, toneMapped: false });
 const BUBBLE_PUFFS = [
-  [0.5, 2.28, 0.2, 0.045], [0.62, 2.44, 0.2, 0.07], [0.86, 2.66, 0.18, 0.13], [1.02, 2.72, 0.16, 0.12], [0.94, 2.82, 0.16, 0.11],
+  [0.5, 2.28, 0.2, 0.045],
+  [0.62, 2.44, 0.2, 0.07],
+  [0.86, 2.66, 0.18, 0.13],
+  [1.02, 2.72, 0.16, 0.12],
+  [0.94, 2.82, 0.16, 0.11],
 ];
 const BLINK_EVERY = [2.5, 5.5];
-const SPRING = { base: [95, 13], runX: [400, 40], say: [40, 10], joy: [60, 11], blus: [30, 11], ooh: [200, 22], pout: [120, 16], lid: [300, 35], squi: [200, 24], eyeX: [220, 22], eyeY: [220, 22], head: [130, 16], hand: [60, 8.5], bubb: [18, 8], squa: [300, 14], root: [45, 9], lift: [70, 9], legR: [160, 15], legL: [160, 15] };
+const SPRING = {
+  base: [95, 13],
+  runX: [400, 40],
+  say: [40, 10],
+  joy: [60, 11],
+  blus: [30, 11],
+  ooh: [200, 22],
+  pout: [120, 16],
+  lid: [300, 35],
+  squi: [200, 24],
+  eyeX: [220, 22],
+  eyeY: [220, 22],
+  head: [130, 16],
+  hand: [60, 8.5],
+  bubb: [18, 8],
+  squa: [300, 14],
+  root: [45, 9],
+  lift: [70, 9],
+  legR: [160, 15],
+  legL: [160, 15],
+};
 const Q = new THREE.Quaternion();
 const E = new THREE.Euler();
 const P = new THREE.Vector3();
@@ -256,7 +298,9 @@ function build(source, animations, shells) {
       s.bind(src.skeleton, src.bindMatrix);
       s.boundingBox = src.boundingBox;
       s.boundingSphere = src.boundingSphere;
-      s.position.copy(src.position); s.quaternion.copy(src.quaternion); s.scale.copy(src.scale);
+      s.position.copy(src.position);
+      s.quaternion.copy(src.quaternion);
+      s.scale.copy(src.scale);
       s.frustumCulled = false;
       // the arms draw after the body and the body after the legs, or body fur shows through arm fur
       s.renderOrder = i + DRAW_BASE[name];
@@ -279,9 +323,24 @@ function build(source, animations, shells) {
   for (const name of ['root', 'spine', 'head', 'arm_R', 'hand_R', 'arm_L', 'hand_L', 'leg_R', 'leg_L']) {
     const bone = nodes[name];
     const parent = bone.parent.getWorldQuaternion(new THREE.Quaternion());
-    rig[name] = { bone, rest: bone.quaternion.clone(), anim: bone.quaternion.clone(), mix: bone.quaternion.clone(), mixPos: bone.position.clone(), mixScale: bone.scale.clone(), parent, parentInv: parent.clone().invert(), pos: bone.position.clone(), animPos: bone.position.clone(), animScale: bone.scale.clone() };
+    rig[name] = {
+      bone,
+      rest: bone.quaternion.clone(),
+      anim: bone.quaternion.clone(),
+      mix: bone.quaternion.clone(),
+      mixPos: bone.position.clone(),
+      mixScale: bone.scale.clone(),
+      parent,
+      parentInv: parent.clone().invert(),
+      pos: bone.position.clone(),
+      animPos: bone.position.clone(),
+      animScale: bone.scale.clone(),
+    };
   }
-  for (const [side, sx] of [['R', 1], ['L', -1]]) {
+  for (const [side, sx] of [
+    ['R', 1],
+    ['L', -1],
+  ]) {
     rig['chain' + side] = {
       s: nodes['arm_' + side].getWorldPosition(new THREE.Vector3()),
       e: nodes['hand_' + side].getWorldPosition(new THREE.Vector3()),
@@ -290,7 +349,9 @@ function build(source, animations, shells) {
   }
   const fur = furRig(nodes);
   const mixer = new THREE.AnimationMixer(scene);
-  for (const c of animations) if (import.meta.env.DEV && Math.abs(c.duration - CLIPS[c.name]) > 0.02) console.warn('clip length', c.name, c.duration);
+  for (const c of animations)
+    if (import.meta.env.DEV && Math.abs(c.duration - CLIPS[c.name]) > 0.02)
+      console.warn('clip length', c.name, c.duration);
   const clips = Object.fromEntries(animations.map((c) => [c.name, mixer.clipAction(c)]));
   return { scene, nodes, rig, face, mixer, clips, fur, touchable: proxies(nodes) };
 }
@@ -319,7 +380,17 @@ function furRig(nodes) {
   const rest = sum.map((p, i) => p.divideScalar(Math.max(wt[i], 1e-6)));
   const idx = (b) => skeleton.bones.indexOf(nodes[b]);
   FUR_U.uArm.value = [idx('arm_R'), idx('hand_R'), idx('arm_L'), idx('hand_L')];
-  return { skeleton, bindMatrix, bindMatrixInverse, rest, now: rest.map((p) => p.clone()), q: null, v: rest.map(() => new THREE.Vector3()), hands: [idx('hand_R'), idx('hand_L')], arms: [idx('arm_R'), idx('arm_L')] };
+  return {
+    skeleton,
+    bindMatrix,
+    bindMatrixInverse,
+    rest,
+    now: rest.map((p) => p.clone()),
+    q: null,
+    v: rest.map(() => new THREE.Vector3()),
+    hands: [idx('hand_R'), idx('hand_L')],
+    arms: [idx('arm_R'), idx('arm_L')],
+  };
 }
 
 const FM = new THREE.Matrix4();
@@ -327,7 +398,9 @@ const FV = new THREE.Vector3();
 function moveFur(fur, dt, pressR, pressL, t) {
   const { skeleton, bindMatrix, bindMatrixInverse, rest, now } = fur;
   for (let i = 0; i < rest.length; i++) {
-    FM.multiplyMatrices(skeleton.bones[i].matrixWorld, skeleton.boneInverses[i]).premultiply(bindMatrixInverse).multiply(bindMatrix);
+    FM.multiplyMatrices(skeleton.bones[i].matrixWorld, skeleton.boneInverses[i])
+      .premultiply(bindMatrixInverse)
+      .multiply(bindMatrix);
     now[i].copy(rest[i]).applyMatrix4(FM);
   }
   fur.q ??= now.map((p) => p.clone());
@@ -373,7 +446,9 @@ function reachFor(rig, side, target, w) {
   const cosA = (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d);
   POLE.set(side === 'R' ? 1 : -1, -0.6, -0.3);
   const up = V2.copy(POLE).addScaledVector(dir, -POLE.dot(dir)).normalize();
-  const elbow = V3.copy(c.s).addScaledVector(dir, l1 * cosA).addScaledVector(up, l1 * Math.sqrt(Math.max(0, 1 - cosA * cosA)));
+  const elbow = V3.copy(c.s)
+    .addScaledVector(dir, l1 * cosA)
+    .addScaledVector(up, l1 * Math.sqrt(Math.max(0, 1 - cosA * cosA)));
   const paw = V2.copy(c.s).addScaledVector(dir, d);
   QA.setFromUnitVectors(V1.subVectors(c.e, c.s).normalize(), elbow.clone().sub(c.s).normalize());
   const rest2 = V1.subVectors(c.w, c.e).normalize().applyQuaternion(QA);
@@ -418,7 +493,15 @@ export function Jolly({ calm }) {
   const { scene: source, animations } = useGLTF(URL);
   const group = useRef();
   const bubble = useRef();
-  const model = useMemo(() => build(source, animations, Array.from({ length: SHELLS + 1 }, (_, i) => furMaterial(i / SHELLS))), [source, animations]);
+  const model = useMemo(
+    () =>
+      build(
+        source,
+        animations,
+        Array.from({ length: SHELLS + 1 }, (_, i) => furMaterial(i / SHELLS)),
+      ),
+    [source, animations],
+  );
   const live = useRef(null);
   const gl = useThree((st) => st.gl);
   const get = useThree((st) => st.get);
@@ -434,7 +517,31 @@ export function Jolly({ calm }) {
       on = false;
     };
   }, [gl, get, stage, model]);
-  const mind = useRef({ nx: 0, ny: 0, touch: null, lastMove: 0, clicks: 0, clickAt: null, moved: false, clicked: false, tx: 100, press: null, grab: null, dragged: false, turning: 0, touchUntil: 0, ndc: new THREE.Vector2(), cur: null, blinkAt: 2, t0: null, view: 1, wave: [], hold: null, live: new Set(), fade: 0.3 });
+  const mind = useRef({
+    nx: 0,
+    ny: 0,
+    touch: null,
+    lastMove: 0,
+    clicks: 0,
+    clickAt: null,
+    moved: false,
+    clicked: false,
+    tx: 100,
+    press: null,
+    grab: null,
+    dragged: false,
+    turning: 0,
+    touchUntil: 0,
+    ndc: new THREE.Vector2(),
+    cur: null,
+    blinkAt: 2,
+    t0: null,
+    view: 1,
+    wave: [],
+    hold: null,
+    live: new Set(),
+    fade: 0.3,
+  });
   useLayoutEffect(() => {
     live.current = model;
   }, [model]);
@@ -446,7 +553,9 @@ export function Jolly({ calm }) {
     const stageEl = () => document.getElementById('hero-jolly');
     const toStage = (x, y) => {
       const r = stageEl()?.getBoundingClientRect();
-      return r && { nx: (x - (r.left + r.width / 2)) / (r.height / 2), ny: (y - (r.top + r.height / 2)) / (r.height / 2), r };
+      return (
+        r && { nx: (x - (r.left + r.width / 2)) / (r.height / 2), ny: (y - (r.top + r.height / 2)) / (r.height / 2), r }
+      );
     };
     const locate = (e) => {
       const p = toStage(e.clientX, e.clientY);
@@ -566,7 +675,11 @@ export function Jolly({ calm }) {
       // a paw that reached in to touch is not itself a new touch
       if (found?.startsWith('wave') && REACHING.has(m.touch)) found = m.touch;
       // a touch lingers briefly so a quick pass still plays the reaction
-      if (found) { m.touch = found; m.touchUntil = t + 0.7; m.touchSide = group.current.worldToLocal(P.copy(hit.point)).x < 0 ? 'L' : 'R'; }
+      if (found) {
+        m.touch = found;
+        m.touchUntil = t + 0.7;
+        m.touchSide = group.current.worldToLocal(P.copy(hit.point)).x < 0 ? 'L' : 'R';
+      }
       // a resting pointer keeps its touch even if the pose slides the part out from under it
       if (m.moved) m.over = !!hit;
       if (m.clicked && hit) {
@@ -630,7 +743,11 @@ export function Jolly({ calm }) {
     }
     // weights are faded by hand: three's own fades stall on a finished clip, which then never lets go
     for (const a of m.live) {
-      const w = THREE.MathUtils.clamp(a.getEffectiveWeight() + ((a === m.action ? 1 : -1) * Math.min(dt, 0.1)) / m.fade, 0, 1);
+      const w = THREE.MathUtils.clamp(
+        a.getEffectiveWeight() + ((a === m.action ? 1 : -1) * Math.min(dt, 0.1)) / m.fade,
+        0,
+        1,
+      );
       a.setEffectiveWeight(w);
       if (w === 0 && a !== m.action) {
         a.stop();
@@ -708,10 +825,12 @@ export function Jolly({ calm }) {
     live.current.scene.updateMatrixWorld();
     moveFur(live.current.fur, Math.min(dt, 0.1), p.ikR_w, p.ikL_w, t);
     bubble.current.visible = p.bubble > 0.02;
-    bubble.current.children.forEach((c, i) => c.scale.setScalar(THREE.MathUtils.clamp(p.bubble * 1.6 - i * 0.15, 0, 1) * BUBBLE_PUFFS[i][3]));
+    bubble.current.children.forEach((c, i) =>
+      c.scale.setScalar(THREE.MathUtils.clamp(p.bubble * 1.6 - i * 0.15, 0, 1) * BUBBLE_PUFFS[i][3]),
+    );
     if (t > m.blinkAt) m.blinkAt = t + BLINK_EVERY[0] + Math.random() * (BLINK_EVERY[1] - BLINK_EVERY[0]);
     const blink = Math.min(1, Math.abs(m.blinkAt - BLINK_EVERY[0] - t - 0.07) / 0.07 + 0.08);
-        const joy = THREE.MathUtils.clamp(p.joy, 0, 1);
+    const joy = THREE.MathUtils.clamp(p.joy, 0, 1);
     const ooh = THREE.MathUtils.clamp(p.ooh, 0, 1);
     const squint = THREE.MathUtils.clamp(p.squint, 0, 1);
     const pout = THREE.MathUtils.clamp(p.pout, 0, 1);
@@ -730,7 +849,9 @@ export function Jolly({ calm }) {
       // the face curves away to the sides, so a sideways glance also sinks the eye back onto the surface
       const rest = face.rest[n];
       const dx = (p.eyeX + (sac.x + Math.sin(t * 9) * 0.02) * look) * 0.024;
-      nodes[n].position.copy(rest).add(P.set(dx, (p.eyeY + sac.y * look + Math.sin(t * 7.3) * 0.02) * 0.02, -Math.sign(rest.x) * 0.45 * dx));
+      nodes[n].position
+        .copy(rest)
+        .add(P.set(dx, (p.eyeY + sac.y * look + Math.sin(t * 7.3) * 0.02) * 0.02, -Math.sign(rest.x) * 0.45 * dx));
     }
     const c01 = (v) => THREE.MathUtils.clamp(v, 0, 1);
     const happy = squint * (1 - ooh);
@@ -794,4 +915,7 @@ export function Jolly({ calm }) {
   );
 }
 
-useGLTF.preload(URL);
+// 1.4 MB of decoration: fetch it only once the browser is idle, never ahead of the first paint.
+const idle = (fn) =>
+  window.requestIdleCallback ? window.requestIdleCallback(fn, { timeout: 2500 }) : setTimeout(fn, 1500);
+idle(() => useGLTF.preload(URL));

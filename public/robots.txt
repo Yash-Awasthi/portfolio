@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
 
+Sitemap: /sitemap.xml
+
 # Machine-readable CV: /cv.json  (summary for LLMs: /llms.txt)

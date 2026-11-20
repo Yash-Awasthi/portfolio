@@ -1,7 +1,9 @@
-import { Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Component, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { View, PerspectiveCamera } from '@react-three/drei';
+import { canRender3D } from './support';
+import { useLite } from '../lib/lite';
 
 // A buffer past the GPU's limits is silently shrunk and every View lands off its box (zooming far
 // out does this), so the pixel ratio drops to keep it under 4096² pixels and 8192 a side.
@@ -11,28 +13,62 @@ const pixelRatio = () => {
   return Math.min(Math.max(window.devicePixelRatio, 2), 2.5, 4096 / Math.sqrt(w * h), 8192 / Math.max(w, h));
 };
 
-// One WebGL context for the whole site; every 3D spot is a View drawn into it.
+// A driver that refuses a context throws while the canvas mounts; without this the whole page (hero
+// text included) would unmount with it.
+class Guard extends Component {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
+
+// One WebGL context for the whole site; every 3D spot is a View drawn into it. It is created only
+// once the browser is idle and only where a context can exist, so it never delays the first paint and
+// a browser without WebGL still gets the whole page.
 export function Stage() {
+  const [live, setLive] = useState(false);
   const [dpr, setDpr] = useState(pixelRatio);
   useEffect(() => {
     const on = () => setDpr(pixelRatio());
     window.addEventListener('resize', on);
-    return () => window.removeEventListener('resize', on);
+    const up = () => setLive(canRender3D());
+    const id = window.requestIdleCallback ? window.requestIdleCallback(up, { timeout: 2500 }) : setTimeout(up, 1200);
+    return () => {
+      window.removeEventListener('resize', on);
+      if (window.cancelIdleCallback) window.cancelIdleCallback(id);
+      else clearTimeout(id);
+    };
   }, []);
+  // Views render into a tunnel until <View.Port /> exists, so their 3D waits with the canvas
+  if (!live) return null;
   return (
-    <Canvas
-      className="!fixed inset-0 !pointer-events-none"
-      style={{ position: 'fixed', zIndex: 2 }}
-      eventSource={document.getElementById('root')}
-      dpr={dpr}
-      gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
-      onCreated={({ gl }) => {
-        // the error check reads link status, which waits on the compile and blocked the page for ~1s
-        gl.debug.checkShaderErrors = import.meta.env.DEV;
-      }}
-    >
-      <View.Port />
-    </Canvas>
+    <Guard>
+      <Canvas
+        // decoration only: the page text carries the meaning, so the canvas stays out of the a11y tree
+        aria-hidden
+        className="!fixed inset-0 !pointer-events-none"
+        style={{ position: 'fixed', zIndex: 2 }}
+        eventSource={document.getElementById('root')}
+        dpr={dpr}
+        gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
+        onCreated={({ gl }) => {
+          // the error check reads link status, which waits on the compile and blocked the page for ~1s
+          gl.debug.checkShaderErrors = import.meta.env.DEV;
+          // One drawn frame means every poster can go; before it, they are the only picture the reader
+          // has. Two rAFs: the first frame of a fresh context is not always the one on screen.
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() => {
+              document.documentElement.dataset.stage = 'live';
+            }),
+          );
+        }}
+      >
+        <View.Port />
+      </Canvas>
+    </Guard>
   );
 }
 
@@ -68,7 +104,8 @@ function loadStudio() {
       }
     }
     const t = new THREE.DataTexture(out, w, h, THREE.RGBAFormat, THREE.HalfFloatType);
-    t.mapping = THREE.CubeUVReflectionMapping;
+    // half-float equirectangular environment: CubeUVReflectionMapping is not a public export in three 0.187
+    t.mapping = THREE.EquirectangularReflectionMapping;
     t.minFilter = t.magFilter = THREE.LinearFilter;
     t.needsUpdate = true;
     return t;
@@ -126,6 +163,10 @@ function Fit({ radius, target }) {
 // `bare` drops the default lights for content that brings its own.
 export function Scene({ className, style, children, fov = 35, radius = 1.9, bare = false, ...props }) {
   const content = useRef();
+  // A View needs the one canvas; in lite mode there is none, and drei's View would throw rather than
+  // shrug. Every page mounts its 3D through this function, so the guard belongs here and once.
+  const { lite } = useLite();
+  if (lite) return null;
   return (
     <View className={className} style={style} {...props}>
       <PerspectiveCamera makeDefault position={[0, 0, 6]} fov={fov} />

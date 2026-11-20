@@ -1,11 +1,31 @@
 # Yash Vaibhav Awasthi
 
-> Software engineer (B.Tech CSE, NIT Raipur, CGPA 9.26) building backends, AI systems and mobile apps that keep working when things fail.
+> Software engineer. I build backends, AI systems and mobile apps that keep working when things fail. B.Tech CSE at NIT Raipur.
 
-The complete, structured CV is a single JSON document: https://yash-portfolio-nine-navy.vercel.app/cv.json
-It covers education, skills, experience, projects with verifiable numbers, certifications, achievements and positions, with links to source code and proofs.
+The complete, structured CV is one JSON document: http://localhost:4173/cv.json
+It covers education, skills, experience, projects with sourced numbers, certifications, achievements and
+positions, with links to source code.
 
-- Site: https://yash-portfolio-nine-navy.vercel.app
-- Resume (PDF): https://yash-portfolio-nine-navy.vercel.app/Yash-Vaibhav-Awasthi-Resume.pdf
+- Site: http://localhost:4173
+- Resume (PDF): http://localhost:4173/Yash-Vaibhav-Awasthi-Resume.pdf
 - GitHub: https://github.com/Yash-Awasthi
 - Email: yashvaibhav.job@gmail.com
+
+## Projects
+
+- [Nexus](http://localhost:4173/work/nexus) — Multi-agent LLM orchestration platform (2026). Code: https://github.com/Yash-Awasthi/Nexus, live: https://nexus-iosc.onrender.com
+- [FinScrape](http://localhost:4173/work/finscrape) — Geopolitical market advisory (2026). Code: https://github.com/Yash-Awasthi/FinScrape, live: https://winfin.pages.dev/app/
+- [PocketDesk](http://localhost:4173/work/pocketdesk) — Self-hosted phone control for a PC and its AI agents (2026). Code: https://github.com/Yash-Awasthi/PocketDesk
+- [AdapFit](http://localhost:4173/work/adapfit) — Adaptive fitness and recovery engine (2026). Code: https://github.com/Yash-Awasthi/AdapFit
+- [CaseFiles](http://localhost:4173/work/casefiles) — Per-player personalised CTF platform (2025). Code: https://github.com/Yash-Awasthi/CaseFiles
+- [Ping](http://localhost:4173/work/ping) — Offline gesture-matched contact exchange (2026). Code: https://github.com/Yash-Awasthi/Ping
+- [RISC-VInjection](http://localhost:4173/work/risc-v-injection) — Custom attention instruction in the GCC toolchain (2026). Code: https://github.com/Yash-Awasthi/RISC-VInjection
+- [KeyRouter](http://localhost:4173/work/keyrouter) — Expiring gateway keys for LLM providers (2026). Code: https://github.com/Yash-Awasthi/KeyRouter
+- [LobIQ](http://localhost:4173/work/lobiq) — Low-latency trading and microstructure toolkit in C++23 (2026). Code: https://github.com/Yash-Awasthi/LobIQ, live: https://yash-awasthi.github.io/LobIQ/
+
+## Elsewhere
+
+- GitHub: https://github.com/Yash-Awasthi
+- LinkedIn: https://www.linkedin.com/in/yash-vaibhav-awasthi-909a62293
+- Discord: https://discord.com/users/yashawasthi_
+- Telegram: https://t.me/Y1203A

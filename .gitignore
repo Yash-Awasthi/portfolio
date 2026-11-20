@@ -6,3 +6,15 @@ dist/
 
 *.blend1
 __pycache__/
+
+# local capture output from tools/shots.mjs
+design/screens/latest/
+design/screens/after-*/
+reports/lighthouse/
+lighthouserc.json
+reports/
+test-results/
+playwright-report/
+design/screens/ci/
+.lighthouseci/
+design/screens/before-*/

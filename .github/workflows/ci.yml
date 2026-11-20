@@ -4,16 +4,21 @@ on:
   push:
   pull_request:
 
+# Actions are pinned by commit SHA with the tag they came from, so a moved tag cannot change what a
+# build runs. Resolved with `git ls-remote https://github.com/<repo> refs/tags/v4`.
+env:
+  NODE_VERSION: "22"
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # actions/checkout@v4
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: ${{ env.NODE_VERSION }}
           cache: npm
           cache-dependency-path: package-lock.json
 
@@ -23,15 +28,35 @@ jobs:
       - name: Build
         run: npm run build
 
+      # Which module owns the bytes, per build, so a size regression can be pointed at rather than guessed.
+      - name: Bundle analysis
+        run: npm run analyze
+
+      - name: Upload the bundle report
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # actions/upload-artifact@v4
+        with:
+          name: bundle
+          path: reports/bundle
+          retention-days: 14
+
+      # So a reviewer can open the real output (per-project HTML, share cards, sitemap) instead of
+      # rebuilding it to check a claim.
+      - name: Upload the build
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist
+          retention-days: 14
+
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # actions/checkout@v4
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: ${{ env.NODE_VERSION }}
           cache: npm
           cache-dependency-path: package-lock.json
 
@@ -40,3 +65,81 @@ jobs:
 
       - name: Lint
         run: npm run lint
+
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      # A high or critical advisory in a package that ships fails here. Moderates are reported and judged
+      # by hand: the four left in @gltf-transform/cli are in a CLI that only runs on this machine.
+      - name: Audit
+        run: npm audit --audit-level=high
+
+      # The scroll wash decides text contrast against the page background; a regression should fail here,
+      # not wait for someone to notice it on a phone. `npm run check` is the whole local gate: formatting,
+      # lint, the asset/model/contract checks, the build, and the prerender + meta check on what it wrote.
+      - name: Check
+        run: npm run check
+
+  # The numbers a visitor feels, on the browser a visitor uses. Needs the built output, which is why it
+  # builds here rather than reusing the `dist` artefact: Playwright and Lighthouse both want a real server.
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      # Six journeys at three settings: desktop, Pixel 7, and Pixel 7 with reduced motion.
+      - name: End-to-end journeys
+        run: npx playwright test
+
+      # axe, keyboard, reduced motion and the request log: a page that ships a model it does not draw, or
+      # loses a heading to a colour change, fails here rather than on the deploy.
+      - name: Browser checks
+        run: npm run check:browser
+
+      # Home and one project page at 360, 768 and 1440, kept as artefacts so a layout regression can be
+      # looked at instead of argued about.
+      - name: Screenshots
+        run: node tools/shots.mjs design/screens/ci
+
+      - name: Upload the Playwright report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: reports/playwright
+          retention-days: 14
+
+      - name: Upload the screenshots
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # actions/upload-artifact@v4
+        with:
+          name: screens
+          path: design/screens/ci
+          retention-days: 14

@@ -1,0 +1,7 @@
+/* Generated from design/DESIGN.md by tools/tokens.mjs. Do not edit. */
+@theme {
+  --color-paper: #eaf0f1;
+  --color-ink: #141a1f;
+  --color-muted: #52606a;
+  --color-accent: #3d5bd9;
+}

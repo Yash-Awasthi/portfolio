@@ -1,13 +1,14 @@
 {
   "about_this_file": "Machine-readable master CV of Yash Vaibhav Awasthi, served for bots and automated tools. Same content as the site and the resume PDF. Contact by email.",
-  "updated": "2026-10-14",
+  "updated": "2026-11-24",
   "person": {
     "name": "Yash Vaibhav Awasthi",
-    "headline": "Software engineer building backends, AI systems and mobile apps that keep working when things fail.",
+    "headline": "Software engineer. I build backends, AI systems and mobile apps that keep working when things fail. B.Tech CSE at NIT Raipur.",
     "location": "Raipur, Chhattisgarh, India (open to relocate)",
     "email": "yashvaibhav.job@gmail.com",
-    "website": "https://yash-portfolio-nine-navy.vercel.app",
-    "resume_pdf": "https://yash-portfolio-nine-navy.vercel.app/Yash-Vaibhav-Awasthi-Resume.pdf",
+    "website": "http://localhost:4173",
+    "resume_pdf": "http://localhost:4173/Yash-Vaibhav-Awasthi-Resume.pdf",
+    "resume_pdf_bytes": 58916,
     "profiles": {
       "github": "https://github.com/Yash-Awasthi",
       "linkedin": "https://www.linkedin.com/in/yash-vaibhav-awasthi-909a62293",
@@ -215,11 +216,14 @@
   ],
   "projects": [
     {
-      "name": "NEXUS",
-      "tagline": "Multi-Agent LLM Orchestration Platform",
-      "period": "Jul 2026 – Present",
+      "name": "Nexus",
+      "tagline": "Multi-agent LLM orchestration platform",
+      "year": "2026",
+      "url": "http://localhost:4173/work/nexus",
+      "repo": "https://github.com/Yash-Awasthi/Nexus",
+      "live": "https://nexus-iosc.onrender.com",
       "stack": [
-        "gVisor / Kata microVM sandboxes",
+        "gVisor / Kata",
         "pgvector + BM25",
         "MCP",
         "TypeScript",
@@ -231,24 +235,24 @@
         "Docker"
       ],
       "highlights": [
-        "Serves 17 LLM providers behind one streaming, OpenAI-compatible API with health-aware failover.",
+        "Serves 35 LLM providers behind one streaming, OpenAI-compatible API with health-aware failover.",
         "Runs council deliberation: parallel model dispatch, blind review and debate rounds merged into one verdict.",
         "Coordinates agent teams with task boards, approvals, budget hard stops and a breaker for loops and cost spikes.",
-        "Isolates agent code in gVisor or Kata microVMs and recalls memory through pgvector + BM25 hybrid search."
+        "Isolates agent code in gVisor or Kata microVMs and recalls memory through pgvector and BM25 hybrid search."
       ],
-      "links": [
-        {
-          "label": "GitHub",
-          "url": "https://github.com/Yash-Awasthi/Nexus"
-        }
-      ]
+      "highlight_sources": {
+        "0": "apps/api/src/lib/provider-keys.ts#L70-L127"
+      }
     },
     {
       "name": "FinScrape",
-      "tagline": "Geopolitical Market Advisory",
-      "period": "Feb 2026 – Mar 2026",
+      "tagline": "Geopolitical market advisory",
+      "year": "2026",
+      "url": "http://localhost:4173/work/finscrape",
+      "repo": "https://github.com/Yash-Awasthi/FinScrape",
+      "live": "https://winfin.pages.dev/app/",
       "stack": [
-        "Laya RL agent (ModernBERT-large)",
+        "Laya (ModernBERT-large)",
         "LoRA / PEFT",
         "GDELT",
         "Python",
@@ -258,28 +262,25 @@
         "GitHub Actions"
       ],
       "highlights": [
-        "Maps world news from 32 RSS feeds and GDELT to sectors and tickers with invest or pull-out calls.",
-        "Fine-tunes Laya with LoRA, lifting held-out sector accuracy from 75% to 86% and direction from 68% to 83%.",
-        "Scores every call against SPY; the 4-day hit rate holds at 59% over 846 calls (Wilson 56–62%).",
-        "Backtests on 25.9M GDELT events across 503 S&P 500 tickers; runs at $0/month on free tiers."
+        "Maps world news from 37 RSS feeds and GDELT to sectors and tickers with invest or pull-out calls.",
+        "Fine-tunes Laya (ModernBERT-large) with LoRA for sector and direction calls, judged on held-out months.",
+        "Scores every call against SPY; the four-day hit rate holds at 59% over 846 calls (Wilson 56-62%).",
+        "Backtests on 25.9M GDELT events across 503 S&P 500 tickers, and runs at $0 a month on free tiers."
       ],
-      "links": [
-        {
-          "label": "GitHub",
-          "url": "https://github.com/Yash-Awasthi/FinScrape"
-        },
-        {
-          "label": "Live",
-          "url": "https://winfin.pages.dev/app/"
-        }
-      ]
+      "highlight_sources": {
+        "0": "README.md#L41",
+        "2": "notes.md#L89",
+        "3": "docs/BACKFILL.md#L52"
+      }
     },
     {
       "name": "PocketDesk",
-      "tagline": "Self-Hosted Phone Control for PC and AI Agents",
-      "period": "Aug 2026 – Sept 2026",
+      "tagline": "Self-hosted phone control for a PC and its AI agents",
+      "year": "2026",
+      "url": "http://localhost:4173/work/pocketdesk",
+      "repo": "https://github.com/Yash-Awasthi/PocketDesk",
       "stack": [
-        "iroh (QUIC, hole punching, relay)",
+        "iroh (QUIC)",
         "NVENC H.264",
         "WebCodecs",
         "Node.js",
@@ -289,29 +290,29 @@
         "SSH"
       ],
       "highlights": [
-        "Drives Claude Code, Codex and 8 more CLI agents on a PC from an Android app through a Node daemon.",
+        "Drives Claude Code, Codex, Gemini CLI and any other CLI agent on a PC, from an Android app through a Node daemon.",
         "Reaches the PC from any network over QUIC with hole punching and an encrypted relay, with no VPN or port forward.",
-        "Streams the desktop at up to 60 fps, one QUIC stream per GOP, cutting lag on a capped link from 5–7 s to <1 s.",
-        "Sends agent permission prompts to the phone as diff cards; pairs devices with pinned TLS and TOTP."
+        "Streams the desktop at up to 60 fps, one QUIC stream per GOP, cutting lag on a capped link from 5-7 s to under 1 s.",
+        "Sends agent permission prompts to the phone as diff cards, and pairs devices with pinned TLS and TOTP."
       ],
-      "links": [
-        {
-          "label": "GitHub",
-          "url": "https://github.com/Yash-Awasthi/PocketDesk"
-        }
-      ]
+      "highlight_sources": {
+        "2": "docs/TRANSPORT-BENCH.md#L72"
+      }
     },
     {
       "name": "AdapFit",
-      "tagline": "Adaptive Fitness and Recovery Engine",
-      "period": "Aug 2026",
+      "tagline": "Adaptive fitness and recovery engine",
+      "year": "2026",
+      "url": "http://localhost:4173/work/adapfit",
+      "repo": "https://github.com/Yash-Awasthi/AdapFit",
       "stack": [
-        "Rust core (PyO3)",
+        "Rust (PyO3)",
         "Health Connect",
         "Python",
         "FastAPI",
         "PostgreSQL",
-        "React Native / Expo",
+        "React Native",
+        "Expo",
         "TypeScript",
         "Docker"
       ],
@@ -320,18 +321,14 @@
         "Scores recovery against each user's own baseline from HRV, sleep, training load, nutrition and self-report.",
         "Limits the LLM to rewording decisions, behind a safety policy that screens English, Hindi and Hinglish.",
         "Implements per-purpose consent, session revocation, encryption at rest and erasure for India's DPDP Act."
-      ],
-      "links": [
-        {
-          "label": "GitHub",
-          "url": "https://github.com/Yash-Awasthi/AdapFit"
-        }
       ]
     },
     {
       "name": "CaseFiles",
-      "tagline": "Per-Player Personalised CTF Platform",
-      "period": "Jun 2025 – Aug 2025",
+      "tagline": "Per-player personalised CTF platform",
+      "year": "2025",
+      "url": "http://localhost:4173/work/casefiles",
+      "repo": "https://github.com/Yash-Awasthi/CaseFiles",
       "stack": [
         "Cloudflare Workers",
         "D1",
@@ -348,22 +345,23 @@
         "Scores with time decay and hint penalties, rate-limits submissions and streams admin updates over SSE.",
         "Proves every challenge solvable end to end with Playwright playthroughs and automated puzzle solvers."
       ],
-      "links": [
-        {
-          "label": "GitHub",
-          "url": "https://github.com/Yash-Awasthi/CaseFiles"
-        }
-      ]
+      "highlight_sources": {
+        "0": "README.md#L5"
+      }
     },
     {
       "name": "Ping",
-      "tagline": "Offline Gesture-Matched Contact Exchange",
-      "period": "May 2026 – Jun 2026",
+      "tagline": "Offline gesture-matched contact exchange",
+      "year": "2026",
+      "url": "http://localhost:4173/work/ping",
+      "repo": "https://github.com/Yash-Awasthi/Ping",
       "stack": [
         "MediaPipe Hands",
-        "Nearby Connections (BLE, Wi-Fi Direct)",
+        "Nearby Connections",
         "Kotlin",
         "Jetpack Compose",
+        "BLE",
+        "Wi-Fi Direct",
         "Room"
       ],
       "highlights": [
@@ -372,42 +370,40 @@
         "Connects phones over BLE and Wi-Fi Direct and seals cards with P-256 ECDH, HKDF and AES-256-GCM.",
         "Releases a card only after both users confirm a six-digit code, since a gesture alone is guessable."
       ],
-      "links": [
-        {
-          "label": "GitHub",
-          "url": "https://github.com/Yash-Awasthi/Ping"
-        }
-      ]
+      "highlight_sources": {
+        "1": "README.md#L33"
+      }
     },
     {
       "name": "RISC-VInjection",
-      "tagline": "Custom attn Instruction",
-      "period": "Mar 2026 – May 2026",
+      "tagline": "Custom attention instruction in the GCC toolchain",
+      "year": "2026",
+      "url": "http://localhost:4173/work/risc-v-injection",
+      "repo": "https://github.com/Yash-Awasthi/RISC-VInjection",
       "stack": [
         "RISC-V ISA extension",
-        "GCC 15.2 internals (GIMPLE, RTL)",
+        "GCC 15.2 (GIMPLE, RTL)",
         "Binutils 2.46",
         "C",
         "C++",
         "Bash"
       ],
       "highlights": [
-        "Adds an R4-type RISC-V attn instruction for scaled dot-product attention in the custom-0 opcode space.",
+        "Adds an R4-type attn instruction for scaled dot-product attention in the custom-0 opcode space.",
         "Extends Binutils to encode it and GCC with an RTL pattern, -mattn flag and builtin, with no inline assembly.",
-        "Adds an experimental 500-line GIMPLE pass that reduces four attention loop nests in plain C to one attn.",
+        "Adds an experimental GIMPLE pass, 2,059 lines in tree-ssa-loop-attn.cc, that reduces four attention loop nests in plain C to one attn.",
         "Scripts injection of any new custom instruction into GCC, Binutils, LLVM, Spike and QEMU from one spec."
       ],
-      "links": [
-        {
-          "label": "GitHub",
-          "url": "https://github.com/Yash-Awasthi/RISC-VInjection"
-        }
-      ]
+      "highlight_sources": {
+        "2": "patches/gcc/0001-RISC-V-add-Xattn-its-builtin-and-the-attention-recog.patch#L10"
+      }
     },
     {
       "name": "KeyRouter",
-      "tagline": "Expiring Gateway Keys for LLM Providers",
-      "period": "Oct 2026",
+      "tagline": "Expiring gateway keys for LLM providers",
+      "year": "2026",
+      "url": "http://localhost:4173/work/keyrouter",
+      "repo": "https://github.com/Yash-Awasthi/KeyRouter",
       "stack": [
         "Cloudflare Workers",
         "Workers KV",
@@ -420,20 +416,17 @@
         "Proxies requests at the edge on Cloudflare Workers, streaming included, with routes expiring through KV TTL.",
         "Serves Claude Code through Anthropic-compatible endpoints and prints a ready settings file for each key.",
         "Guards the admin page with a constant-time password check and deploys on the free plan in one command."
-      ],
-      "links": [
-        {
-          "label": "GitHub",
-          "url": "https://github.com/Yash-Awasthi/KeyRouter"
-        }
       ]
     },
     {
       "name": "LobIQ",
-      "tagline": "Low-Latency Trading System in C++23",
-      "period": "Oct 2026",
+      "tagline": "Low-latency trading and microstructure toolkit in C++23",
+      "year": "2026",
+      "url": "http://localhost:4173/work/lobiq",
+      "repo": "https://github.com/Yash-Awasthi/LobIQ",
+      "live": "https://yash-awasthi.github.io/LobIQ/",
       "stack": [
-        "Nasdaq TotalView-ITCH 5.0",
+        "Nasdaq ITCH 5.0",
         "Lock-free SPSC rings",
         "AVX2 SIMD",
         "SystemVerilog",
@@ -448,133 +441,134 @@
         "Rebuilds every Nasdaq order book of a trading day, 847M messages, in 7.0 s; one book update takes 41 ns at p50.",
         "Reads live Polymarket books with its own TLS WebSocket client and AVX2 JSON parser, about 9 µs wire to decision.",
         "Trades on paper through pre-trade risk, an order manager and a simulated venue: 177 ns from intent to venue request.",
-        "Replays any session bit for bit, checked by hash; 348 tests also run under ASan, UBSan and TSan, with five fuzzers.",
-        "Scores microstructure research out of sample: order flow imbalance explains 55–66% of 10 s price changes.",
-        "Reports the obvious arbitrage as measured: -67.45 USD over 61 attempts after fees and latency."
+        "Replays any session bit for bit, checked by hash; 348 tests also run under ASan, UBSan and TSan, with five fuzzers."
       ],
-      "links": [
-        {
-          "label": "GitHub",
-          "url": "https://github.com/Yash-Awasthi/LobIQ"
-        },
-        {
-          "label": "Sample reports",
-          "url": "https://yash-awasthi.github.io/LobIQ/"
-        }
-      ]
+      "highlight_sources": {
+        "0": "README.md#L238-L240",
+        "1": "README.md#L242",
+        "2": "README.md#L243",
+        "3": "README.md#L248"
+      }
     }
   ],
   "certifications": [
     {
-      "name": "Oracle Agentic AI Foundations Associate",
+      "name": "Agentic AI Foundations Associate",
       "issuer": "Oracle",
       "date": "Aug 2026",
       "verify": "https://brm-certview.oracle.com/ords/certview/ScoreReport?ssn=OC8096940&registrationID=asx-d04c983d-78db-4c34-b80d-0201d4bd4ba4"
     },
     {
-      "name": "Redis Certified: Associate Software Operator",
+      "name": "Certified Associate Software Operator",
       "issuer": "Redis",
       "date": "Jul 2026",
       "verify": "https://university.redis.io/certificate/tareelgvzdb6ug"
     },
     {
-      "name": "Hedera Certified Foundation (HCF)",
+      "name": "Hedera Certified Foundation",
       "issuer": "The Hashgraph Association",
       "date": "Aug 2026"
-    },
-    {
-      "name": "Cybersecurity Job Simulation",
-      "issuer": "Mastercard via Forage",
-      "date": "Sept 2026",
-      "verify": "https://forage-uploads-prod.s3.amazonaws.com/completion-certificates/mfxGwGDp6WkQmtmTf/vcKAB5yYAgvemepGQ_mfxGwGDp6WkQmtmTf_6a9e4f7b6eea872820b3b0d0_1788769923004_completion_certificate.pdf"
     }
   ],
-  "courses": {
-    "provider": "Anthropic Academy",
-    "date": "Jul 2026",
-    "items": [
-      {
-        "name": "Building with the Claude API",
-        "verify": "https://verify.skilljar.com/c/o4x6n69rietm"
-      },
-      {
-        "name": "Claude Code in Action",
-        "verify": "https://verify.skilljar.com/c/chhj3umb82i6"
-      },
-      {
-        "name": "MCP: Advanced Topics",
-        "verify": "https://verify.skilljar.com/c/fkc7c9mh3exj"
-      },
-      {
-        "name": "Intro to MCP",
-        "verify": "https://verify.skilljar.com/c/dsut5nipc2ps"
-      },
-      {
-        "name": "Subagents",
-        "verify": "https://verify.skilljar.com/c/vv7k2d7co667"
-      },
-      {
-        "name": "Agent Skills",
-        "verify": "https://verify.skilljar.com/c/bjhipduwc57f"
-      },
-      {
-        "name": "Claude with Amazon Bedrock",
-        "verify": "https://verify.skilljar.com/c/mwxyfw3skoax"
-      },
-      {
-        "name": "Claude on Google Cloud",
-        "verify": "https://verify.skilljar.com/c/k4iyzcgxzuq7"
-      },
-      {
-        "name": "Claude Platform 101",
-        "verify": "https://verify.skilljar.com/c/4cfngdzkzay7"
-      },
-      {
-        "name": "Claude Code 101",
-        "verify": "https://verify.skilljar.com/c/odz56vrgrkou"
-      },
-      {
-        "name": "AI Fluency: Framework & Foundations",
-        "verify": "https://verify.skilljar.com/c/dd2eqr6sv8jk"
-      },
-      {
-        "name": "AI Fluency for Builders",
-        "verify": "https://verify.skilljar.com/c/8ogcx8vji5b2"
-      },
-      {
-        "name": "AI Capabilities and Limitations",
-        "verify": "https://verify.skilljar.com/c/xv5vir5ch4gm"
-      },
-      {
-        "name": "Teaching AI Fluency",
-        "verify": "https://verify.skilljar.com/c/ijp5s9dnfzzk"
-      },
-      {
-        "name": "AI Fluency for Students",
-        "verify": "https://verify.skilljar.com/c/rkhoeugbxy8t"
-      },
-      {
-        "name": "AI Fluency for Educators",
-        "verify": "https://verify.skilljar.com/c/bkkue8ez8939"
-      },
-      {
-        "name": "AI Fluency for Nonprofits",
-        "verify": "https://verify.skilljar.com/c/txb3kwfdktqw"
-      },
-      {
-        "name": "AI Fluency for Small Businesses",
-        "verify": "https://verify.skilljar.com/c/kqfnic34uuco"
-      },
-      {
-        "name": "Claude 101",
-        "verify": "https://verify.skilljar.com/c/9kn55sgpe52n"
-      },
-      {
-        "name": "Claude Cowork",
-        "verify": "https://verify.skilljar.com/c/b2qrufdk8pkh"
-      }
-    ]
-  },
+  "courses": [
+    {
+      "provider": "Mastercard via Forage",
+      "date": "Sept 2026",
+      "items": [
+        {
+          "name": "Cybersecurity Job Simulation",
+          "verify": "https://forage-uploads-prod.s3.amazonaws.com/completion-certificates/mfxGwGDp6WkQmtmTf/vcKAB5yYAgvemepGQ_mfxGwGDp6WkQmtmTf_6a9e4f7b6eea872820b3b0d0_1788769923004_completion_certificate.pdf"
+        }
+      ]
+    },
+    {
+      "provider": "Anthropic Academy",
+      "date": "Jul 2026",
+      "items": [
+        {
+          "name": "Building with the Claude API",
+          "verify": "https://verify.skilljar.com/c/o4x6n69rietm"
+        },
+        {
+          "name": "Claude Code in Action",
+          "verify": "https://verify.skilljar.com/c/chhj3umb82i6"
+        },
+        {
+          "name": "MCP: Advanced Topics",
+          "verify": "https://verify.skilljar.com/c/fkc7c9mh3exj"
+        },
+        {
+          "name": "Introduction to MCP",
+          "verify": "https://verify.skilljar.com/c/dsut5nipc2ps"
+        },
+        {
+          "name": "Introduction to Subagents",
+          "verify": "https://verify.skilljar.com/c/vv7k2d7co667"
+        },
+        {
+          "name": "Introduction to Agent Skills",
+          "verify": "https://verify.skilljar.com/c/bjhipduwc57f"
+        },
+        {
+          "name": "Claude with Amazon Bedrock",
+          "verify": "https://verify.skilljar.com/c/mwxyfw3skoax"
+        },
+        {
+          "name": "Claude on Google Cloud",
+          "verify": "https://verify.skilljar.com/c/k4iyzcgxzuq7"
+        },
+        {
+          "name": "Claude Platform 101",
+          "verify": "https://verify.skilljar.com/c/4cfngdzkzay7"
+        },
+        {
+          "name": "Claude Code 101",
+          "verify": "https://verify.skilljar.com/c/odz56vrgrkou"
+        },
+        {
+          "name": "Claude 101",
+          "verify": "https://verify.skilljar.com/c/9kn55sgpe52n"
+        },
+        {
+          "name": "Introduction to Claude Cowork",
+          "verify": "https://verify.skilljar.com/c/b2qrufdk8pkh"
+        },
+        {
+          "name": "AI Fluency: Framework & Foundations",
+          "verify": "https://verify.skilljar.com/c/dd2eqr6sv8jk"
+        },
+        {
+          "name": "AI Capabilities and Limitations",
+          "verify": "https://verify.skilljar.com/c/xv5vir5ch4gm"
+        },
+        {
+          "name": "AI Fluency for Builders",
+          "verify": "https://verify.skilljar.com/c/8ogcx8vji5b2"
+        },
+        {
+          "name": "AI Fluency for Students",
+          "verify": "https://verify.skilljar.com/c/rkhoeugbxy8t"
+        },
+        {
+          "name": "AI Fluency for Educators",
+          "verify": "https://verify.skilljar.com/c/bkkue8ez8939"
+        },
+        {
+          "name": "AI Fluency for Nonprofits",
+          "verify": "https://verify.skilljar.com/c/txb3kwfdktqw"
+        },
+        {
+          "name": "AI Fluency for Small Businesses",
+          "verify": "https://verify.skilljar.com/c/kqfnic34uuco"
+        },
+        {
+          "name": "Teaching AI Fluency",
+          "verify": "https://verify.skilljar.com/c/ijp5s9dnfzzk"
+        }
+      ]
+    }
+  ],
+  "projects_count": 9,
   "achievements": [
     "Global Rank 113, CodeChef Starters 213 Div 3 (max rating 1626)",
     "Global Rank 310, LeetCode Biweekly Contest 186 (max rating 1872)"

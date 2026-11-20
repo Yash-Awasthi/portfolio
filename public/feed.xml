@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>localhost:4173 — notes</title>
+    <link>http://localhost:4173/notes</link>
+    <atom:link href="http://localhost:4173/feed.xml" rel="self" type="application/rss+xml" />
+    <description>What broke, why it broke, and the measurement that proved the fix.</description>
+    <language>en</language>
+    <lastBuildDate>Tue, 24 Nov 2026 00:00:00 GMT</lastBuildDate>
+    <item>
+      <title>A CSP that silently finished the 3D layer</title>
+      <link>http://localhost:4173/notes#csp-finished-the-3d</link>
+      <guid isPermaLink="true">http://localhost:4173/notes#csp-finished-the-3d</guid>
+      <pubDate>Tue, 24 Nov 2026 00:00:00 GMT</pubDate>
+      <description>I added a deployment-grade policy to vercel.json: default-src self, script-src self, no unsafe-eval. Every check passed. The axe run was clean, the keyboard walk was clean, twenty-four browser journeys were green.</description>
+    </item>
+    <item>
+      <title>Subsetting Geist: 52 KB to 33 KB, and what breaks</title>
+      <link>http://localhost:4173/notes#subsetting-geist</link>
+      <guid isPermaLink="true">http://localhost:4173/notes#subsetting-geist</guid>
+      <pubDate>Tue, 24 Nov 2026 00:00:00 GMT</pubDate>
+      <description>Geist ships eleven subsets per family. This site is English and prints 111 distinct glyphs, so ten of those files were built, hashed and referenced to cover characters nobody would ever see here. Two third-party imports became two files in public/fonts: 29 KB to 19 KB for the sans, 23 KB to 14 KB for the mono.</description>
+    </item>
+    <item>
+      <title>The home page was downloading a model it never drew</title>
+      <link>http://localhost:4173/notes#a-model-nobody-drew</link>
+      <guid isPermaLink="true">http://localhost:4173/notes#a-model-nobody-drew</guid>
+      <pubDate>Tue, 24 Nov 2026 00:00:00 GMT</pubDate>
+      <description>The plan said the home page must not download the project artefact models. It was downloading one: hand-v.glb, 76 KB, the glass hand from the Ping story, on a page where that story never appears.</description>
+    </item>
+  </channel>
+</rss>

@@ -1,10 +1,19 @@
 import { motion, useReducedMotion } from 'motion/react';
+import { INK } from '../tokens.js';
+import { useLite } from '../lib/lite';
 
 const EASE = [0.16, 1, 0.3, 1];
 
-// Route wrapper: a panel in the page's colour lifts off on enter; an ink panel rises on exit.
-export function Page({ children, color = '#141a1f' }) {
+// Reduced motion or lite mode: both mean the same thing to this file, so they are asked once here.
+function useStill() {
   const reduce = useReducedMotion();
+  const { lite } = useLite();
+  return reduce || lite;
+}
+
+// Route wrapper: a panel in the page's colour lifts off on enter; an ink panel rises on exit.
+export function Page({ children, color = INK }) {
+  const reduce = useStill();
   return (
     <>
       <motion.main
@@ -40,7 +49,7 @@ export function Page({ children, color = '#141a1f' }) {
 }
 
 export function Reveal({ as = 'div', delay = 0, y = 24, className, children, ...props }) {
-  const reduce = useReducedMotion();
+  const reduce = useStill();
   const M = motion[as];
   return (
     <M
@@ -58,7 +67,7 @@ export function Reveal({ as = 'div', delay = 0, y = 24, className, children, ...
 
 // Heading whose words rise out of a clip mask, staggered.
 export function Words({ text, as = 'h2', className, delay = 0, onLoad = false }) {
-  const reduce = useReducedMotion();
+  const reduce = useStill();
   const M = motion[as];
   const words = text.split(' ');
   const trigger = onLoad ? { animate: 'show' } : { whileInView: 'show', viewport: { once: true, amount: 0.4 } };

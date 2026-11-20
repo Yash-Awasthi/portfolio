@@ -1,25 +1,32 @@
 import { Suspense, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Link, useLocation } from 'react-router';
-import { motion, useReducedMotion, useScroll, useSpring, useTransform, useMotionValueEvent, AnimatePresence } from 'motion/react';
-import { ArrowUpRight, ArrowRight, ArrowUp, Copy, Check } from '@phosphor-icons/react';
+import {
+  motion,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+  useMotionValueEvent,
+  AnimatePresence,
+} from 'motion/react';
+import { ArrowUpRight, ArrowRight, ArrowUp } from '@phosphor-icons/react';
 import { Page, Reveal, Words } from '../components/Motion';
-import { Scene } from '../three/Stage';
-import { SwapArtifact, Artifact } from '../three/Artifacts';
-import { Jolly } from '../three/Jolly';
-import { JourneyPath } from '../three/JourneyPath';
+import { Scene, SwapArtifact, Artifact, Jolly, JourneyPath } from '../three/lazy';
 import { PERSON, SOCIAL, PROJECTS, JOURNEY, CLOORD, CERTS, COURSES } from '../data';
 import { useScrollTo } from '../lib/lenis';
 import { ink, wash } from '../lib/tint';
+import { CopyButton } from '../components/CopyButton';
+import { INK, PROJECT_COLOURS, STOPS } from '../tokens.js';
 
 const EASE = [0.16, 1, 0.3, 1];
 
 // Cool pastel washes the page eases between as each section reaches mid-screen.
 const WASH = {
-  hero: '#e3ecf2',
-  statement: '#e0eee8',
-  experience: '#e7e5f3',
-  credentials: '#dfecee',
-  contact: '#e3e8f5',
+  hero: STOPS.hero,
+  statement: STOPS.statement,
+  experience: STOPS.experience,
+  credentials: STOPS.certifications,
+  contact: STOPS.contact,
 };
 
 const JOURNEY_COLORS = JOURNEY.map((j) => j.color);
@@ -58,12 +65,18 @@ function Dock() {
     window.addEventListener('scroll', on, { passive: true });
     return () => window.removeEventListener('scroll', on);
   }, []);
-  const btn = 'inline-flex h-10 items-center justify-center gap-2 rounded-full px-3.5 text-[0.875rem] transition-transform active:scale-95';
+  const btn =
+    'inline-flex h-10 items-center justify-center gap-2 rounded-full px-3.5 text-[0.875rem] transition-transform active:scale-95';
   return (
     <div
       className={`fixed bottom-4 right-4 z-40 flex items-center gap-1.5 rounded-full border border-ink/10 bg-paper/80 p-1.5 shadow-lg backdrop-blur-md transition duration-500 ${away ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-4 opacity-0'}`}
     >
-      <button type="button" onClick={() => scrollTo('top')} aria-label="Back to top" className={`${btn} w-10 bg-ink px-0 text-paper`}>
+      <button
+        type="button"
+        onClick={() => scrollTo('top')}
+        aria-label="Back to top"
+        className={`${btn} w-10 bg-ink px-0 text-paper`}
+      >
         <ArrowUp size="1.125rem" />
       </button>
     </div>
@@ -85,20 +98,12 @@ function Hero() {
       data-wash={WASH.hero}
       className="relative mx-auto max-w-[87.5rem] px-4 pt-28 pb-10 md:px-8 md:pt-32"
     >
-      <div
-        className="relative grid items-end gap-x-6 gap-y-8 md:grid-cols-12 [--fs:clamp(3.4rem,8.6vw,10.5rem)]"
-      >
+      <div className="relative grid items-end gap-x-6 gap-y-8 md:grid-cols-12 [--fs:clamp(3.4rem,8.6vw,10.5rem)]">
         <motion.div
           className="order-2 md:order-none md:col-span-7 md:row-start-1"
           style={reduce ? undefined : { y: nameY, opacity: fade }}
         >
-          <Words
-            as="h1"
-            onLoad
-            delay={0.55}
-            text={PERSON.name}
-            className="display text-[length:var(--fs)]"
-          />
+          <Words as="h1" onLoad delay={0.55} text={PERSON.name} className="display text-[length:var(--fs)]" />
         </motion.div>
         <motion.div
           className="order-3 md:order-none md:col-span-7 md:row-start-2"
@@ -120,9 +125,40 @@ function Hero() {
         </motion.div>
         {/* Jolly spans the name block: top 20px above it, feet on the baseline of its second line; the canvas
             is taller than that box (room to hop and wave) but takes no layout space */}
-        <div className="pointer-events-none relative order-1 h-[min(38vh,20rem)] md:order-none md:col-span-5 md:col-start-8 md:row-span-2 md:row-start-1 md:-mt-28 md:h-auto md:self-stretch">
-          <div className="absolute inset-0">
-            <Scene id="hero-jolly" className="h-full w-full" style={{ transform: 'translateX(100vw)' }} radius={1.3} bare>
+        <div
+          data-poster
+          className="pointer-events-none relative order-1 h-[min(38vh,20rem)] md:order-none md:col-span-5 md:col-start-8 md:row-span-2 md:row-start-1 md:-mt-28 md:h-auto md:self-stretch"
+        >
+          {/* overflow-hidden keeps the shared canvas box, which is parked one viewport to the right, from
+              widening the document on a phone: a translated box still counts towards scroll width. */}
+          <div className="absolute inset-0 overflow-hidden">
+            {/* The still of this scene, from tools/posters.mjs: it holds the column while three.js compiles,
+                and stays in lite mode and on a browser with no WebGL at all. */}
+            <img
+              src="/poster/hero.webp"
+              alt=""
+              width={480}
+              height={480}
+              className="poster absolute left-1/2 top-1/2 w-[78%] -translate-x-1/2 -translate-y-1/2"
+            />
+            {/* A soft wash holds the column's shape while the canvas waits for idle and on browsers with
+                no WebGL at all, so the hero is never a blank hole. It is background, not a mockup. */}
+            <div
+              aria-hidden
+              className="absolute left-1/2 top-[52%] h-[86%] w-[86%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(42_143_138/0.13),rgb(61_91_217/0.07)_62%,transparent)]"
+            />
+            {/* the 3D is decoration, so its meaning is stated in text for anyone who never sees it */}
+            <p className="sr-only">
+              A plush toy drawn in 3D sits beside the name. He looks toward the pointer, waves hello, and reacts to
+              clicks; nothing on this page depends on him.
+            </p>
+            <Scene
+              id="hero-jolly"
+              className="h-full w-full"
+              style={{ transform: 'translateX(100vw)' }}
+              radius={1.3}
+              bare
+            >
               <Suspense fallback={null}>
                 <Jolly calm={reduce} />
               </Suspense>
@@ -144,10 +180,10 @@ function Hero() {
 // Plain runs stay ink; the three examples each light up in a project colour as they are reached.
 const STATEMENT = [
   ['I like software that holds up when things go wrong:'],
-  ['payments that settle exactly once,', '#4a7fc1'],
-  ['terminals that resume where the network dropped them,', '#5b5fc7'],
+  ['payments that settle exactly once,', PROJECT_COLOURS.adapfit.accent],
+  ['terminals that resume where the network dropped them,', PROJECT_COLOURS.pocketdesk.accent],
   ['and'],
-  ['models that are scored against what actually happened.', '#2a8f8a'],
+  ['models that are scored against what actually happened.', PROJECT_COLOURS.finscrape.accent],
 ];
 
 function Statement() {
@@ -172,10 +208,16 @@ function Statement() {
 }
 
 function Word({ progress, range, color, children }) {
-  const opacity = useTransform(progress, range, [0.14, 1]);
+  const reduce = useReducedMotion();
+  // 0.72 is the lowest opacity at which every statement accent still reaches 3:1 on every wash stop
+  // (the old 0.14 read at 1.32:1). The scroll only takes it from legible to fully inked; reduced motion
+  // skips the scrub entirely.
+  const opacity = useTransform(progress, range, [0.72, 1]);
   return (
     <>
-      <motion.span style={{ opacity, color: color ? ink(color) : undefined }}>{children}</motion.span>{' '}
+      <motion.span style={{ opacity: reduce ? 1 : opacity, color: color ? ink(color) : undefined }}>
+        {children}
+      </motion.span>{' '}
     </>
   );
 }
@@ -184,12 +226,13 @@ const BAND = [
   ['TypeScript', 'Python', 'Kotlin', 'C++', 'React', 'Node.js', 'FastAPI', 'Fastify'],
   ['PostgreSQL', 'Redis', 'AWS', 'Cloudflare', 'PyTorch', 'Docker', 'Three.js', 'React Native'],
 ];
-const BAND_COLORS = ['#3d5bd9', '#2a8f8a'];
+const BAND_COLORS = [PROJECT_COLOURS.nexus.accent, PROJECT_COLOURS.finscrape.accent];
 
 // The page's one marquee: two rows of the stack, pushed sideways by the scroll itself. Scroll-driven,
 // so it stays on under reduced motion; the rows would otherwise wrap and lose the effect.
 function Band() {
   const ref = useRef();
+  const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
   const left = useTransform(scrollYProgress, [0, 1], ['4%', '-38%']);
   const right = useTransform(scrollYProgress, [0, 1], ['-38%', '4%']);
@@ -198,16 +241,19 @@ function Band() {
       {BAND.map((row, r) => (
         <motion.p
           key={r}
-          style={{ x: r ? right : left }}
-          className="display flex w-max gap-[0.35em] whitespace-nowrap py-2 text-[clamp(3rem,9vw,8.5rem)]"
+          // reduced motion keeps every word and drops the slide: the row wraps inside the column instead
+          style={reduce ? undefined : { x: r ? right : left }}
+          className={`display flex gap-[0.35em] py-2 text-[clamp(3rem,9vw,8.5rem)] ${
+            reduce ? 'w-full flex-wrap' : 'w-max whitespace-nowrap'
+          }`}
         >
-          {[...row, ...row].map((w, i) => (
+          {(reduce ? row : [...row, ...row]).map((w, i) => (
             <span
               key={i}
               style={
                 (i + r) % 3 === 0
                   ? { color: BAND_COLORS[(i + r * 3) % BAND_COLORS.length] }
-                  : { WebkitTextStroke: '1.5px #141a1f', color: 'transparent' }
+                  : { WebkitTextStroke: `1.5px ${INK}`, color: 'transparent' }
               }
             >
               {w}
@@ -255,10 +301,7 @@ function Work() {
   }, [place]);
 
   return (
-    <motion.section
-      id="work"
-      className="mx-auto max-w-[87.5rem] px-4 pt-16 pb-32 md:px-8"
-    >
+    <motion.section id="work" className="mx-auto max-w-[87.5rem] px-4 pt-16 pb-32 md:px-8">
       <Words text="Selected work" className="display mb-14 text-[clamp(2.8rem,7vw,6.5rem)] md:mb-20" />
       <div className="grid gap-10 md:grid-cols-12">
         <div ref={box} className="sticky top-24 hidden h-[min(72vh,40rem)] md:col-span-5 md:block">
@@ -294,7 +337,7 @@ function Work() {
                   )}
                   <h3
                     className={`display text-[clamp(2.2rem,4.6vw,4.4rem)] transition-colors duration-500 ${
-                      on ? 'text-ink' : 'text-ink/30'
+                      on ? 'text-ink' : 'text-ink/60'
                     }`}
                   >
                     {item.name}
@@ -336,12 +379,7 @@ function Journey() {
   const item = JOURNEY[step];
 
   return (
-    <motion.section
-      id="journey"
-      ref={ref}
-      className="relative"
-      style={{ height: `${JOURNEY_VH}vh` }}
-    >
+    <motion.section id="journey" ref={ref} className="relative" style={{ height: `${JOURNEY_VH}vh` }}>
       {JOURNEY.map((j, i) => (
         // Colour stops placed where the viewport centre sits when milestone i is showing.
         <span
@@ -364,7 +402,11 @@ function Journey() {
                 key={step}
                 initial={reduce ? { opacity: 0 } : { opacity: 0, y: 24, filter: 'blur(6px)' }}
                 animate={{ opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 0.6, ease: EASE } }}
-                exit={reduce ? { opacity: 0, transition: { duration: 0.2 } } : { opacity: 0, y: -16, filter: 'blur(6px)', transition: { duration: 0.25 } }}
+                exit={
+                  reduce
+                    ? { opacity: 0, transition: { duration: 0.2 } }
+                    : { opacity: 0, y: -16, filter: 'blur(6px)', transition: { duration: 0.25 } }
+                }
               >
                 <p className="font-mono text-[0.8125rem]" style={{ color: ink(item.color) }}>
                   {item.when}
@@ -393,6 +435,7 @@ function Journey() {
 function Experience() {
   return (
     <motion.section
+      id="experience"
       data-wash={WASH.experience}
       className="mx-auto max-w-[87.5rem] px-4 py-32 md:px-8 md:py-44"
     >
@@ -429,7 +472,10 @@ function Experience() {
             ))}
             <Reveal as="li" delay={0.3} className="flex flex-wrap content-start gap-2 pt-5">
               {CLOORD.stack.map((s) => (
-                <span key={s} className="rounded-full border border-ink/15 bg-white/40 px-3 py-1 font-mono text-[0.75rem] text-muted">
+                <span
+                  key={s}
+                  className="rounded-full border border-ink/15 bg-white/40 px-3 py-1 font-mono text-[0.75rem] text-muted"
+                >
                   {s}
                 </span>
               ))}
@@ -441,11 +487,12 @@ function Experience() {
   );
 }
 
-const CERT_COLORS = ['#3d5bd9', '#2a8f8a', '#5b5fc7'];
+const CERT_COLORS = [PROJECT_COLOURS.nexus.accent, PROJECT_COLOURS.finscrape.accent, PROJECT_COLOURS.pocketdesk.accent];
 
 function Credentials() {
   return (
     <motion.section
+      id="credentials"
       data-wash={WASH.credentials}
       className="mx-auto max-w-[87.5rem] px-4 pb-32 md:px-8"
     >
@@ -495,22 +542,8 @@ function Credentials() {
 }
 
 function Contact() {
-  const [copied, setCopied] = useState(false);
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(PERSON.email);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
-    } catch {
-      window.location.href = `mailto:${PERSON.email}`;
-    }
-  };
   return (
-    <motion.section
-      id="contact"
-      data-wash={WASH.contact}
-      className="mx-auto max-w-[87.5rem] px-4 pt-24 pb-10 md:px-8"
-    >
+    <motion.section id="contact" data-wash={WASH.contact} className="mx-auto max-w-[87.5rem] px-4 pt-24 pb-10 md:px-8">
       <Words text="Get in touch" className="display text-[clamp(3.4rem,11vw,11rem)]" />
       <Reveal className="mt-12 flex flex-wrap items-center gap-4">
         <a
@@ -519,14 +552,11 @@ function Contact() {
         >
           {PERSON.email}
         </a>
-        <button
-          type="button"
-          onClick={copy}
-          className="inline-flex items-center gap-2 rounded-full border border-ink px-4 py-2 text-[0.875rem] transition-colors hover:bg-ink hover:text-paper active:scale-[0.97]"
-        >
-          {copied ? <Check size="1rem" /> : <Copy size="1rem" />}
-          <span aria-live="polite">{copied ? 'Copied' : 'Copy email'}</span>
-        </button>
+        <CopyButton
+          text={PERSON.email}
+          label="Copy email"
+          onFail={() => (window.location.href = `mailto:${PERSON.email}`)}
+        />
       </Reveal>
       <footer className="mt-32 flex flex-col gap-6 border-t border-ink/15 pt-6 text-[0.875rem] text-muted md:flex-row md:items-center md:justify-between">
         <ul className="flex flex-wrap gap-x-6 gap-y-2">
@@ -538,7 +568,10 @@ function Contact() {
             </li>
           ))}
         </ul>
-        <p>&copy; 2026 {PERSON.name}</p>
+        <div className="flex items-center gap-4">
+          <CopyButton text={typeof window === 'undefined' ? '' : window.location.href} label="Copy link" />
+          <p>&copy; 2026 {PERSON.name}</p>
+        </div>
       </footer>
     </motion.section>
   );

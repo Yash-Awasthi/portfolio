@@ -39,12 +39,26 @@ Each work row is a stop in its project's tint; the journey has one stop per mile
 
 Accents in small text are mixed 72% toward ink (`ink()` in `src/lib/tint.js`) to keep contrast.
 
+**This file is the source of the colours.** `npm run tokens` (`tools/tokens.mjs`, first step of the
+build) reads the two tables and the stops sentence above and writes `src/tokens.js` and
+`src/tokens.css`; components import the constants rather than typing hex. `tools/tokens.check.mjs`
+fails when the generated files are stale, when a component hard-codes a `#rrggbb`, when this table and
+`src/data.js` disagree about a project, or when a project is missing from either. The 3D story files
+keep their own material colours on purpose — those are art, judged by the screenshot diff
+(`npm run diff`), not by a token.
+
 ## Type
 
 - Display and body: Geist Variable. Display weight 540, tracking -0.045em, leading 0.9.
 - Labels, dates, stacks: Geist Mono Variable at 12-13px.
-- Hero name `clamp(3.4rem, 10.5vw, 10.5rem)`; section heads `clamp(2.6rem, 7vw, 6.5rem)`.
+- Hero name `clamp(3.4rem, 8.6vw, 10.5rem)`; section heads between `clamp(2.2rem, 4.4vw, 4rem)` and
+  `clamp(2.8rem, 7vw, 6.5rem)`, so they scale down faster than the name.
 - Emphasis uses weight or colour of the same family. No serif.
+- Both faces ship as a **generated Latin subset** cut to the characters the site prints (`tools/fonts.mjs`,
+  `npm run fonts`, run by the build): 29 KB → 19 KB and 23 KB → 14 KB against the full Geist files, with
+  `font-display: swap` and the sans preloaded. CLS measured by `npm run check:a11y` is 0 on every route.
+  A character that is not in the subset falls back to the system sans, so new copy with an exotic glyph is
+  a font rebuild, not a broken page.
 
 ## Shape
 
@@ -52,12 +66,15 @@ Interactive controls are pills. Media, panels and grids are square. Hairlines in
 
 ## Layout
 
-- Container 87.5rem (1400px), gutters 1rem mobile, 2rem desktop, 12-column grid from `md`.
+- Container `max-w-[87.5rem]` (1400px), gutters `px-4` mobile and `md:px-8`, 12-column grid from `md`
+  (`md:grid-cols-12`).
 - Sizes are in rem and the root is `max(100%, 1vw)`, so past 1600px wide (large screens, zoomed out) the
   page scales as a whole instead of shrinking into a strip. Hairlines stay in px.
 - Every multi-column block collapses to one column below 768px.
 - Home order: hero, statement, selected work, journey, experience, certifications, contact.
-- Project page: title and 3D object, meta and overview, screenshot (only if real), what I built, next project.
+- Project page: title and 3D object, meta and overview, screenshot (only if real), **the case** (problem,
+  approach, what it proved, what it cost), what I built, next project. The case is four sentences per
+  project in `src/data.js`; `tools/data.check.mjs` refuses a result without a number and a source line.
 
 ## Motion
 
@@ -110,10 +127,48 @@ loop at one chosen moment.
 On the home page, switching projects is a turntable: the current object turns edge-on and the
 next turns in from the other side, replaying its entrance, all inside the frame.
 
-Reduced motion (for example Windows with "Animation effects" off) keeps each object's own story
-and the colour washes, fades text in without sliding, crossfades pages, and drops pointer tilt,
-bobbing, parallax, the sliding band (it wraps instead), the page wipe and smooth scrolling.
+Reduced motion (for example Windows with "Animation effects" off) keeps each object's own story and the
+colour washes, fades text in without sliding, crossfades pages, and drops pointer tilt, bobbing, parallax,
+the sliding band (it wraps instead), the page wipe and smooth scrolling. Jolly's clips play at half
+strength rather than stopping, and `npm run check:motion` asserts what must be still on a reduced-motion
+browser: no Lenis on `<html>`, the statement's words at full opacity, the band with no transform, and the
+project text present without the canvas.
+
+## Load budget
+
+Measured on the built site, not the dev server: `npm run build && node tools/size.mjs` sums `dist/assets/*.js`
+and every tracked file under `public/`; `npm run check:a11y` reports LCP and CLS per route from a real
+browser.
+
+| Measure | Before m1.1 (379976e) | Now | Command |
+| --- | --- | --- | --- |
+| Total JS | 1,569 KB raw / 452 KB gzip | 1,580 KB raw / 459 KB gzip in **10 chunks** | `node tools/size.mjs` |
+| JS on the first paint | everything | **250 KB (79 gzip)** `index` + 164 KB (54 gzip) shared | `node tools/size.mjs` |
+| Deferred JS | — | `three` 1,030 KB (276 gzip), `Artifacts` 73 KB (25 gzip), `Home` 52 KB (19 gzip) | `npx vite build` output |
+| Total CSS | 30 KB / 7 KB gzip | 28 KB / 7 KB gzip | `node tools/size.mjs` |
+| `public/`, tracked | 1.69 MB | 1.54 MB | `node tools/size.mjs` |
+| Fonts | 11 woff2 subsets, 160 KB | **2 files, 33 KB** (19 sans + 14 mono), cut to 111 glyphs | `npm run fonts` |
+| Project screenshots | `worldfin.jpg` 134 KB, no widths, no `srcset` | `worldfin` 14 KB (640) + 34 KB (1280) WebP, `srcset`/`sizes`, declared 1280x800 | `npm run assets:images` |
+| `jolly.glb` | 1,370 KB | 705 KB | `ls -l public/jolly.glb` |
+| Home model downloads | `jolly.glb`, `hand-v.glb`, `studio-env.png` | `jolly.glb` + `studio-env.png` only | `npm run check:route` |
+| Preloads in `index.html` | 2 (`jolly.glb`, `studio-env.png`) | 1 (the sans font) | `grep -c preload index.html` |
+| LCP, unthrottled | — | 372–668 ms on `/`; 0 reported on `/work/nexus` (see note) | `npm run check:a11y` |
+| CLS | — | **0** on all five routes | `npm run check:a11y` |
+
+The 3D layer is 1,030 KB of JS plus a 705 KB model, and none of it gates the first paint: the canvas
+mounts on `requestIdleCallback`, the routes and the 3D modules are `lazy`, and the model is fetched only
+then. The LCP element is the hero name, which is text in the prerendered HTML.
+
+`needs-verify:` the **throttled** LCP. The mobile Lighthouse budget in `tools/budget.json` (LCP < 2500 ms,
+CLS < 0.1, TBT < 200 ms, JS < 300 KB gzip) is the number this table is missing: `npm run lh` did not
+finish inside 15 minutes on this laptop under Lighthouse's 4x CPU throttle, and the only baseline on
+record is from before the 3D was split (perf 0.42/0.47, LCP 6.5 s). The unthrottled figures above are a
+harness reading, not a phone reading. `/work/nexus` reports 0 ms because its LCP element is replaced by
+the route transition before the observer attaches — a harness limit, not a fast page.
 
 ## Screens
 
-`screens/` holds captures of the built site at 1440x900 and 390x844.
+`screens/` holds viewport captures of the built site at 1440x900, 768 and 390x844, four scroll stops per
+route, written by `npm run shots`. They are viewport frames rather than full pages because the home page
+is taller than Chromium's 16,384 px capture limit. `npm run diff <before> <after>` compares two directories
+and prints the mean difference per frame, which is how "the upgrade did not change the look" is checked.

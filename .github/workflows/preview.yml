@@ -1,0 +1,59 @@
+name: Preview
+
+# A preview deploy per pull request, then Lighthouse against the preview URL. Both steps need a Vercel
+# token in the repository secrets; without one they say so and skip, because a fork's PR has no access to
+# secrets and a red X there would be noise rather than information.
+on:
+  pull_request:
+
+env:
+  NODE_VERSION: "22"
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      # The preview is built by Vercel from the same commit; this local build is what the fallback
+      # Lighthouse run would measure if the token is missing.
+      - name: Build
+        run: npm run build
+
+      - name: Deploy the preview
+        id: deploy
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_SCOPE: ${{ secrets.VERCEL_SCOPE }}
+        run: |
+          if [ -z "$VERCEL_TOKEN" ]; then
+            echo "::notice::No VERCEL_TOKEN secret: skipping the preview deploy."
+            exit 0
+          fi
+          url=$(npx vercel deploy --yes --token "$VERCEL_TOKEN" ${VERCEL_SCOPE:+--scope "$VERCEL_SCOPE"})
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "Preview: $url" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Lighthouse on the preview
+        if: steps.deploy.outputs.url != ''
+        env:
+          PREVIEW_URL: ${{ steps.deploy.outputs.url }}
+        run: node tools/lh.mjs "$PREVIEW_URL"
+
+      - name: Upload the Lighthouse report
+        if: steps.deploy.outputs.url != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # actions/upload-artifact@v4
+        with:
+          name: lighthouse-preview
+          path: reports/lighthouse
+          retention-days: 14

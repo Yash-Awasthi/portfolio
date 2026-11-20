@@ -26,7 +26,10 @@ export function JourneyPath({ progress, stops: colors }) {
   );
   const tube = useMemo(() => new THREE.TubeGeometry(curve, 240, 0.018, 8, false), [curve]);
   const lit = useMemo(() => new THREE.TubeGeometry(curve, 240, 0.028, 8, false), [curve]);
-  const stops = useMemo(() => Array.from({ length: count }, (_, i) => curve.getPointAt(i / (count - 1))), [curve, count]);
+  const stops = useMemo(
+    () => Array.from({ length: count }, (_, i) => curve.getPointAt(i / (count - 1))),
+    [curve, count],
+  );
   const indexCount = lit.index.count;
 
   useFrame((state, dt) => {
