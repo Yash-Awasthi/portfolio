@@ -11,7 +11,15 @@ import { chromium } from 'playwright';
 import { serve } from './serve.mjs';
 import { PROJECTS } from '../src/data.js';
 
-const routes = ['/', ...PROJECTS.slice(0, 3).map((p) => `/work/${p.slug}`), '/notes', '/resume', '/not-a-route'];
+const routes = [
+  '/',
+  ...PROJECTS.slice(0, 3).map((p) => `/work/${p.slug}`),
+  '/notes',
+  '/resume',
+  '/experience',
+  '/certifications',
+  '/not-a-route',
+];
 const server = await serve(0);
 const base = `http://127.0.0.1:${server.address().port}`;
 const axe = readFileSync('node_modules/axe-core/axe.min.js', 'utf8');

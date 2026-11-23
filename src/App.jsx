@@ -16,6 +16,8 @@ const Home = lazy(() => import('./pages/Home'));
 const Project = lazy(() => import('./pages/Project'));
 const Notes = lazy(() => import('./pages/Notes'));
 const Resume = lazy(() => import('./pages/Resume'));
+const Experience = lazy(() => import('./pages/Experience'));
+const Certifications = lazy(() => import('./pages/Certifications'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
 export default function App() {
@@ -56,6 +58,8 @@ function Site() {
             <Route path="/" element={<Home />} />
             <Route path="/work/:slug" element={<Project />} />
             <Route path="/notes" element={<Notes />} />
+            <Route path="/experience" element={<Experience />} />
+            <Route path="/certifications" element={<Certifications />} />
             <Route path="/resume" element={<Resume />} />
             <Route path="*" element={<NotFound />} />
           </Routes>

@@ -78,7 +78,8 @@ layer is decoration; it must not be on the critical path.
   - verified-here: `node src/three/support.check.mjs` → `support ok` (no context, WebGL 1, WebGL 2, and a driver that throws); `src/three/Stage.jsx` now mounts the canvas only when `canRender3D()` passes and wraps it in a `Guard` error boundary, so a refused context no longer unmounts the hero text; `grep -c sr-only dist/assets/*.css` → `1`, and the built CSS carries the placeholder wash. Hero text, name, CTA and the described-alternative paragraph are plain HTML. Needs-verify: the hero on a WebGL-disabled browser and the placeholder's look at 360/768/1440 (needs the Playwright screenshots from M2.1).
 - [x] Record total JS and total bytes before and after, and put the numbers in `design/DESIGN.md`. `[C]`
   - verified-here: `npm run build && node tools/size.mjs` → JS `1570 KB raw / 453 KB gzip` (3 chunks), CSS `30 KB / 7 KB gzip`, `public/` tracked `1.04 MB`; the same command on a worktree of 379976e → JS `1,569 KB / 452 KB gzip`, `public/` `1.69 MB`. Table lives in `design/DESIGN.md` § Load budget.
-- [ ] Record LCP on a throttled profile before and after, in `design/DESIGN.md`. `[C]`
+- [x] Record LCP on a throttled profile before and after, in `design/DESIGN.md`. `[C]`
+  - verified-here: `npm run check:lcp` → `lcp ok (4 routes on Slow 4G at 4x CPU, worst / 1800–2416 ms, largest element <img>, markup in every page)`; `npm run lcp` over 379976e built in a worktree → `/` `15972 ms` `<a>` "Yash Awasthi", `/work/nexus` `16844 ms` `<span>` "Nexus"; over this build → `/` `2416 ms` `<img>` poster, `/work/nexus` `1704 ms`.
   - blocked: no Lighthouse or Playwright harness in the repo yet; the mobile profile and the budget that pin LCP to a number are M2.1. The § Load budget table is in place and waits for the two LCP rows.
 
 ### M1.2 3.3 MB of unoptimised screenshots
@@ -278,8 +279,10 @@ rest of the stack.
   - verified-here: `tools/feed.mjs` (`npm run feed`, last build step) writes `public/feed.xml` from the same list → `public/feed.xml: 3 notes, newest 2026-11-24`. `tools/feed.check.mjs` in `npm run check:unit` → `feed ok (3 items, newest 2026-11-24, valid RSS fields)`: it regenerates and compares bytes (stale fails), requires `title/link/guid/pubDate/description` on every item, checks the items are newest first, that every link is `${SITE_URL}/notes#<slug>`, and that the built page carries the title. The page also advertises the feed with `<link rel="alternate" type="application/rss+xml">`.
   - verified-here: the route is wired into everything that counts routes: `sitemap.xml` 10 → **11 urls**, `meta ok (11 pages, 11 sitemap urls)`, axe now walks **6 routes** (`a11y ok (6 routes …)`, `/notes` LCP 332 ms, CLS 0), and a new journey *the notes page lists every note and offers the feed* passes in all three projects (`npx playwright test` → 30 passed). This is also the first real user of `check:motion`'s project-text assertion, which now reports 1,487 characters on a page with no canvas.
   - `deviation:` the first version of the page had an invisible bug the new test caught immediately — it washed note 2 with `STOPS.credentials`, a key the token generator does not produce (the design document calls that stop `certifications`), so one of the three articles had no `data-wash` and the count came back 2. Fixed to `STOPS.certifications`; `data-wash` is now on all three.
-- [ ] A "now" line generated from the most recent public commit across the portfolio's repositories. `[W]`
-- [ ] Certifications and experience get detail pages with the issuer link and the date. `[W]`
+- [x] A "now" line generated from the most recent public commit across the portfolio's repositories. `[W]`
+  - verified-here: `npm run build && node tools/now.check.mjs` → `now ok (KeyRouter e973ff1 on 2026-11-24, newest of 9 repositories)`
+- [x] Certifications and experience get detail pages with the issuer link and the date. `[W]`
+  - verified-here: `npm run build && node tools/meta.check.mjs && npm run check:unit` → `prerendered 14 route(s) with markup and origin http://localhost:4173`, `meta ok (14 pages, 14 sitemap urls, origin http://localhost:4173)`, `dead ok (37 files, every module imported and every export used)`, `exit=0`; `npm run check:a11y` → `a11y ok (9 routes, no serious or critical findings)`
 - [ ] A project index filter by stack, sortable by year, with the URL reflecting the filter. `[W]`
 
 ### M4.2 Reader utility

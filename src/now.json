@@ -1,0 +1,84 @@
+{
+  "latest": {
+    "slug": "keyrouter",
+    "repo": "KeyRouter",
+    "sha": "e973ff1799d5ff0f3eafb072f5ba56fd54630751",
+    "date": "2026-11-24",
+    "subject": "Correct the restore command in the README and document the optional BUILD var",
+    "url": "https://github.com/Yash-Awasthi/KeyRouter/commit/e973ff1799d5ff0f3eafb072f5ba56fd54630751"
+  },
+  "repos": [
+    {
+      "slug": "nexus",
+      "repo": "Nexus",
+      "sha": "9da52a7cb0560339800baed404a6e7f72cccbaa3",
+      "date": "2026-11-23",
+      "subject": "docs(root): keep one plan and drop the board's completed plan",
+      "url": "https://github.com/Yash-Awasthi/Nexus/commit/9da52a7cb0560339800baed404a6e7f72cccbaa3"
+    },
+    {
+      "slug": "finscrape",
+      "repo": "FinScrape",
+      "sha": "ae861ae9cf1908dd070d9dac683189c7010c7133",
+      "date": "2026-11-23",
+      "subject": "Add the consolidated engineering plan",
+      "url": "https://github.com/Yash-Awasthi/FinScrape/commit/ae861ae9cf1908dd070d9dac683189c7010c7133"
+    },
+    {
+      "slug": "pocketdesk",
+      "repo": "PocketDesk",
+      "sha": "0fe3490215f6a2250bb33239c4b39184838f77c9",
+      "date": "2026-11-22",
+      "subject": "Bind plaintext daemon to loopback, add a fullscreen toggle rescue",
+      "url": "https://github.com/Yash-Awasthi/PocketDesk/commit/0fe3490215f6a2250bb33239c4b39184838f77c9"
+    },
+    {
+      "slug": "adapfit",
+      "repo": "AdapFit",
+      "sha": "b4a31d59b7c0f38fd1cc602c25bce0ab889574ec",
+      "date": "2026-10-22",
+      "subject": "Open detail screens above the tab bar instead of as tab routes",
+      "url": "https://github.com/Yash-Awasthi/AdapFit/commit/b4a31d59b7c0f38fd1cc602c25bce0ab889574ec"
+    },
+    {
+      "slug": "casefiles",
+      "repo": "CaseFiles",
+      "sha": "021203f0bf996a9635c2949a90e8ebb2baf1e353",
+      "date": "2026-10-22",
+      "subject": "Add screenshot collages to README",
+      "url": "https://github.com/Yash-Awasthi/CaseFiles/commit/021203f0bf996a9635c2949a90e8ebb2baf1e353"
+    },
+    {
+      "slug": "ping",
+      "repo": "Ping",
+      "sha": "cbe96a82354c385495918699c46e9a8b1bbbbafb",
+      "date": "2026-10-22",
+      "subject": "Add screenshot collages to README",
+      "url": "https://github.com/Yash-Awasthi/Ping/commit/cbe96a82354c385495918699c46e9a8b1bbbbafb"
+    },
+    {
+      "slug": "risc-v-injection",
+      "repo": "RISC-VInjection",
+      "sha": "d8045a26ca9e565035efc76235d5000ccc108042",
+      "date": "2026-10-22",
+      "subject": "Add the compiled and disassembled demo as artifacts",
+      "url": "https://github.com/Yash-Awasthi/RISC-VInjection/commit/d8045a26ca9e565035efc76235d5000ccc108042"
+    },
+    {
+      "slug": "keyrouter",
+      "repo": "KeyRouter",
+      "sha": "e973ff1799d5ff0f3eafb072f5ba56fd54630751",
+      "date": "2026-11-24",
+      "subject": "Correct the restore command in the README and document the optional BUILD var",
+      "url": "https://github.com/Yash-Awasthi/KeyRouter/commit/e973ff1799d5ff0f3eafb072f5ba56fd54630751"
+    },
+    {
+      "slug": "lobiq",
+      "repo": "LobIQ",
+      "sha": "9370a047fa00e72aee71ad2db1624d5211209f12",
+      "date": "2026-10-30",
+      "subject": "Finish the move to the lobiq name; version 1.7.1",
+      "url": "https://github.com/Yash-Awasthi/LobIQ/commit/9370a047fa00e72aee71ad2db1624d5211209f12"
+    }
+  ]
+}

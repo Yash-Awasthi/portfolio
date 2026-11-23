@@ -13,12 +13,24 @@ import { ArrowUpRight, ArrowRight, ArrowUp } from '@phosphor-icons/react';
 import { Page, Reveal, Words } from '../components/Motion';
 import { Scene, SwapArtifact, Artifact, Jolly, JourneyPath } from '../three/lazy';
 import { PERSON, SOCIAL, PROJECTS, JOURNEY, CLOORD, CERTS, COURSES } from '../data';
+// The newest public commit across the nine repositories, written by `npm run now`; `tools/now.check.mjs`
+// fails when the file drifts from its own list or the page stops reading it.
+import now from '../now.json';
 import { useScrollTo } from '../lib/lenis';
 import { ink, wash } from '../lib/tint';
 import { CopyButton } from '../components/CopyButton';
 import { INK, PROJECT_COLOURS, STOPS } from '../tokens.js';
 
 const EASE = [0.16, 1, 0.3, 1];
+
+// Same shape as the dates on /notes, so a commit and a note read alike.
+const when = (iso) =>
+  new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
 
 // Cool pastel washes the page eases between as each section reaches mid-screen.
 const WASH = {
@@ -121,6 +133,16 @@ function Hero() {
               View work
               <ArrowRight size="1rem" className="transition-transform duration-500 group-hover:translate-x-0.5" />
             </a>
+          </Reveal>
+          <Reveal
+            delay={1.1}
+            className="mt-6 max-w-[52ch] font-mono text-[0.75rem] leading-relaxed tracking-wide text-muted"
+          >
+            Now:{' '}
+            <a href={now.latest.url} target="_blank" rel="noopener noreferrer" className="link-underline text-ink">
+              {now.latest.repo} — {now.latest.subject}
+            </a>{' '}
+            <span>/ {when(now.latest.date)}</span>
           </Reveal>
         </motion.div>
         {/* Jolly spans the name block: top 20px above it, feet on the baseline of its second line; the canvas

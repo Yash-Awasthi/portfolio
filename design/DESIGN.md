@@ -138,7 +138,8 @@ project text present without the canvas.
 
 Measured on the built site, not the dev server: `npm run build && node tools/size.mjs` sums `dist/assets/*.js`
 and every tracked file under `public/`; `npm run check:a11y` reports LCP and CLS per route from a real
-browser.
+browser; the throttled rows come from `npm run lcp`, which the guard `npm run check:lcp` runs against the
+same budget.
 
 | Measure | Before m1.1 (379976e) | Now | Command |
 | --- | --- | --- | --- |
@@ -153,18 +154,27 @@ browser.
 | Home model downloads | `jolly.glb`, `hand-v.glb`, `studio-env.png` | `jolly.glb` + `studio-env.png` only | `npm run check:route` |
 | Preloads in `index.html` | 2 (`jolly.glb`, `studio-env.png`) | 1 (the sans font) | `grep -c preload index.html` |
 | LCP, unthrottled | — | 372–668 ms on `/`; 0 reported on `/work/nexus` (see note) | `npm run check:a11y` |
+| LCP, Slow 4G at 4x CPU | `/` **15,972 ms**, `/work/nexus` **16,844 ms** | `/` **1,696–2,416 ms**, `/work/nexus` 1,556–1,704, `/notes` 1,400–1,620, `/resume` 1,552–1,608 | `npm run lcp` |
 | CLS | — | **0** on all five routes | `npm run check:a11y` |
 
 The 3D layer is 1,030 KB of JS plus a 705 KB model, and none of it gates the first paint: the canvas
 mounts on `requestIdleCallback`, the routes and the 3D modules are `lazy`, and the model is fetched only
 then. The LCP element is the hero name, which is text in the prerendered HTML.
 
-`needs-verify:` the **throttled** LCP. The mobile Lighthouse budget in `tools/budget.json` (LCP < 2500 ms,
-CLS < 0.1, TBT < 200 ms, JS < 300 KB gzip) is the number this table is missing: `npm run lh` did not
-finish inside 15 minutes on this laptop under Lighthouse's 4x CPU throttle, and the only baseline on
-record is from before the 3D was split (perf 0.42/0.47, LCP 6.5 s). The unthrottled figures above are a
-harness reading, not a phone reading. `/work/nexus` reports 0 ms because its LCP element is replaced by
-the route transition before the observer attaches — a harness limit, not a fast page.
+The throttled column is the same profile the mobile budget is written for — Slow 4G (1.6 Mbps down, 750 kbps
+up, 150 ms RTT) and a 4x CPU throttle on a Pixel 7 viewport, run by `tools/lcp.mjs` over four routes. Both
+columns were measured with that one script against a build: the "before" is commit `379976e` built in a
+worktree and served from its own `dist` (its `/work/:slug` route existed but was not prerendered, so the empty
+fallback shell was what loaded — the 16.8 s is that shell plus the 1,046 KB `three` chunk arriving first).
+The "after" is a range because the box is shared: repeat runs of the same build put `/` between 1,696 and
+2,416 ms, so read the top of the range, not the best run. The budget in `tools/budget.json` is LCP < 2500 ms, CLS < 0.1,
+TBT < 200 ms, JS < 300 KB gzip; `npm run check:lcp` fails when the worst throttled route crosses 2,500 ms,
+when the largest element is a canvas or a video, or when a route's LCP has no text (a poster image counts).
+`npm run lh` (Lighthouse 12, the same budget file) adds TBT and the performance score but does not finish
+inside 15 minutes on this laptop, so the Lighthouse numbers on record — perf 0.42/0.47, LCP 6,573 / 6,443 ms,
+TBT 8,551 / 3,371 ms — stay a cross-check from a different tool, not this table's source. The unthrottled
+figures are a harness reading, not a phone reading. `/work/nexus` reports 0 ms there because its LCP element
+is replaced by the route transition before the observer attaches — a harness limit, not a fast page.
 
 ## Screens
 
