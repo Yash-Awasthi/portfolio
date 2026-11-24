@@ -2,18 +2,69 @@
 // and which procedural pose is layered over it. Angles are radians in the model's own frame.
 
 export const CHANNELS = [
-  'rootYaw', 'rootRoll', 'lift', 'headYaw', 'headPitch', 'headRoll', 'spineYaw', 'spinePitch', 'spineRoll',
-  'armR_side', 'armR_fwd', 'handR_bend', 'armL_side', 'armL_fwd', 'handL_bend',
-  'legR', 'legL', 'legR_up', 'legL_up', 'squash', 'bubble',
-  'ikR_w', 'ikR_x', 'ikR_y', 'ikR_z', 'ikL_w', 'ikL_x', 'ikL_y', 'ikL_z',
-  'runX', 'joy', 'squint', 'blush', 'ooh', 'pout', 'lid', 'say', 'eyeX', 'eyeY',
+  'rootYaw',
+  'rootRoll',
+  'lift',
+  'headYaw',
+  'headPitch',
+  'headRoll',
+  'spineYaw',
+  'spinePitch',
+  'spineRoll',
+  'armR_side',
+  'armR_fwd',
+  'handR_bend',
+  'armL_side',
+  'armL_fwd',
+  'handL_bend',
+  'legR',
+  'legL',
+  'legR_up',
+  'legL_up',
+  'squash',
+  'bubble',
+  'ikR_w',
+  'ikR_x',
+  'ikR_y',
+  'ikR_z',
+  'ikL_w',
+  'ikL_x',
+  'ikL_y',
+  'ikL_z',
+  'runX',
+  'joy',
+  'squint',
+  'blush',
+  'ooh',
+  'pout',
+  'lid',
+  'say',
+  'eyeX',
+  'eyeY',
 ];
 
 // Authored clip lengths in seconds; Jolly.jsx checks them against the GLB. Loops repeat until replaced.
 export const CLIPS = {
-  run: 0.5, arrive: 31 / 24, bounce: 23 / 24, wave: 20 / 24, waveL: 20 / 24, idle: 4, think: 4, shy: 2, clap: 0.5, dance: 1,
-  yawn: 71 / 24, sleepy: 95 / 24, sneeze: 39 / 24, surprised: 25 / 24, peekaboo: 59 / 24, heart: 55 / 24, stretch: 79 / 24,
-  spin: 27 / 24, bow: 2, laugh: 51 / 24,
+  run: 0.5,
+  arrive: 31 / 24,
+  bounce: 23 / 24,
+  wave: 20 / 24,
+  waveL: 20 / 24,
+  idle: 4,
+  think: 4,
+  shy: 2,
+  clap: 0.5,
+  dance: 1,
+  yawn: 71 / 24,
+  sleepy: 95 / 24,
+  sneeze: 39 / 24,
+  surprised: 25 / 24,
+  peekaboo: 59 / 24,
+  heart: 55 / 24,
+  stretch: 79 / 24,
+  spin: 27 / 24,
+  bow: 2,
+  laugh: 51 / 24,
 };
 export const LOOPS = new Set(['run', 'wave', 'waveL', 'idle', 'think', 'shy', 'clap', 'dance', 'sleepy']);
 
@@ -63,13 +114,34 @@ function mirrorPose(pose) {
 const POSES = {
   closeBelow: { headPitch: 0.27, spinePitch: 0.12 },
   closeAbove: { headPitch: -0.34, spinePitch: -0.12, armR_side: 0.35, armL_side: 0.35, armR_fwd: 0.3, armL_fwd: 0.3 },
-  belly: { ...reach('R', ...onSurface(BODY, [0.3, 0.05, 0.7], 0.14)), ...reach('L', ...onSurface(BODY, [-0.3, 0.05, 0.7], 0.14)), headPitch: 0.25 },
+  belly: {
+    ...reach('R', ...onSurface(BODY, [0.3, 0.05, 0.7], 0.14)),
+    ...reach('L', ...onSurface(BODY, [-0.3, 0.05, 0.7], 0.14)),
+    headPitch: 0.25,
+  },
   cheek: { ...reach('R', ...onSurface(HEAD, [0.55, -0.5, 0.7], 0.12)), headRoll: -0.2, headPitch: 0.06 },
   head: { ...reach('R', ...onSurface(HEAD, [0.85, 0.35, 0.3], 0.14)), headPitch: 0.18, headRoll: -0.16 },
   feet: { headPitch: 0.5, spinePitch: 0.2, armR_side: 0.3, armL_side: 0.3 },
-  held: { lift: 0.22, armR_side: 0.35, armL_side: 0.35, armR_fwd: 1.1, armL_fwd: 1.1, handR_bend: 0.4, handL_bend: 0.4, headPitch: -0.12, legR: 0.18, legL: 0.18 },
+  held: {
+    lift: 0.22,
+    armR_side: 0.35,
+    armL_side: 0.35,
+    armR_fwd: 1.1,
+    armL_fwd: 1.1,
+    handR_bend: 0.4,
+    handL_bend: 0.4,
+    headPitch: -0.12,
+    legR: 0.18,
+    legL: 0.18,
+  },
   // arms wrapped round himself, squeezing
-  hug: { ...reach('R', ...onSurface(BODY, [-0.22, 0.2, 0.6], 0.07)), ...reach('L', ...onSurface(BODY, [0.22, 0.2, 0.6], 0.07)), headRoll: 0.18, headPitch: 0.1, squash: 0.08 },
+  hug: {
+    ...reach('R', ...onSurface(BODY, [-0.22, 0.2, 0.6], 0.07)),
+    ...reach('L', ...onSurface(BODY, [0.22, 0.2, 0.6], 0.07)),
+    headRoll: 0.18,
+    headPitch: 0.1,
+    squash: 0.08,
+  },
   sad: { headPitch: 0.3, spinePitch: 0.1, armR_side: -0.05, armL_side: -0.05, squash: 0.03 },
 };
 
@@ -271,11 +343,21 @@ export function decide(s, t) {
     const arm = s.touch === 'waveR' || s.touch === 'waveL';
     out.eyeX = clamp(lx * 0.6, -1, 1);
     out.eyeY = -clamp(ly * 0.5, -1, 1);
-    if (s.touch === 'head') { out.joy = 1; out.squint = 1; }
-    else if (s.touch === 'cheek') { out.joy = 0.45; out.blush = 0.7; out.eyeY = -0.4; }
-    else if (s.touch === 'belly') { out.joy = 1; out.eyeY = -0.8; }
-    else if (s.touch === 'feet') { out.joy = 0.6; out.ooh = 0.5 + 0.3 * Math.sin(t * 7); out.eyeY = -0.9; }
-    else if (arm) out.joy = 0;
+    if (s.touch === 'head') {
+      out.joy = 1;
+      out.squint = 1;
+    } else if (s.touch === 'cheek') {
+      out.joy = 0.45;
+      out.blush = 0.7;
+      out.eyeY = -0.4;
+    } else if (s.touch === 'belly') {
+      out.joy = 1;
+      out.eyeY = -0.8;
+    } else if (s.touch === 'feet') {
+      out.joy = 0.6;
+      out.ooh = 0.5 + 0.3 * Math.sin(t * 7);
+      out.eyeY = -0.9;
+    } else if (arm) out.joy = 0;
     return out;
   }
 

@@ -20,12 +20,17 @@ export default [
         requestAnimationFrame: 'readonly',
         cancelAnimationFrame: 'readonly',
         setTimeout: 'readonly',
+        // some of these run inside page.evaluate, so the browser globals are there too
+        getComputedStyle: 'readonly',
+        location: 'readonly',
+        PerformanceObserver: 'readonly',
         clearTimeout: 'readonly',
         setInterval: 'readonly',
         clearInterval: 'readonly',
         IntersectionObserver: 'readonly',
         ResizeObserver: 'readonly',
         fetch: 'readonly',
+        URL: 'readonly',
         performance: 'readonly',
         navigator: 'readonly',
       },
@@ -37,6 +42,23 @@ export default [
     rules: {
       ...reactHooks.configs.recommended.rules,
       'no-unused-vars': ['warn', { argsIgnorePattern: '^_' }],
+    },
+  },
+  // Node-side scripts: tools/, tests/ and the *.check.mjs files next to the source they check.
+  {
+    files: ['tools/**/*.mjs', 'tests/**/*.mjs', 'src/**/*.check.mjs', 'playwright.config.mjs'],
+    languageOptions: {
+      ecmaVersion: 2024,
+      sourceType: 'module',
+      globals: {
+        process: 'readonly',
+        console: 'readonly',
+        Buffer: 'readonly',
+        URL: 'readonly',
+        fetch: 'readonly',
+        AbortSignal: 'readonly',
+        setTimeout: 'readonly',
+      },
     },
   },
 ];

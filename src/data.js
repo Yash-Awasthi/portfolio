@@ -21,7 +21,18 @@ export const PROJECTS = [
     name: 'Nexus',
     line: 'Multi-agent LLM orchestration platform',
     year: '2026',
-    stack: ['gVisor / Kata', 'pgvector + BM25', 'MCP', 'TypeScript', 'Fastify', 'React', 'PostgreSQL', 'Redis', 'BullMQ', 'Docker'],
+    stack: [
+      'gVisor / Kata',
+      'pgvector + BM25',
+      'MCP',
+      'TypeScript',
+      'Fastify',
+      'React',
+      'PostgreSQL',
+      'Redis',
+      'BullMQ',
+      'Docker',
+    ],
     github: 'https://github.com/Yash-Awasthi/Nexus',
     live: 'https://nexus-iosc.onrender.com',
     shape: 'council',
@@ -30,21 +41,44 @@ export const PROJECTS = [
     overview:
       'Nexus sends the same task to several language models, coordinates multi-step agents and keeps memory across sessions. It is a self-hostable TypeScript monorepo with a Fastify API, a React dashboard and background workers, and it is bring-your-own-key: provider keys stay inside your deployment.',
     points: [
-      'Serves 17 LLM providers behind one streaming, OpenAI-compatible API with health-aware failover.',
+      'Serves 35 LLM providers behind one streaming, OpenAI-compatible API with health-aware failover.',
       'Runs council deliberation: parallel model dispatch, blind review and debate rounds merged into one verdict.',
       'Coordinates agent teams with task boards, approvals, budget hard stops and a breaker for loops and cost spikes.',
       'Isolates agent code in gVisor or Kata microVMs and recalls memory through pgvector and BM25 hybrid search.',
     ],
+    claimSources: {
+      0: 'apps/api/src/lib/provider-keys.ts#L70-L127',
+    },
+    story: {
+      problem:
+        'Splitting one answer across several models looks easy until a provider degrades mid-request and the bill arrives after the fact.',
+      approach:
+        'One OpenAI-compatible streaming API over every provider with health-aware failover, a council that reviews and debates its own output, and agents that run inside gVisor or Kata microVMs under budget hard stops.',
+      result:
+        '35 LLM providers answer behind one endpoint, and a provider that fails a health check is dropped from the pool instead of surfacing as an error.',
+      source: 'apps/api/src/lib/provider-keys.ts#L70-L127',
+      tradeoff:
+        'A council answer costs several completions and every agent run pays for a microVM start, so the design buys a verdict it can defend with latency and tokens.',
+    },
   },
   {
     slug: 'finscrape',
     name: 'FinScrape',
     line: 'Geopolitical market advisory',
     year: '2026',
-    stack: ['Laya (ModernBERT-large)', 'LoRA / PEFT', 'GDELT', 'Python', 'FastAPI', 'PostgreSQL', 'Cloudflare Workers', 'GitHub Actions'],
+    stack: [
+      'Laya (ModernBERT-large)',
+      'LoRA / PEFT',
+      'GDELT',
+      'Python',
+      'FastAPI',
+      'PostgreSQL',
+      'Cloudflare Workers',
+      'GitHub Actions',
+    ],
     github: 'https://github.com/Yash-Awasthi/FinScrape',
     live: 'https://winfin.pages.dev/app/',
-    image: '/work/worldfin.jpg',
+    image: '/work/worldfin',
     imageAlt: 'landing page with the live event globe',
     shape: 'globe',
     color: '#2a8f8a',
@@ -52,11 +86,25 @@ export const PROJECTS = [
     overview:
       "FinScrape reads world news from 32 feeds and GDELT's event stream, works out which sectors and tickers each event moves, and turns related events into scenarios with a probability and an instruction: invest, pull out or observe. Every call is then scored against how the stock moved next to the S&P 500.",
     points: [
-      'Maps world news from 32 RSS feeds and GDELT to sectors and tickers with invest or pull-out calls.',
-      'Fine-tunes Laya with LoRA, lifting held-out sector accuracy from 75% to 86% and direction from 68% to 83%.',
+      'Maps world news from 37 RSS feeds and GDELT to sectors and tickers with invest or pull-out calls.',
+      'Fine-tunes Laya (ModernBERT-large) with LoRA for sector and direction calls, judged on held-out months.',
       'Scores every call against SPY; the four-day hit rate holds at 59% over 846 calls (Wilson 56-62%).',
       'Backtests on 25.9M GDELT events across 503 S&P 500 tickers, and runs at $0 a month on free tiers.',
     ],
+    claimSources: {
+      0: 'README.md#L41',
+      2: 'notes.md#L89',
+      3: 'docs/BACKFILL.md#L52',
+    },
+    story: {
+      problem: 'World news moves a sector hours before the price shows it, and by then the feed has buried the signal.',
+      approach:
+        'RSS and GDELT events are mapped onto sectors and tickers, a LoRA-tuned Laya model makes the call, and every call is scored against SPY so the pipeline is wrong on the record.',
+      result: 'A 59% four-day hit rate over 846 calls, Wilson interval 56-62%, against a coin flip.',
+      source: 'notes.md#L89',
+      tradeoff:
+        'It runs on free tiers, which caps how much can be scraped and backtested at once, so the evidence is a hit rate over months rather than a live track record.',
+    },
   },
   {
     slug: 'pocketdesk',
@@ -71,18 +119,41 @@ export const PROJECTS = [
     overview:
       'PocketDesk is a self-hosted bridge between a PC and an Android phone. Coding agents such as Claude Code and Codex run on the PC; the phone drives them, approves what they want to do, and watches and controls the desktop from any network. No cloud and no accounts.',
     points: [
-      'Drives Claude Code, Codex and 8 more CLI agents on a PC from an Android app through a Node daemon.',
+      'Drives Claude Code, Codex, Gemini CLI and any other CLI agent on a PC, from an Android app through a Node daemon.',
       'Reaches the PC from any network over QUIC with hole punching and an encrypted relay, with no VPN or port forward.',
       'Streams the desktop at up to 60 fps, one QUIC stream per GOP, cutting lag on a capped link from 5-7 s to under 1 s.',
       'Sends agent permission prompts to the phone as diff cards, and pairs devices with pinned TLS and TOTP.',
     ],
+    claimSources: {
+      2: 'docs/TRANSPORT-BENCH.md#L72',
+    },
+    story: {
+      problem:
+        'An agent on the PC is useless from a phone in another network, and opening a port or renting a VPN for one app is the wrong trade.',
+      approach:
+        'A Node daemon on the PC and an Android app meet over QUIC with hole punching and an encrypted relay, stream the desktop as GOP-sized streams, and turn permission prompts into diff cards on the phone.',
+      result: 'Capped-link lag fell from 5-7 s with a single WebSocket to 0.3-0.7 s with one QUIC stream per GOP.',
+      source: 'docs/TRANSPORT-BENCH.md#L72',
+      tradeoff:
+        'One stream per GOP is more streams than a network may allow, so the daemon uses fewer when the path cannot hold them, and pairing stays a manual QR-and-TOTP step.',
+    },
   },
   {
     slug: 'adapfit',
     name: 'AdapFit',
     line: 'Adaptive fitness and recovery engine',
     year: '2026',
-    stack: ['Rust (PyO3)', 'Health Connect', 'Python', 'FastAPI', 'PostgreSQL', 'React Native', 'Expo', 'TypeScript', 'Docker'],
+    stack: [
+      'Rust (PyO3)',
+      'Health Connect',
+      'Python',
+      'FastAPI',
+      'PostgreSQL',
+      'React Native',
+      'Expo',
+      'TypeScript',
+      'Docker',
+    ],
     github: 'https://github.com/Yash-Awasthi/AdapFit',
     shape: 'rings',
     color: '#4a7fc1',
@@ -95,6 +166,17 @@ export const PROJECTS = [
       'Limits the LLM to rewording decisions, behind a safety policy that screens English, Hindi and Hinglish.',
       "Implements per-purpose consent, session revocation, encryption at rest and erasure for India's DPDP Act.",
     ],
+    story: {
+      problem:
+        'Recovery advice from a wearable is worthless if it is not about the person wearing it and cannot be trusted with their health data.',
+      approach:
+        'Check-ins are scored against each user own baseline, the model may only reword a decision it did not make, and consent, revocation and erasure follow the DPDP Act.',
+      result:
+        '290+ endpoints and 228+ tests, with a safety policy screening English, Hindi and Hinglish before any text reaches a user.',
+      source: 'README.md#L65',
+      tradeoff:
+        'Constraining the model to rewording costs fluency and makes a new kind of advice a code change, which is the price of a decision a clinician could audit.',
+    },
   },
   {
     slug: 'casefiles',
@@ -114,6 +196,20 @@ export const PROJECTS = [
       'Scores with time decay and hint penalties, rate-limits submissions and streams admin updates over SSE.',
       'Proves every challenge solvable end to end with Playwright playthroughs and automated puzzle solvers.',
     ],
+    claimSources: {
+      0: 'README.md#L5',
+    },
+    story: {
+      problem:
+        'A public CTF is one shared answer away from being meaningless, and a leaked answer is indistinguishable from a solved one.',
+      approach:
+        'Every player evidence is derived from an HMAC seed, so names, files, audio and images differ per player and a leaked answer names its source; scoring decays with time and takes hints off.',
+      result:
+        '30 sequential challenges, each proved solvable end to end by Playwright playthroughs and automated solvers before release.',
+      source: 'README.md#L5',
+      tradeoff:
+        'Seeded evidence means a run cannot be replayed from another player notes, and the solvability pass is a build cost paid on every challenge change.',
+    },
   },
   {
     slug: 'ping',
@@ -133,6 +229,19 @@ export const PROJECTS = [
       'Connects phones over BLE and Wi-Fi Direct and seals cards with P-256 ECDH, HKDF and AES-256-GCM.',
       'Releases a card only after both users confirm a six-digit code, since a gesture alone is guessable.',
     ],
+    claimSources: {
+      1: 'README.md#L33',
+    },
+    story: {
+      problem: 'Exchanging contact details in person still means typing a number into a stranger phone.',
+      approach:
+        'Both phones see the same hand gesture, MediaPipe landmarks are matched on device, and the cards move over BLE and Wi-Fi Direct sealed with P-256 ECDH, HKDF and AES-256-GCM.',
+      result:
+        'About 40 named poses plus motions, matched locally, with a six-digit code confirming the swap at the end.',
+      source: 'README.md#L33',
+      tradeoff:
+        'A gesture is low entropy, so a stranger in range gets one guess per connection and three attempts per swap; the six-digit confirmation is what makes that acceptable.',
+    },
   },
   {
     slug: 'risc-v-injection',
@@ -149,9 +258,23 @@ export const PROJECTS = [
     points: [
       'Adds an R4-type attn instruction for scaled dot-product attention in the custom-0 opcode space.',
       'Extends Binutils to encode it and GCC with an RTL pattern, -mattn flag and builtin, with no inline assembly.',
-      'Adds an experimental 500-line GIMPLE pass that reduces four attention loop nests in plain C to one attn.',
+      'Adds an experimental GIMPLE pass, 2,059 lines in tree-ssa-loop-attn.cc, that reduces four attention loop nests in plain C to one attn.',
       'Scripts injection of any new custom instruction into GCC, Binutils, LLVM, Spike and QEMU from one spec.',
     ],
+    claimSources: {
+      2: 'patches/gcc/0001-RISC-V-add-Xattn-its-builtin-and-the-attention-recog.patch#L10',
+    },
+    story: {
+      problem:
+        'A new instruction is only worth proposing if a compiler can emit it from ordinary code rather than from inline assembly.',
+      approach:
+        'The attn instruction gets an encoding, a Binutils spec, a GCC RTL pattern with a builtin, and a GIMPLE pass that recognises attention loops written in plain C.',
+      result:
+        '2,059 lines of GIMPLE pass reduce four attention loop nests to one attn instruction, with the injection scripted across GCC, LLVM, Spike and QEMU.',
+      source: 'patches/gcc/0001-RISC-V-add-Xattn-its-builtin-and-the-attention-recog.patch#L10',
+      tradeoff:
+        'Pattern recognition on GIMPLE is brittle: a rewritten loop that still computes attention will not match, so the pass demonstrates the machinery rather than optimising production code.',
+    },
   },
   {
     slug: 'keyrouter',
@@ -171,13 +294,34 @@ export const PROJECTS = [
       'Serves Claude Code through Anthropic-compatible endpoints and prints a ready settings file for each key.',
       'Guards the admin page with a constant-time password check and deploys on the free plan in one command.',
     ],
+    story: {
+      problem: 'Handing a coding agent a provider key means handing over the key itself, with no expiry and no scope.',
+      approach:
+        'The real key stays server side; clients get a disposable gateway key with model, IP and schedule rules that expires through KV TTL, proxied at the edge with streaming intact.',
+      result:
+        'Every key is created and served inside the 10 ms CPU limit of a free-tier Worker, because metering and routing avoid the work that would blow it.',
+      source: 'README.md#L104',
+      tradeoff:
+        'Edge routing adds a hop and a per-request CPU budget, so anything heavier than a key lookup and a streamed proxy has to live outside the Worker.',
+    },
   },
   {
     slug: 'lobiq',
     name: 'LobIQ',
     line: 'Low-latency trading and microstructure toolkit in C++23',
     year: '2026',
-    stack: ['Nasdaq ITCH 5.0', 'Lock-free SPSC rings', 'AVX2 SIMD', 'SystemVerilog', 'C++23', 'Verilator', 'OpenSSL', 'zstd / LZ4', 'CMake', 'Docker'],
+    stack: [
+      'Nasdaq ITCH 5.0',
+      'Lock-free SPSC rings',
+      'AVX2 SIMD',
+      'SystemVerilog',
+      'C++23',
+      'Verilator',
+      'OpenSSL',
+      'zstd / LZ4',
+      'CMake',
+      'Docker',
+    ],
     github: 'https://github.com/Yash-Awasthi/LobIQ',
     live: 'https://yash-awasthi.github.io/LobIQ/',
     shape: 'book',
@@ -191,6 +335,23 @@ export const PROJECTS = [
       'Trades on paper through pre-trade risk, an order manager and a simulated venue: 177 ns from intent to venue request.',
       'Replays any session bit for bit, checked by hash; 348 tests also run under ASan, UBSan and TSan, with five fuzzers.',
     ],
+    claimSources: {
+      0: 'README.md#L238-L240',
+      1: 'README.md#L242',
+      2: 'README.md#L243',
+      3: 'README.md#L248',
+    },
+    story: {
+      problem:
+        'Replaying a full trading day usually needs a cluster, and a market-data pipeline that cannot be replayed cannot be trusted.',
+      approach:
+        'Every Nasdaq book is rebuilt from the raw feed in one pass, the hot path keeps to cache-friendly structures, and a hash over the session proves a replay matches bit for bit.',
+      result:
+        '847M messages rebuilt in 7.0 s, one book update at 41 ns p50, and 348 tests under ASan, UBSan and TSan with five fuzzers.',
+      source: 'README.md#L238-L240',
+      tradeoff:
+        'Order entry is deliberately absent and trades are paper only, so the speed is proven against a simulated venue rather than a live one.',
+    },
   },
 ];
 
@@ -301,5 +462,44 @@ export const COURSES = [
       ['AI Fluency for Small Businesses', 'kqfnic34uuco'],
       ['Teaching AI Fluency', 'ijp5s9dnfzzk'],
     ].map(([name, code]) => [name, SKILLJAR + code]),
+  },
+];
+
+// Short notes: what broke here, why, and the number that proved the fix. They live in this file rather
+// than a CMS so the note, its date and its feed entry cannot drift apart; `tools/feed.mjs` writes
+// public/feed.xml from them and `tools/feed.check.mjs` fails when the feed is stale.
+export const NOTES = [
+  {
+    slug: 'csp-finished-the-3d',
+    date: '2026-11-24',
+    title: 'A CSP that silently finished the 3D layer',
+    summary: 'Strict headers made the hero render its fallback glow, and no test noticed for a day.',
+    body: [
+      'I added a deployment-grade policy to vercel.json: default-src self, script-src self, no unsafe-eval. Every check passed. The axe run was clean, the keyboard walk was clean, twenty-four browser journeys were green.',
+      'The 3D character was gone. A screenshot diff against the previous capture put the change at 0.78 percent of pixels, small enough to ignore, and the frame it flagged was the hero, where the character sits. The console said why: WebAssembly.instantiate violates script-src self. The compressed model needs the meshopt decoder, the decoder is WebAssembly, and script-src self forbids it. PlayCanvas and three both hit this; the answer is the narrow keyword wasm-unsafe-eval, not unsafe-eval.',
+      'The lesson was not the keyword. It was that "nothing fails" and "nothing is checked" look identical from a green test run. The fix came with a test that fails on the old policy: load the home page, wait for the canvas, and fail on any WebAssembly or Content-Security-Policy console error. It reports the exact message, which is the difference between a five-minute fix and an afternoon.',
+    ],
+  },
+  {
+    slug: 'subsetting-geist',
+    date: '2026-11-24',
+    title: 'Subsetting Geist: 52 KB to 33 KB, and what breaks',
+    summary: 'Cutting the fonts to the glyphs the site prints, and measuring the layout shift it did not cause.',
+    body: [
+      'Geist ships eleven subsets per family. This site is English and prints 111 distinct glyphs, so ten of those files were built, hashed and referenced to cover characters nobody would ever see here. Two third-party imports became two files in public/fonts: 29 KB to 19 KB for the sans, 23 KB to 14 KB for the mono.',
+      'The subset is generated, not hand-made. tools/fonts.mjs reads every file that can put text on screen, collects the characters, keeps printable ASCII plus the punctuation the copy actually uses, and runs subset-font over the two Latin faces. It writes the @font-face declarations and a subset.json holding the character set, so the check can tell when the content and the font have drifted apart.',
+      'What breaks is subtle: a character outside the set renders in the system font, mid-word. The unicode-range in the declaration makes that graceful, but it is still a rebuild, so the check regenerates and compares, and fails with "the font subset is stale" rather than letting a stale file ship. font-display stays swap, and CLS measured 0 on all five routes afterwards, which is the only number that matters for a font swap.',
+    ],
+  },
+  {
+    slug: 'a-model-nobody-drew',
+    date: '2026-11-24',
+    title: 'The home page was downloading a model it never drew',
+    summary: 'A module-level preload and an offscreen warm-up scene, 76 KB, and the check that now guards both.',
+    body: [
+      'The plan said the home page must not download the project artefact models. It was downloading one: hand-v.glb, 76 KB, the glass hand from the Ping story, on a page where that story never appears.',
+      'Two causes, both reasonable on their own. useGLTF.preload ran at module scope in Artifacts.jsx, so importing the file was enough to start the fetch. And Warm, an offscreen scene that compiles shaders ahead of a turntable swap, mounted all nine shapes so a hover would never wait. Nine shapes include the hand.',
+      'The preload moved inside the component that draws it, and Warm now skips shapes that pull their own model file. The route check that proves it records every request, weighs the bodies, and fails with "the home page downloads a project artefact model: /hand-v.glb". It passed the same day the models stopped leaking, and it will fail the day someone adds a tenth shape with a file behind it.',
+    ],
   },
 ];

@@ -11,8 +11,7 @@ export function useScrollTo() {
         // Lenis caches the scroll limit; after a route swap it can still hold the old page's height.
         lenis.resize();
         lenis.scrollTo(el, { offset: id === 'top' ? 0 : -64, immediate, force: true });
-      }
-      else if (el === 0) window.scrollTo(0, 0);
+      } else if (el === 0) window.scrollTo(0, 0);
       else el.scrollIntoView({ behavior: immediate ? 'auto' : 'smooth' });
     },
     [lenis],

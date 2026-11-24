@@ -1,21 +1,29 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/geist';
-@import '@fontsource-variable/geist-mono';
+/* The faces are generated from the text the site prints by tools/fonts.mjs, not imported whole. */
+@import './fonts.css';
+/* Colours and stops are generated from design/DESIGN.md by tools/tokens.mjs: one source for both the
+   CSS variables and the values the components use. */
+@import './tokens.css';
 
 /* Shape rule: interactive controls are pills, media and panels are square. */
 @theme {
-  --color-paper: #eaf0f1;
+  /* paper, ink, muted, accent and the section stops arrive from tokens.css */
   --color-surface: #f4f7f7;
-  --color-ink: #141a1f;
-  --color-muted: #52606a;
   --color-line: #cfd8db;
-  --color-accent: #3d5bd9;
   --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* Sizes are in rem, so past 1600px wide (big screens, zoomed out) the whole page grows in proportion. */
+// A shared WebGL canvas parks a hidden View one viewport to the right (translateX(100vw)), and that
+// pushed the document to 764px on a 390px phone, so mobile browsers shrank the whole page to fit.
+// `clip` contains it without creating a scroll container the way `hidden` would.
+html,
+body {
+  overflow-x: clip;
+}
+
 html {
   font-size: max(100%, 1vw);
   background: var(--color-paper);
@@ -78,5 +86,167 @@ body {
   *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+  }
+}
+
+/* Print: the resume page is a CV, so paper gets a CV and not a screenshot of a website. Everything that
+   exists to be moved through (nav, grain, the 3D canvas, the footer's copy buttons) is dropped; what is
+   left is black on white at a readable size, with the link targets spelled out, because a printed URL is
+   the only way a link survives the printer. `tools/print.check.mjs` measures this in Chromium's print media. */
+/* The still of a 3D scene, from tools/posters.mjs. It is what the reader sees while shaders compile, in
+   lite mode, and on a browser with no WebGL — so it only fades out once a frame has actually drawn. */
+.poster {
+  opacity: 1;
+  transition: opacity 0.6s ease-out;
+}
+
+html[data-stage='live']:not([data-lite='on']) .poster {
+  opacity: 0;
+}
+
+html[data-lite='on'] .poster {
+  opacity: 1;
+}
+
+/* Only ever on paper: the screen equivalents of these lines are buttons that a printed page cannot press. */
+.print-only {
+  display: none;
+}
+
+@media print {
+  .print-only {
+    display: block;
+  }
+
+  @page {
+    margin: 14mm 14mm 16mm;
+  }
+
+  html {
+    font-size: 8.5pt;
+    background: #fff;
+    color: #000;
+  }
+
+  body {
+    background: #fff;
+  }
+
+  header,
+  nav,
+  footer,
+  .grain,
+  canvas,
+  [data-print='hide'] {
+    display: none !important;
+  }
+
+  /* Reveal and Words animate opacity and transform; paper has no time to wait for either. */
+  *,
+  *::before,
+  *::after {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+    transition: none !important;
+    box-shadow: none !important;
+    background-image: none !important;
+    text-shadow: none !important;
+  }
+
+  main,
+  section,
+  article,
+  div {
+    background: transparent !important;
+  }
+
+  a {
+    color: #000;
+    text-decoration: none;
+  }
+
+  /* A printed URL is the only way a link survives the printer — but printing thirty of them turns a CV
+     into a page of addresses. Only the contact block, the one a reader would type, is expanded. */
+  [data-print='expand-links'] a[href^='http']::after {
+    content: ' (' attr(href) ')';
+    font-size: 8pt;
+    word-break: break-all;
+  }
+
+  /* Print the CV, not the site's marketing copy: project bullet points are what the PDF is for, and
+     keeping them here is how a one-page summary turns into five pages. */
+  [data-print='compact'] ul,
+  [data-print='compact'] .print-hide {
+    display: none !important;
+  }
+
+  h1 {
+    font-size: 24pt;
+    line-height: 1.1;
+  }
+
+  h2 {
+    font-size: 12.5pt;
+    margin-top: 8mm;
+    break-after: avoid;
+  }
+
+  h3 {
+    font-size: 10.5pt;
+  }
+
+  /* Keep an entry's title with at least its first lines, and never split a heading from its body. */
+  h1,
+  h2,
+  h3 {
+    break-inside: avoid;
+  }
+
+  section,
+  article > div {
+    break-inside: avoid;
+  }
+
+  /* Screen spacing is generous because a screen scrolls; paper does not pay for scrolling. */
+  section,
+  div {
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+  }
+
+  section[data-wash] {
+    padding-bottom: 4mm !important;
+  }
+
+  .grid {
+    gap: 4mm 7mm !important;
+  }
+
+  /* A4 with 14mm margins is 688px of content, which is under Tailwind's 768px md breakpoint — so on paper
+     the two-column CV would silently become one long column. The columns are stated again for paper. */
+  .resume-grid {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    column-gap: 8mm !important;
+    align-items: start;
+  }
+
+  .resume-block {
+    grid-column: auto / span 1 !important;
+  }
+
+  .space-y-5 > * + * {
+    margin-top: 3mm !important;
+  }
+
+  li {
+    margin: 0 !important;
+  }
+
+  .print-page-break {
+    break-before: page;
   }
 }

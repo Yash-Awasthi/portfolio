@@ -1,4 +1,6 @@
-export const PAPER = '#eaf0f1';
+import { PAPER } from '../tokens.js';
+
+export { PAPER };
 
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 const hex = (c) => `#${c.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')}`;

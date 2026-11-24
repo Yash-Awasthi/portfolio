@@ -1,0 +1,12 @@
+dist/
+public/
+assets/
+content/cv.base.json
+design/
+reports/
+node_modules/
+package-lock.json
+*.glb
+src/tokens.js
+src/tokens.css
+src/fonts.css

@@ -1,0 +1,20 @@
+# Weekly, grouped: one PR for the runtime packages, one for the toolchain, one for the actions. The point is
+# that a bump arrives with CI attached, so the answer to "does it still build" is already computed.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 3
+    groups:
+      runtime:
+        dependency-type: production
+      toolchain:
+        dependency-type: development
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

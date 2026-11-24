@@ -1,0 +1,226 @@
+{
+  "about_this_file": "Machine-readable master CV of Yash Vaibhav Awasthi, served for bots and automated tools. Same content as the site and the resume PDF. Contact by email.",
+  "person": {
+    "location": "Raipur, Chhattisgarh, India (open to relocate)",
+    "profiles": {
+      "github": "https://github.com/Yash-Awasthi",
+      "linkedin": "https://www.linkedin.com/in/yash-vaibhav-awasthi-909a62293",
+      "codeforces": "https://codeforces.com/profile/Names_Yash",
+      "codechef": "https://www.codechef.com/users/yash_1203",
+      "leetcode": "https://leetcode.com/u/mynameisyash/",
+      "geeksforgeeks": "https://www.geeksforgeeks.org/profile/yashvawasthi",
+      "discord": "https://discord.com/users/yashawasthi_",
+      "telegram": "https://t.me/Y1203A"
+    }
+  },
+  "education": [
+    {
+      "degree": "B.Tech, Computer Science and Engineering",
+      "institution": "National Institute of Technology Raipur, Chhattisgarh",
+      "period": "2024 – 2028",
+      "score": "CGPA 9.26 / 10"
+    },
+    {
+      "degree": "AISSCE (Class XII)",
+      "institution": "Kendriya Vidyalaya, Mahasamund, Chhattisgarh",
+      "period": "2023",
+      "score": "90.2%"
+    },
+    {
+      "degree": "AISSCE (Class X)",
+      "institution": "Kendriya Vidyalaya, Damoh, Madhya Pradesh",
+      "period": "2021",
+      "score": "98.2%"
+    }
+  ],
+  "skills": {
+    "Languages": [
+      "C++",
+      "C",
+      "Java",
+      "Python",
+      "TypeScript",
+      "JavaScript",
+      "Kotlin",
+      "SQL",
+      "Bash",
+      "R"
+    ],
+    "Frontend": [
+      "React",
+      "Next.js",
+      "Astro",
+      "Vite",
+      "Tailwind CSS",
+      "Three.js",
+      "globe.gl",
+      "WebCodecs"
+    ],
+    "Backend": [
+      "Node.js",
+      "FastAPI",
+      "Fastify",
+      "REST",
+      "WebSocket",
+      "Server-Sent Events",
+      "BullMQ",
+      "QUIC (iroh)"
+    ],
+    "Databases": [
+      "PostgreSQL",
+      "Supabase",
+      "pgvector",
+      "Redis",
+      "SQLite / D1",
+      "DynamoDB",
+      "Drizzle ORM"
+    ],
+    "Cloud & DevOps": [
+      "AWS (Lambda, S3, DynamoDB, Cognito, AppSync)",
+      "Cloudflare Workers",
+      "Docker",
+      "GitHub Actions"
+    ],
+    "Infrastructure": [
+      "Kubernetes",
+      "Helm",
+      "Terraform",
+      "OpenTelemetry",
+      "Prometheus",
+      "Grafana",
+      "gVisor / Kata"
+    ],
+    "AI / ML": [
+      "PyTorch",
+      "Transformers",
+      "LoRA / PEFT",
+      "ModernBERT",
+      "probability calibration",
+      "MediaPipe"
+    ],
+    "LLM Systems": [
+      "multi-agent orchestration",
+      "hybrid RAG",
+      "MCP",
+      "prompt-injection defence",
+      "provider failover"
+    ],
+    "Mobile": [
+      "Android (Kotlin, Jetpack Compose, Room)",
+      "React Native / Expo",
+      "BLE",
+      "Wi-Fi Direct"
+    ],
+    "Security": [
+      "JWT",
+      "AES-256-GCM",
+      "ECDH + HKDF",
+      "TLS pinning",
+      "TOTP",
+      "HMAC audit chains",
+      "SSRF guards"
+    ],
+    "Testing": [
+      "pytest",
+      "Vitest",
+      "Playwright",
+      "JUnit",
+      "Maestro",
+      "k6"
+    ],
+    "Systems & Compilers": [
+      "GCC internals (GIMPLE, RTL)",
+      "Binutils",
+      "RISC-V ISA extension",
+      "H.264 / NVENC",
+      "PTY",
+      "Lock-free SPSC rings",
+      "SIMD (AVX2)",
+      "SystemVerilog / Verilator"
+    ],
+    "Statistics & Research": [
+      "SEM",
+      "CFA",
+      "MICOM",
+      "Monte Carlo simulation",
+      "backtesting",
+      "market microstructure",
+      "lavaan",
+      "NumPy",
+      "SciPy",
+      "pandas"
+    ],
+    "Core CS": [
+      "Data Structures & Algorithms",
+      "OOP",
+      "Operating Systems",
+      "DBMS",
+      "Computer Networks"
+    ]
+  },
+  "experience": [
+    {
+      "organisation": "Cloord Solutions Pvt. Ltd.",
+      "role": "App Development Intern – School Management Platform",
+      "period": "Jul 2026 – Sept 2026",
+      "stack": [
+        "TypeScript",
+        "React Native/Expo",
+        "Next.js",
+        "AWS (Cognito, DynamoDB, AppSync, Lambda, S3)"
+      ],
+      "highlights": [
+        "Built a multi-tenant school platform (Next.js API on Amplify, web portal, 4 Expo apps) for 1,000+ parents.",
+        "Hardened 300+ API routes on DynamoDB with org isolation, conditional writes, transactions, and rate limits.",
+        "Rebuilt fee payments with once-only settlement, an EventBridge sweeper, refunds, and receipt cancel windows.",
+        "Secured 5 roles on Cognito and S3 presigned access; replaced public Lambda URLs with authenticated routes.",
+        "Built live bus tracking on AppSync with driver bus claim, offline retry, TTL expiry; built a GPS staff app from scratch."
+      ],
+      "links": [
+        {
+          "label": "Verify",
+          "url": "https://drive.google.com/file/d/1Fi3ucbdtgykOgTswaX_vapLCxWNQwM_N/view?usp=sharing"
+        }
+      ]
+    },
+    {
+      "organisation": "Department of Physics, NIT Raipur",
+      "role": "Research Intern – Real-time Sea-to-Air Speech Transmission",
+      "period": "May 2025 – Jul 2025",
+      "stack": [
+        "Python",
+        "NumPy",
+        "SciPy",
+        "Socket Programming",
+        "Digital Signal Processing"
+      ],
+      "highlights": [
+        "Replicated and extended MIT Media Lab's TARF acoustic-RF system (SIGCOMM 2018).",
+        "Built a socket-based pipeline with <200 ms latency and improved signal quality by 8–12 dB."
+      ],
+      "supervisor": "Prof. Y. Janapati",
+      "links": [
+        {
+          "label": "TARF, SIGCOMM 2018",
+          "url": "https://dl.acm.org/doi/10.1145/3230543.3230547"
+        }
+      ]
+    }
+  ],
+  "achievements": [
+    "Global Rank 113, CodeChef Starters 213 Div 3 (max rating 1626)",
+    "Global Rank 310, LeetCode Biweekly Contest 186 (max rating 1872)"
+  ],
+  "positions_of_responsibility": [
+    {
+      "role": "Class Representative, CSE Branch, NIT Raipur",
+      "period": "Aug 2024 – Present",
+      "summary": "Represented 120+ students; resolved academic and administrative issues by coordinating with the department."
+    },
+    {
+      "role": "Convenor, Association of Computer Engineers, NIT Raipur",
+      "period": "Oct 2024 – Present",
+      "summary": "Led the planning and execution of 2 cultural events and 2 hackathons with 50+ participants each."
+    }
+  ]
+}

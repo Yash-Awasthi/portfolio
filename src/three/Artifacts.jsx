@@ -625,7 +625,8 @@ function Desk({ still, color, delay }) {
 const FOLDER_X = [-0.95, 0, 0.95];
 // Seal i lights the dots of a 3x3 grid named by its bits; each file's pattern is unique.
 const SEALS = [0b101010011, 0b011100110, 0b110001101];
-const sealDots = (bits) => Array.from({ length: 9 }, (_, d) => [((d % 3) - 1) * 0.07, (1 - Math.floor(d / 3)) * 0.07, (bits >> d) & 1]);
+const sealDots = (bits) =>
+  Array.from({ length: 9 }, (_, d) => [((d % 3) - 1) * 0.07, (1 - Math.floor(d / 3)) * 0.07, (bits >> d) & 1]);
 const SLIP_HOME = new THREE.Vector3(FOLDER_X[0], 0.05, 0);
 const SLIP_UP = new THREE.Vector3(FOLDER_X[0], 0.72, 0.1);
 const SLIP_COPY = new THREE.Vector3(FOLDER_X[2] - 0.05, 0.05, 0.12);
@@ -643,7 +644,15 @@ const THREAD = new Float32Array(
     .flatMap((v) => v.toArray()),
 );
 
-const filesInit = () => ({ folders: FOLDER_X.map(() => ({ up: 0 })), out: 0, go: 0, lens: 0, thread: 0, pulse: 0, back: 0 });
+const filesInit = () => ({
+  folders: FOLDER_X.map(() => ({ up: 0 })),
+  out: 0,
+  go: 0,
+  lens: 0,
+  thread: 0,
+  pulse: 0,
+  back: 0,
+});
 
 function filesStory({ intro, loop }, s) {
   intro.add(s.folders, { up: [0, 1], duration: 900, ease: OUT, delay: stagger(110) });
@@ -686,7 +695,12 @@ function Files({ still, color, delay }) {
   return (
     <group rotation={[-0.12, -0.35, 0]} scale={0.95}>
       {FOLDER_X.map((x, i) => (
-        <group key={i} ref={(g) => (folders.current[i] = g)} position={[x, 0, -i * 0.05]} rotation={[0, 0, (i - 1) * -0.06]}>
+        <group
+          key={i}
+          ref={(g) => (folders.current[i] = g)}
+          position={[x, 0, -i * 0.05]}
+          rotation={[0, 0, (i - 1) * -0.06]}
+        >
           <RoundedBox args={[0.8, 1.05, 0.04]} radius={0.02} smoothness={3}>
             <Clay />
           </RoundedBox>
@@ -755,8 +769,10 @@ function Files({ still, color, delay }) {
 const SCREEN_IDLE = new THREE.Color('#eef3f3');
 const DIGIT_DIM = new THREE.Color('#cfd8db');
 // "HAND Victory sign" by Abdelmoneim on Sketchfab (CC BY 4.0), drawn in glass. The model faces +x.
-useGLTF.preload('/hand-v.glb');
+// Preloaded only when a Ping story renders: a module-level preload also fired on the home page, which
+// has its own hero model and no hand, and that was 76 KB nobody asked for.
 function Victory({ s, mirror }) {
+  useGLTF.preload('/hand-v.glb');
   const { scene } = useGLTF('/hand-v.glb');
   const ref = useRef();
   const hand = useMemo(() => {
@@ -812,7 +828,11 @@ function Pair({ still, color, delay }) {
   const lit = useMemo(() => new THREE.Color(color), [color]);
   const curve = useMemo(
     () =>
-      new THREE.QuadraticBezierCurve3(new THREE.Vector3(-0.68, -0.2, 0.25), new THREE.Vector3(0, 0.55, 0.45), new THREE.Vector3(0.68, -0.2, 0.25)),
+      new THREE.QuadraticBezierCurve3(
+        new THREE.Vector3(-0.68, -0.2, 0.25),
+        new THREE.Vector3(0, 0.55, 0.45),
+        new THREE.Vector3(0.68, -0.2, 0.25),
+      ),
     [],
   );
   useFrame(() => {
@@ -999,14 +1019,24 @@ const REAL_IN = -1.45;
 const GATE_OUT = 1.45;
 const GATE_IN = 0.6;
 const gateArc = (a, b, h) =>
-  new THREE.QuadraticBezierCurve3(new THREE.Vector3(...a), new THREE.Vector3((a[0] + b[0]) / 2, h, 0.45), new THREE.Vector3(...b));
+  new THREE.QuadraticBezierCurve3(
+    new THREE.Vector3(...a),
+    new THREE.Vector3((a[0] + b[0]) / 2, h, 0.45),
+    new THREE.Vector3(...b),
+  );
 const GATE_PATHS = {
   inbound: gateArc([1.45, 0.12, 0.25], [0, 0.82, 0.3], 0.95),
   outbound: gateArc([0, 0.82, 0.3], [-1.45, 0.12, 0.25], 0.95),
   back: gateArc([-1.35, -0.3, 0.3], [1.35, -0.3, 0.3], -0.95),
 };
 
-const gateInit = () => ({ real: 0, out: 0, ttl: 0, asks: [0, 1, 2].map(() => ({ k: 0 })), replies: [0, 1, 2, 3, 4].map(() => ({ k: 0 })) });
+const gateInit = () => ({
+  real: 0,
+  out: 0,
+  ttl: 0,
+  asks: [0, 1, 2].map(() => ({ k: 0 })),
+  replies: [0, 1, 2, 3, 4].map(() => ({ k: 0 })),
+});
 
 function gateStory({ intro, loop }, s) {
   intro.add(s, { real: [0, 1], duration: 1000, ease: OUT });
@@ -1154,10 +1184,14 @@ const BOOK_LOOP = REWIND[1] + 800;
 // it moves, so the story tweens between exact numbers. The last message is the buyer.
 const BOOK_RUN = (() => {
   const lv = DEPTH.map((back) => ({ front: 0, back }));
-  const arc = (x, y, z) => new THREE.QuadraticBezierCurve3(RING, new THREE.Vector3(x / 2, y + 0.45, 0.4), new THREE.Vector3(x, y, z));
+  const arc = (x, y, z) =>
+    new THREE.QuadraticBezierCurve3(RING, new THREE.Vector3(x / 2, y + 0.45, 0.4), new THREE.Vector3(x, y, z));
   const msgs = FEED.map(([, l, end]) => {
     const { front, back } = lv[l];
-    return { from: lv[l][end]++, path: arc(levelX(l), TOP + (back - front + 0.4) * PITCH + (end === 'back' ? DROP : 0), 0) };
+    return {
+      from: lv[l][end]++,
+      path: arc(levelX(l), TOP + (back - front + 0.4) * PITCH + (end === 'back' ? DROP : 0), 0),
+    };
   });
   msgs.push({ path: arc(levelX(BEST_ASK), TOP + PITCH / 2, 0.24) });
   lv[BEST_ASK].front += PAPER + 1;
@@ -1195,7 +1229,9 @@ function bookPass(loop, s, t, k, row) {
 
 function bookRewind(loop, s, t) {
   loop.add(s.msgs, { k: 0, duration: 1 }, t);
-  BOOK_RUN.end.forEach(({ front, back }, l) => loop.add(s.levels[l], { front: [front, 0], back: [back, DEPTH[l]], duration: 800 }, t));
+  BOOK_RUN.end.forEach(({ front, back }, l) =>
+    loop.add(s.levels[l], { front: [front, 0], back: [back, DEPTH[l]], duration: 800 }, t),
+  );
   loop.add(s, { lean: [1, 0], play: [1, 0], duration: 800 }, t);
 }
 
@@ -1297,7 +1333,10 @@ function Book({ still, color, delay }) {
               <sphereGeometry args={[0.04, 16, 16]} />
               <Clay />
               {Array.from({ length: 8 }, (_, i) => (
-                <Instance key={i} position={[Math.cos((i * Math.PI) / 4) * 0.15, Math.sin((i * Math.PI) / 4) * 0.15, 0]} />
+                <Instance
+                  key={i}
+                  position={[Math.cos((i * Math.PI) / 4) * 0.15, Math.sin((i * Math.PI) / 4) * 0.15, 0]}
+                />
               ))}
             </Instances>
           </group>
@@ -1315,7 +1354,12 @@ function Book({ still, color, delay }) {
         ))}
       </group>
       {BOOK_RUN.msgs.map((_, i) => (
-        <mesh key={i} ref={(m) => (msgs.current[i] = m)} position={RAIL.toArray()} scale={i < FEED.length ? 0.06 : 0.085}>
+        <mesh
+          key={i}
+          ref={(m) => (msgs.current[i] = m)}
+          position={RAIL.toArray()}
+          scale={i < FEED.length ? 0.06 : 0.085}
+        >
           <sphereGeometry args={[1, 16, 16]} />
           <Chrome />
         </mesh>
@@ -1324,7 +1368,17 @@ function Book({ still, color, delay }) {
   );
 }
 
-const SHAPES = { council: Council, globe: Globe, rings: Recovery, phone: Desk, files: Files, pair: Pair, chip: Chip, key: KeyGate, book: Book };
+const SHAPES = {
+  council: Council,
+  globe: Globe,
+  rings: Recovery,
+  phone: Desk,
+  files: Files,
+  pair: Pair,
+  chip: Chip,
+  key: KeyGate,
+  book: Book,
+};
 
 // Globe-turn swap: the current object and the next sit back to back on one axis and turn together
 // through half a revolution, so the swap is a single continuous motion with no pause between them.
@@ -1334,7 +1388,10 @@ export function SwapArtifact({ shape, color, still }) {
   const [next, setNext] = useState(null);
   const refs = useRef({});
   const t0 = useRef(null);
-  const others = Object.keys(SHAPES).filter((k) => k !== cur.shape && k !== next?.shape);
+  // Every shape is warmed so a swap never waits on a shader compile, but a shape that pulls its own model
+  // file is not: warming `pair` fetched /hand-v.glb on the home page, where the hand is never shown.
+  const warmable = (k) => k !== 'pair';
+  const others = Object.keys(SHAPES).filter((k) => k !== cur.shape && k !== next?.shape && warmable(k));
   useFrame((state) => {
     if (!next) {
       if (shape !== cur.shape) setNext({ shape, color, delay: TURN / 2 });
@@ -1387,7 +1444,9 @@ function Warm({ shapes, color }) {
   const compile = () => compileLit(gl, off, camera, scene).then(() => setDone(true));
   return createPortal(
     <Suspense fallback={null}>
-      {shapes.map((k) => <Artifact key={k} shape={k} color={color} still />)}
+      {shapes.map((k) => (
+        <Artifact key={k} shape={k} color={color} still />
+      ))}
       <OnMount run={compile} />
     </Suspense>,
     off,

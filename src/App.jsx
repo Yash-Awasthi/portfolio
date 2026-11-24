@@ -1,17 +1,29 @@
+import { lazy, Suspense } from 'react';
 import { Routes, Route, useLocation } from 'react-router';
 import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from 'motion/react';
 import { ReactLenis } from 'lenis/react';
-import { Stage } from './three/Stage';
 import { Nav } from './components/Nav';
 import { useScrollTo } from './lib/lenis';
+import { useLite } from './lib/lite';
 import { tint, useScrollWash } from './lib/tint';
-import Home from './pages/Home';
-import Project from './pages/Project';
-import NotFound from './pages/NotFound';
+import { ACCENT, PROJECT_COLOURS } from './tokens.js';
+import { Stage } from './three/lazy';
+
+// Everything 3D and every page arrives after the first paint. The hero text is the thing a reader is
+// waiting for, and three.js plus the artefact stories are 276 KB gzip of it; the canvas mounts on idle
+// anyway, so the chunk lands while the text is already on screen.
+const Home = lazy(() => import('./pages/Home'));
+const Project = lazy(() => import('./pages/Project'));
+const Notes = lazy(() => import('./pages/Notes'));
+const Resume = lazy(() => import('./pages/Resume'));
+const NotFound = lazy(() => import('./pages/NotFound'));
 
 export default function App() {
   const reduce = useReducedMotion();
-  return reduce ? (
+  // Lite mode is the same decision as reduced motion, taken by the reader instead of the system: no
+  // smooth scroll, and the lazy Stage below is never even imported, so three.js is not downloaded.
+  const { lite } = useLite();
+  return reduce || lite ? (
     <Site />
   ) : (
     <ReactLenis root options={{ lerp: 0.1 }}>
@@ -28,26 +40,33 @@ function Site() {
 
   return (
     <>
-      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-ink focus:px-4 focus:py-2 focus:text-paper">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-ink focus:px-4 focus:py-2 focus:text-paper"
+      >
         Skip to content
       </a>
       <motion.div aria-hidden className="fixed inset-0 -z-10" style={{ backgroundColor: tint }} />
       <Progress />
       <Stage />
       <Nav />
-      <AnimatePresence mode="wait" onExitComplete={toTop}>
-        <Routes location={location} key={location.pathname}>
-          <Route path="/" element={<Home />} />
-          <Route path="/work/:slug" element={<Project />} />
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </AnimatePresence>
+      <Suspense fallback={null}>
+        <AnimatePresence mode="wait" onExitComplete={toTop}>
+          <Routes location={location} key={location.pathname}>
+            <Route path="/" element={<Home />} />
+            <Route path="/work/:slug" element={<Project />} />
+            <Route path="/notes" element={<Notes />} />
+            <Route path="/resume" element={<Resume />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </AnimatePresence>
+      </Suspense>
       <div className="grain" aria-hidden />
     </>
   );
 }
 
-const BAR = 'linear-gradient(90deg, #2a8f8a, #3d5bd9, #5b5fc7)';
+const BAR = `linear-gradient(90deg, ${PROJECT_COLOURS.finscrape.accent}, ${ACCENT}, ${PROJECT_COLOURS.pocketdesk.accent})`;
 
 function Progress() {
   const { scrollYProgress } = useScroll();
