@@ -1,6 +1,6 @@
 {
   "about_this_file": "Machine-readable master CV of Yash Vaibhav Awasthi, served for bots and automated tools. Same content as the site and the resume PDF. Contact by email.",
-  "updated": "2026-11-24",
+  "updated": "2026-11-28",
   "person": {
     "name": "Yash Vaibhav Awasthi",
     "headline": "Software engineer. I build backends, AI systems and mobile apps that keep working when things fail. B.Tech CSE at NIT Raipur.",
@@ -235,7 +235,7 @@
         "Docker"
       ],
       "highlights": [
-        "Serves 35 LLM providers behind one streaming, OpenAI-compatible API with health-aware failover.",
+        "Serves 40 LLM providers behind one streaming, OpenAI-compatible API with health-aware failover.",
         "Runs council deliberation: parallel model dispatch, blind review and debate rounds merged into one verdict.",
         "Coordinates agent teams with task boards, approvals, budget hard stops and a breaker for loops and cost spikes.",
         "Isolates agent code in gVisor or Kata microVMs and recalls memory through pgvector and BM25 hybrid search."

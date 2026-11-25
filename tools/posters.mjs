@@ -42,8 +42,11 @@ for (const target of targets) {
   // The element itself keeps moving (the character idles), so the capture is of the viewport box it
   // occupies rather than a stable-element screenshot Playwright would wait forever for.
   const rect = await box.boundingBox();
+  // A capture of this WebGL scene can take tens of seconds in headless Chromium (the compositor waits
+  // for the canvas to settle), so the Playwright default 30 s is too short.
   const shot = await page.screenshot({
     type: 'png',
+    timeout: 180_000,
     clip: {
       x: Math.max(rect.x, 0),
       y: Math.max(rect.y, 0),

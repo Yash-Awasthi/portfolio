@@ -18,3 +18,4 @@ playwright-report/
 design/screens/ci/
 .lighthouseci/
 design/screens/before-*/
+.prerender/

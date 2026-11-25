@@ -22,7 +22,12 @@ function siteOrigin() {
 const analyze = process.env.ANALYZE === '1';
 if (analyze) mkdirSync('reports/bundle', { recursive: true });
 
-export default defineConfig({
+export default defineConfig(({ isSsrBuild }) => ({
+  // The prerenderer renders in Node, where motion's scroll hooks have no server snapshot; the SSR build
+  // swaps in a stand-in that emits the same markup with nothing animated (src/lib/motion-static.jsx).
+  resolve: isSsrBuild
+    ? { alias: { 'motion/react': new URL('./src/lib/motion-static.jsx', import.meta.url).pathname } }
+    : {},
   plugins: [
     react(),
     tailwindcss(),
@@ -56,4 +61,4 @@ export default defineConfig({
       },
     },
   },
-});
+}));

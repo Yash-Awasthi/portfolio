@@ -41,7 +41,7 @@ export const PROJECTS = [
     overview:
       'Nexus sends the same task to several language models, coordinates multi-step agents and keeps memory across sessions. It is a self-hostable TypeScript monorepo with a Fastify API, a React dashboard and background workers, and it is bring-your-own-key: provider keys stay inside your deployment.',
     points: [
-      'Serves 35 LLM providers behind one streaming, OpenAI-compatible API with health-aware failover.',
+      'Serves 40 LLM providers behind one streaming, OpenAI-compatible API with health-aware failover.',
       'Runs council deliberation: parallel model dispatch, blind review and debate rounds merged into one verdict.',
       'Coordinates agent teams with task boards, approvals, budget hard stops and a breaker for loops and cost spikes.',
       'Isolates agent code in gVisor or Kata microVMs and recalls memory through pgvector and BM25 hybrid search.',
@@ -55,7 +55,7 @@ export const PROJECTS = [
       approach:
         'One OpenAI-compatible streaming API over every provider with health-aware failover, a council that reviews and debates its own output, and agents that run inside gVisor or Kata microVMs under budget hard stops.',
       result:
-        '35 LLM providers answer behind one endpoint, and a provider that fails a health check is dropped from the pool instead of surfacing as an error.',
+        '40 LLM providers answer behind one endpoint, and a provider that fails a health check is dropped from the pool instead of surfacing as an error.',
       source: 'apps/api/src/lib/provider-keys.ts#L70-L127',
       tradeoff:
         'A council answer costs several completions and every agent run pays for a microVM start, so the design buys a verdict it can defend with latency and tokens.',

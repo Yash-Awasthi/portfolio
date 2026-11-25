@@ -3,6 +3,7 @@
 // test here is written once and exerciseable at three settings.
 import { expect, test } from '@playwright/test';
 import { PROJECTS } from '../src/data.js';
+import { facetOf } from '../src/lib/facets.js';
 
 const first = PROJECTS[0];
 
@@ -51,6 +52,8 @@ test('a project page links back to all work and to the next project', async ({ p
   await page.goto(`/work/${first.slug}`);
   const next = PROJECTS[(PROJECTS.indexOf(first) + 1) % PROJECTS.length];
   await expect(page.getByRole('link', { name: new RegExp(next.name, 'i') }).first()).toBeVisible();
+  // The HTML is prerendered, so the link is focusable before React has hydrated it; wait for the handover.
+  await page.waitForSelector('html[data-hydrated="true"]');
   await page
     .getByRole('link', { name: /all work/i })
     .first()
@@ -223,6 +226,41 @@ test('the keyboard list opens, closes and matches what the keys do', async ({ pa
   // and the key it advertises really moves to the next project
   await page.keyboard.press('j');
   await expect(page).not.toHaveURL(new RegExp(`${first.slug}$`));
+});
+
+// The work index filter is shareable state, not a local toggle: the chip, the URL, a reload and the sort
+// control all have to agree, and project rows must stay ordinary links while the list narrows.
+test('the work filter narrows the index and the URL remembers it', async ({ page }) => {
+  await page.goto('/');
+  const rows = page.locator('#work a[href^="/work/"]');
+  await expect(rows).toHaveCount(PROJECTS.length);
+  await page.waitForSelector('html[data-hydrated="true"]');
+
+  const backend = page.locator('#work').getByRole('button', { name: 'Backend', exact: true });
+  await expect(backend).toHaveAttribute('aria-pressed', 'false');
+  await backend.click();
+  await expect(backend).toHaveAttribute('aria-pressed', 'true');
+  const expected = PROJECTS.filter((project) => project.stack.some((label) => facetOf(label) === 'backend'));
+  await expect(rows).toHaveCount(expected.length);
+  await expect(page).toHaveURL(/[?&]stack=backend(?:&|$)/);
+  for (const project of expected) {
+    await expect(page.locator(`#work a[href="/work/${project.slug}"]`)).toHaveCount(1);
+  }
+
+  // The URL is the state: a reload comes back filtered, with the chip still pressed.
+  await page.reload();
+  await expect(rows).toHaveCount(expected.length);
+  await expect(backend).toHaveAttribute('aria-pressed', 'true');
+  await expect(page).toHaveURL(/[?&]stack=backend(?:&|$)/);
+
+  await page.goto('/?sort=oldest');
+  await expect(page.locator('#work-sort')).toHaveValue('oldest');
+  await expect(page).toHaveURL(/[?&]sort=oldest(?:&|$)/);
+  const years = await page
+    .locator('#work li[data-year]')
+    .evaluateAll((els) => els.map((el) => Number(el.getAttribute('data-year'))));
+  expect(years).toHaveLength(PROJECTS.length);
+  expect(years).toEqual([...years].sort((a, b) => a - b));
 });
 
 // A poster is only useful if the file is really there; a broken image would be worse than the blank box.

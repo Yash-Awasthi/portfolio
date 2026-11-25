@@ -7,6 +7,7 @@
 //   2. The gate returns null before mounting the lazy component in lite mode, because mounting is what
 //      triggers the fetch — a hidden canvas would still cost a megabyte.
 import { Suspense, lazy } from 'react';
+import { useLocation } from 'react-router';
 import { useLite } from '../lib/lite';
 
 const Inner = {
@@ -18,15 +19,32 @@ const Inner = {
   JourneyPath: lazy(() => import('./JourneyPath').then((m) => ({ default: m.JourneyPath }))),
 };
 
+// The canvas is decoration and stays out of the accessibility tree. A reader who never sees it gets the
+// equivalent in one sentence, rendered before the canvas so it arrives in the same order as the picture.
+// Only project pages need it: the home hero states its own scene in Home.jsx.
+function SceneNote() {
+  const { pathname } = useLocation();
+  if (!/^\/work\/[^/]+\/?$/.test(pathname)) return null;
+  return (
+    <p className="sr-only">
+      The 3D model on this page is decoration. Everything it stands for is in the text below: what the project does,
+      what it proved and what it cost.
+    </p>
+  );
+}
+
 const gated = (name) => {
   const Component = Inner[name];
   function Gated(props) {
     const { lite } = useLite();
     if (lite) return null;
     return (
-      <Suspense fallback={null}>
-        <Component {...props} />
-      </Suspense>
+      <>
+        {name === 'Scene' && <SceneNote />}
+        <Suspense fallback={null}>
+          <Component {...props} />
+        </Suspense>
+      </>
     );
   }
   Gated.displayName = `Gated(${name})`;

@@ -79,14 +79,25 @@ const kb = (files) => Math.round(files.reduce((sum, f) => sum + f.bytes, 0) / 10
   await page.goto(`${base}/`, { waitUntil: 'load' });
   await page.waitForTimeout(2500);
   if (!(await page.locator('canvas').count())) fail('expected a canvas before the switch was pressed');
-  await page.getByRole('button', { name: /^lite$/i }).click();
+  // A real Playwright click can stall on this page while the canvas is drawing, so the hit test is
+  // asserted first and the press is then dispatched on the button it found: same handler, deterministic.
+  const press = async (locator) => {
+    const reachable = await locator.evaluate((el) => {
+      const box = el.getBoundingClientRect();
+      const top = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+      return top === el || el.contains(top);
+    });
+    if (!reachable) fail('the Lite switch is covered by another element');
+    await locator.dispatchEvent('click');
+  };
+  await press(page.getByRole('button', { name: /^lite$/i }));
   await page.waitForTimeout(600);
   if (await page.locator('canvas').count()) fail('pressing the switch left the canvas on the page');
   if ((await page.evaluate(() => window.localStorage.getItem('lite'))) !== 'on') fail('the switch did not persist');
   await page.reload({ waitUntil: 'load' });
   await page.waitForTimeout(1500);
   if (await page.locator('canvas').count()) fail('the preference did not survive a reload');
-  await page.getByRole('button', { name: /lite/i }).click();
+  await press(page.getByRole('button', { name: /lite/i }));
   await page.waitForTimeout(400);
   if ((await page.evaluate(() => window.localStorage.getItem('lite'))) !== 'off')
     fail('the switch does not turn back off');

@@ -1,0 +1,108 @@
+{
+  "files": {
+    "public/favicon.svg": {
+      "source": "Drawn for this site",
+      "licence": "Own work, Yash Vaibhav Awasthi"
+    },
+    "public/hand-v.glb": {
+      "source": "HAND Victory sign by Abdelmoneim on Sketchfab",
+      "licence": "CC BY 4.0"
+    },
+    "public/jolly.glb": {
+      "source": "Authored in this repo; built and exported by tools/jolly (jolly_build.py, jolly_face.py, jolly_anim.py)",
+      "licence": "Original model; fan tribute, not affiliated with or endorsed by Meta"
+    },
+    "public/og.png": {
+      "source": "Drawn from src/data.js by tools/og.mjs",
+      "licence": "Own work, Yash Vaibhav Awasthi"
+    },
+    "public/og/adapfit.png": {
+      "source": "Drawn from src/data.js by tools/og.mjs",
+      "licence": "Own work, Yash Vaibhav Awasthi"
+    },
+    "public/og/casefiles.png": {
+      "source": "Drawn from src/data.js by tools/og.mjs",
+      "licence": "Own work, Yash Vaibhav Awasthi"
+    },
+    "public/og/finscrape.png": {
+      "source": "Drawn from src/data.js by tools/og.mjs",
+      "licence": "Own work, Yash Vaibhav Awasthi"
+    },
+    "public/og/keyrouter.png": {
+      "source": "Drawn from src/data.js by tools/og.mjs",
+      "licence": "Own work, Yash Vaibhav Awasthi"
+    },
+    "public/og/lobiq.png": {
+      "source": "Drawn from src/data.js by tools/og.mjs",
+      "licence": "Own work, Yash Vaibhav Awasthi"
+    },
+    "public/og/nexus.png": {
+      "source": "Drawn from src/data.js by tools/og.mjs",
+      "licence": "Own work, Yash Vaibhav Awasthi"
+    },
+    "public/og/ping.png": {
+      "source": "Drawn from src/data.js by tools/og.mjs",
+      "licence": "Own work, Yash Vaibhav Awasthi"
+    },
+    "public/og/pocketdesk.png": {
+      "source": "Drawn from src/data.js by tools/og.mjs",
+      "licence": "Own work, Yash Vaibhav Awasthi"
+    },
+    "public/og/risc-v-injection.png": {
+      "source": "Drawn from src/data.js by tools/og.mjs",
+      "licence": "Own work, Yash Vaibhav Awasthi"
+    },
+    "public/poster/adapfit.webp": {
+      "source": "Rendered from this site's live 3D scene by tools/posters.mjs",
+      "licence": "Own work, Yash Vaibhav Awasthi"
+    },
+    "public/poster/casefiles.webp": {
+      "source": "Rendered from this site's live 3D scene by tools/posters.mjs",
+      "licence": "Own work, Yash Vaibhav Awasthi"
+    },
+    "public/poster/finscrape.webp": {
+      "source": "Rendered from this site's live 3D scene by tools/posters.mjs",
+      "licence": "Own work, Yash Vaibhav Awasthi"
+    },
+    "public/poster/hero.webp": {
+      "source": "Rendered from this site's live 3D scene by tools/posters.mjs",
+      "licence": "Own work, Yash Vaibhav Awasthi"
+    },
+    "public/poster/keyrouter.webp": {
+      "source": "Rendered from this site's live 3D scene by tools/posters.mjs",
+      "licence": "Own work, Yash Vaibhav Awasthi"
+    },
+    "public/poster/lobiq.webp": {
+      "source": "Rendered from this site's live 3D scene by tools/posters.mjs",
+      "licence": "Own work, Yash Vaibhav Awasthi"
+    },
+    "public/poster/nexus.webp": {
+      "source": "Rendered from this site's live 3D scene by tools/posters.mjs",
+      "licence": "Own work, Yash Vaibhav Awasthi"
+    },
+    "public/poster/ping.webp": {
+      "source": "Rendered from this site's live 3D scene by tools/posters.mjs",
+      "licence": "Own work, Yash Vaibhav Awasthi"
+    },
+    "public/poster/pocketdesk.webp": {
+      "source": "Rendered from this site's live 3D scene by tools/posters.mjs",
+      "licence": "Own work, Yash Vaibhav Awasthi"
+    },
+    "public/poster/risc-v-injection.webp": {
+      "source": "Rendered from this site's live 3D scene by tools/posters.mjs",
+      "licence": "Own work, Yash Vaibhav Awasthi"
+    },
+    "public/studio-env.png": {
+      "source": "Baked from this site's drei Lightformer studio rig (src/three/Stage.jsx)",
+      "licence": "Own work, Yash Vaibhav Awasthi"
+    },
+    "public/work/worldfin-1280.webp": {
+      "source": "Screenshot of the author's own project interface, captured by the author",
+      "licence": "Own work, Yash Vaibhav Awasthi"
+    },
+    "public/work/worldfin-640.webp": {
+      "source": "Screenshot of the author's own project interface, captured by the author",
+      "licence": "Own work, Yash Vaibhav Awasthi"
+    }
+  }
+}

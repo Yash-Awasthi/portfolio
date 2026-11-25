@@ -43,6 +43,8 @@ export default function Project() {
             src={`/poster/${p.slug}.webp`}
             alt=""
             width={480}
+            fetchPriority="high"
+            decoding="sync"
             height={480}
             className="poster absolute inset-0 mx-auto my-auto h-full w-full object-contain"
           />

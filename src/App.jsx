@@ -25,7 +25,10 @@ export default function App() {
   // Lite mode is the same decision as reduced motion, taken by the reader instead of the system: no
   // smooth scroll, and the lazy Stage below is never even imported, so three.js is not downloaded.
   const { lite } = useLite();
-  return reduce || lite ? (
+  // The prerenderer renders this tree in Node, where lenis has no window to listen to and no server
+  // snapshot to hand React: the markup it writes is the same with or without the smooth scroller.
+  const server = typeof window === 'undefined';
+  return reduce || lite || server ? (
     <Site />
   ) : (
     <ReactLenis root options={{ lerp: 0.1 }}>
