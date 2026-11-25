@@ -80,6 +80,34 @@ writeFileSync(
 );
 written += 1;
 
+// The internship on its own page: the dates and the verification link, both read from src/data.js.
+const experienceDir = join('dist', 'experience');
+mkdirSync(experienceDir, { recursive: true });
+writeFileSync(
+  join(experienceDir, 'index.html'),
+  fill(shell, {
+    title: `Experience | ${HOME_TITLE}`,
+    description: 'App development intern at Cloord Solutions: backend, API and React Native work on a school platform.',
+    path: '/experience',
+    image: '/og.png',
+  }),
+);
+written += 1;
+
+// The certifications on their own page, each with its issuer, date and verification link.
+const certificationsDir = join('dist', 'certifications');
+mkdirSync(certificationsDir, { recursive: true });
+writeFileSync(
+  join(certificationsDir, 'index.html'),
+  fill(shell, {
+    title: `Certifications | ${HOME_TITLE}`,
+    description: 'Certifications from Oracle, Redis and The Hashgraph Association, each with its date and issuer link.',
+    path: '/certifications',
+    image: '/og.png',
+  }),
+);
+written += 1;
+
 // The home copy lives in index.html itself; only make sure it names this origin.
 writeFileSync(
   'dist/index.html',

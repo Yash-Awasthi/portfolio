@@ -11,6 +11,8 @@ const pages = [
   'dist/index.html',
   ...PROJECTS.map((p) => join('dist', 'work', p.slug, 'index.html')),
   join('dist', 'notes', 'index.html'),
+  join('dist', 'experience', 'index.html'),
+  join('dist', 'certifications', 'index.html'),
   join('dist', 'resume', 'index.html'),
 ];
 
@@ -53,8 +55,8 @@ const sitemap = readFileSync('public/sitemap.xml', 'utf8');
 const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
 assert.equal(
   locs.length,
-  PROJECTS.length + 3,
-  `sitemap has ${locs.length} urls for ${PROJECTS.length} projects + root + notes + resume`,
+  PROJECTS.length + 5,
+  `sitemap has ${locs.length} urls for ${PROJECTS.length} projects + root + notes + resume + experience + certifications`,
 );
 for (const p of PROJECTS) assert.ok(locs.includes(`${SITE_URL}/work/${p.slug}`), `sitemap is missing /work/${p.slug}`);
 assert.ok(readdirSync('public').includes('sitemap.xml'), 'sitemap.xml is not in public/');
