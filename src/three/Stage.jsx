@@ -4,10 +4,13 @@ import * as THREE from 'three';
 import { View, PerspectiveCamera } from '@react-three/drei';
 import { canRender3D } from './support';
 import { useLite } from '../lib/lite';
+import { start, subscribe } from '../lib/frames';
 
 // A buffer past the GPU's limits is silently shrunk and every View lands off its box (zooming far
 // out does this), so the pixel ratio drops to keep it under 4096² pixels and 8192 a side.
 const pixelRatio = () => {
+  // The prerenderer renders this tree in Node, where a window does not exist; the canvas never mounts there.
+  if (typeof window === 'undefined') return 1;
   const w = window.innerWidth;
   const h = window.innerHeight;
   return Math.min(Math.max(window.devicePixelRatio, 2), 2.5, 4096 / Math.sqrt(w * h), 8192 / Math.max(w, h));
@@ -30,9 +33,10 @@ class Guard extends Component {
 // a browser without WebGL still gets the whole page.
 export function Stage() {
   const [live, setLive] = useState(false);
-  const [dpr, setDpr] = useState(pixelRatio);
+  const [base, setBase] = useState(pixelRatio);
+  const [tier, setTier] = useState(1);
   useEffect(() => {
-    const on = () => setDpr(pixelRatio());
+    const on = () => setBase(pixelRatio());
     window.addEventListener('resize', on);
     const up = () => setLive(canRender3D());
     const id = window.requestIdleCallback ? window.requestIdleCallback(up, { timeout: 2500 }) : setTimeout(up, 1200);
@@ -42,6 +46,18 @@ export function Stage() {
       else clearTimeout(id);
     };
   }, []);
+  // The scene lowers its pixel ratio rather than dropping frames: 1 -> 0.75 -> 0.5, and the monitor
+  // only moves after the conditions hold for seconds. It never reaches a tier that stops drawing.
+  useEffect(() => {
+    if (!live) return undefined;
+    const onTier = (q) => setTier(q.tier);
+    const off = subscribe(onTier);
+    const stopMonitor = start();
+    return () => {
+      off();
+      stopMonitor();
+    };
+  }, [live]);
   // Views render into a tunnel until <View.Port /> exists, so their 3D waits with the canvas
   if (!live) return null;
   return (
@@ -51,8 +67,9 @@ export function Stage() {
         aria-hidden
         className="!fixed inset-0 !pointer-events-none"
         style={{ position: 'fixed', zIndex: 2 }}
-        eventSource={document.getElementById('root')}
-        dpr={dpr}
+        eventSource={typeof document === 'undefined' ? undefined : document.getElementById('root')}
+        // base already honours the 4096/8192 pixel caps; the tier only ever scales it down.
+        dpr={base * tier}
         gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
         onCreated={({ gl }) => {
           // the error check reads link status, which waits on the compile and blocked the page for ~1s

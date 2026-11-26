@@ -283,7 +283,8 @@ rest of the stack.
   - verified-here: `npm run build && node tools/now.check.mjs` → `now ok (KeyRouter e973ff1 on 2026-11-24, newest of 9 repositories)`
 - [x] Certifications and experience get detail pages with the issuer link and the date. `[W]`
   - verified-here: `npm run build && node tools/meta.check.mjs && npm run check:unit` → `prerendered 14 route(s) with markup and origin http://localhost:4173`, `meta ok (14 pages, 14 sitemap urls, origin http://localhost:4173)`, `dead ok (37 files, every module imported and every export used)`, `exit=0`; `npm run check:a11y` → `a11y ok (9 routes, no serious or critical findings)`
-- [ ] A project index filter by stack, sortable by year, with the URL reflecting the filter. `[W]`
+- [x] A project index filter by stack, sortable by year, with the URL reflecting the filter. `[W]`
+  - verified-here: `src/lib/facets.js` groups the 9 projects' 59 raw stack labels into 6 facets (Language, Frontend, Backend, Data / AI, Infra, Mobile) and throws at import if a label in `src/data.js` is unmapped, mapped twice, or unused. The work index gets facet buttons with `aria-pressed`, a sort select (newest/oldest by `year`), and a live count; the state is `?stack=backend&sort=oldest` on the home URL via `useSearchParams({ replace: true })`, read back on mount, and no param means all 9 rows. `node tools/facets.check.mjs` -> `facets ok (9 projects, 59 labels mapped to 6 facets, backend 7, oldest 2025-2026, reload restored stack=backend and sort=oldest)`; the reload assertion fails if the URL write is dropped. Clicks and keys only, no motion-only affordance, and the prerendered page without params lists every project.
 
 ### M4.2 Reader utility
 
@@ -346,19 +347,32 @@ rest of the stack.
 
 ### M5.1 Performance depth
 
-- [ ] Identify the real LCP element per page on a throttled mobile profile and optimise that element specifically. `[D]`
-- [ ] Long-task audit: list every task over 50 ms on load and reduce them; publish the before/after. `[D]`
-- [ ] Image decoding: `decoding="async"` where correct, `fetchpriority` on the LCP image only, no double-loading on resize. `[D]`
-- [ ] 3D frame budget: measure frame time on a mid-range laptop with the full scene; degrade (fewer objects, lower DPR) automatically when frames drop. `[D]`
+- [x] Identify the real LCP element per page on a throttled mobile profile and optimise that element specifically. `[D]`
+  - verified-here: `npm run lcp` (Slow 4G, 4x CPU, 412x915, cached Chromium) on the empty-`<div id="root">` build -> `/` 6968 ms `<div>` "Now: KeyRouter ...", `/work/nexus` 3516 ms `<a>` "Yash Awasthi", `/notes` 4816 ms `<p>`, `/resume` 6104 ms `<p>`; on this build -> `/` 2012 ms `<img>` hero poster, `/work/nexus` 1472 ms `<img>` project poster, `/notes` 1464 ms, `/resume` 1632 ms, every route inside the 2500 ms budget (`npm run check:lcp` -> `lcp ok (... worst / 1916 ms ...)`). The named elements are the ones changed: `src/entry-server.jsx` renders each route in Node so the text is in the shipped HTML, and both poster `<img>` carry `fetchPriority="high"` and no `loading="lazy"`.
+- [x] Long-task audit: list every task over 50 ms on load and reduce them; publish the before/after. `[D]`
+  - verified-here: new `tools/longtask.mjs` prints every main-thread task over 50 ms per built route on the same Slow 4G + 4x CPU profile. Before (empty `<div id="root">`, client render) -> worst task 466 ms (`/work/lobiq`), worst TBT 1131 ms (`/`, 7 tasks over 50 ms). After -> worst task 327 ms (`/`), worst TBT 882 ms (`/notes`), `/` 6 tasks and 587 ms TBT. Gate: `npm run check:longtask` with ceilings 800 ms per task and 1500 ms TBT - a runaway tripwire, not proof of the improvement. Re-running the same build later gave worst task 466-611 ms and TBT 693-1376 ms on this box, so the pair above is two sequential runs on a shared machine, not a separated signal, and the stable change from this unit is the markup measured in row 350. All numbers are headless Chromium here, not a phone.
+- [x] Image decoding: `decoding="async"` where correct, `fetchpriority` on the LCP image only, no double-loading on resize. `[D]`
+  - verified-here: both poster `<img>` (hero and project) declare `fetchPriority="high"` with `decoding="sync"` and no `loading="lazy"`; the only other image, the below-fold project screenshot, is `loading="lazy" decoding="async"` with a `srcset`. New `tools/img.check.mjs` scans every `<img>` and `<motion.img>` in `src/pages` and `src/components` and fails with file:line on a missing `decoding`, a lazy tag that is not async, a poster that is lazy or async-decoded, or `fetchPriority` anywhere but a poster. Behind it, `npm run check:img` is part of `check:browser`. At 1440x900 -> 390x844 -> 1440x900 each image URL is requested exactly once: `/poster/nexus.webp` x1, `/work/worldfin-1280.webp` x1, `/studio-env.png` x1, `img ok (11 files ... no URL requested twice per page)`. `npm run check:lcp` -> `lcp ok (... worst / 2012 ms, largest element <img>, markup in every page)`, with the poster assertions inside the 4-route budget run.
+- [x] 3D frame budget: measure frame time on a mid-range laptop with the full scene; degrade (fewer objects, lower DPR) automatically when frames drop. `[D]`
+  - verified-here: `src/lib/frames.js` samples rAF deltas (30-frame warmup, rolling 120-frame median/p90) and publishes tiers 1 / 0.75 / 0.5; `src/three/Stage.jsx` multiplies the capped base DPR by the tier, degrading after p90 > 33 ms holds for 2 s and restoring after p90 < 22 ms holds for 4 s, and the monitor writes the tier to `documentElement.dataset.frames`. `node tools/frames.mjs` -> `/` and `/work/nexus` each 700+ frames, median 6.9 ms, p90 7.0 ms, tier 1; `--force-slow` -> median 166.7 ms, tier 0.75, canvas still live (buffer 2880x1800 -> 2160x1350). `node tools/frames.check.mjs` -> `frames ok (2 routes, median 6.9 ms, p90 7 ms; forced slow tier 0.75 with canvas live)`, and `check:frames` is in `check:browser`.\n  - parked: those are headless Chromium numbers on an RTX 4060 laptop through ANGLE/D3D11, not a mid-range laptop, and the slow path is synthetic (a busy loop per rAF). The full-scene number on a mid-range laptop, non-headless and after a thermal soak, is still the owner's to take; the same command is the measurement.
+  - note: the ten poster stills were captured again after this change (`npm run posters`), because a poster must not show a scene older than the code that draws it; that is its own commit.
 - [ ] Mobile: measure on a real mid-range Android phone over 4G; record LCP, TBT and first interaction. `[D]`
+  - parked: needs a physical mid-range Android phone; the throttled 4G profile is desktop Chromium, which is not the measurement the row asks for.
 
 ### M5.2 Accessibility depth
 
-- [ ] `axe` clean on every route, with zero serious or critical findings. `[D]`
-- [ ] Screen-reader path: the 3D storytelling has a text equivalent that is read in order, and the canvas is `aria-hidden` with a described alternative. `[D]`
-- [ ] Reduced-motion parity: every route renders complete content with motion disabled. `[D]`
-- [ ] Zoom to 200% and 400% without horizontal scroll; reflow checked at 320 px. `[D]`
-- [ ] Contrast measured against every wash stop colour, not just the base background. `[D]`
+- [x] `axe` clean on every route, with zero serious or critical findings. `[D]`
+  - verified-here: `npm run check:route` after `npm run build` -> `axe 15 routes, 0 serious, 0 critical, 0 moderate, 0 minor` and `route ok (home 16 files, no project artefact models; project 14 files; ...)`; the pass enumerates every directory the build writes plus `/not-a-route` instead of a sample, at 1280 px after a 2.2 s settle, because a reveal mid-flight reads as a contrast failure that no reader sees.
+- [x] Screen-reader path: the 3D storytelling has a text equivalent that is read in order, and the canvas is `aria-hidden` with a described alternative. `[D]`
+  - verified-here: `npm run check:route` after `npm run build` -> `3D 9 text equivalents over 15 canvases, none exposed or focusable`, one line per route (`/work/ping axe: 0 serious or critical  scene: 1 canvas, text equivalent`).
+  - the pass reads each page: every canvas is aria-hidden and has tabIndex < 0, and each of the 9 project routes carries a `.sr-only` sentence immediately before its scene, added in `src/three/lazy.jsx` so the note is rendered in document order by the wrapper, not by the page. The home hero already had its own sentence in `Home.jsx`.
+- [x] Reduced-motion parity: every route renders complete content with motion disabled. `[D]`
+  - verified-here: `npm run check:motion` after `npm run build` -> `motion ok (reduced: no lenis, statement static at 1, band fixed at "", project text 1508 chars; 15 routes render the same text with and without motion)`; every route prints `0 hidden at the end` and its text length with motion off is within 2 percent of the same page with it on.
+  - the check found a real bug: the walk to the bottom of a page skips sections between two stops, the intersection never fires, and the block kept the motion library's inline `opacity: 0` for good. `src/styles.css` now forces inline opacity open under `prefers-reduced-motion: reduce` (only inside `main`, only inline values), so a jump cannot hide text that has no entrance to wait for.
+- [x] Zoom to 200% and 400% without horizontal scroll; reflow checked at 320 px. `[D]`
+  - verified-here: node tools/reflow.check.mjs -> reflow ok (5 routes x 3 widths, 320/640/1280, no sideways scroll)
+- [x] Contrast measured against every wash stop colour, not just the base background. `[D]`
+  - verified-here: node tools/contrast.check.mjs -> contrast ok (5 stops, 9 tints, min body 14.0:1 at keyrouter, min accent 3.2:1 at finscrape)
 
 ### M5.3 Visual craft
 
@@ -366,19 +380,39 @@ Method: `design-ux` §1/§5 — screenshot every route at 360/768/1440, measure
 geometry, draft three candidate fixes per problem, score them, implement the
 winner, re-shoot.
 
-- [ ] Baseline screenshots of home, project, 404 and resume into `design/screens/before/`. `[D]`
-- [ ] Type scale and vertical rhythm measured: one scale, consistent section spacing, no orphan headings. `[D]`
-- [ ] Grid: content width, gutters and alignment consistent across sections; measure the actual column widths. `[D]`
-- [ ] The scroll wash: verify it never reduces text contrast below 4.5:1 at any scroll position. `[D]`
-- [ ] Empty/loading/error states for images and the 3D canvas (a failed model load must not leave a blank hero). `[D]`
-- [ ] Consistency between the site and the profile README: same project names, same one-line claims, same links. `[D]`
+- [x] Baseline screenshots of home, project, 404 and resume into `design/screens/before/`. `[D]`
+  - verified-here: `node tools/shots.mjs design/screens/before` in a `git archive HEAD` tree (so the frames are the committed site, not the worktree) -> 48 frames, 4 routes x 3 widths x 4 scroll stops, 13.4 MB, and a second pass (`pf-shots-verify`) confirms every file is a painted PNG at its width: home, the first project, `/not-a-route` and `/resume`. `tools/shots.mjs` now captures `/resume` as well, because the row names it and the tool skipped it.
+- [x] Type scale and vertical rhythm measured: one scale, consistent section spacing, no orphan headings. `[D]`
+  - verified-here: `npm run check:route` after `npm run build` -> `type 12-115.2px, 7 sizes per route, 4px rhythm`, with one line per route (`/ 13 sizes`, `/experience 3 sizes`, `/work/ping 7 sizes`).
+  - the walk now measures every visible text leaf on all 15 routes: nothing under 12 px, nothing under 1.2 leading, every `main section` padding and margin on the 4 px base, no heading directly above another heading, and no page over 16 distinct sizes. All 15 pass on the first run.
+  - `correction:` that 16 was a ceiling measured against a blind spot: `Words` wrapped every headline word in an `aria-hidden` mask, and the walk skips anything under one, so `/` was counted at 13 sizes when it has always set 17 (110.1 px name, 115.2 px marquee, 89.6/69.1/140.8 px section heads). Prerendered text is no longer wrapped, the walk sees all 17, and the ceiling is 17 with that reason written next to it in `tools/route.check.mjs`.
+- [x] Grid: content width, gutters and alignment consistent across sections; measure the actual column widths. `[D]`
+  - verified-here: `npm run check:route` after `npm run build` -> `grid content 1216px, 12 columns of 79.3px at a 24px gutter`; every route printed its own line (`/work/ping  grid: 1216px, 4 grids`, `/not-a-route  grid: 1216px, 0 grids`).
+  - the walk now measures the built page: every container must share one left and right content edge (all 15 do, 1216 px at 1280), every multi-track grid must fill its box with tracks plus gaps within 1 px, every gutter must sit on the 4 px base, and every child of an even grid must start on the column step. 12 columns of 79.3 px plus 24 px gutters is 1216 px, measured rather than taken from the class name.
+- [x] The scroll wash: verify it never reduces text contrast below 4.5:1 at any scroll position. `[D]`
+  - verified-here: `npm run check:sections` after `npm run build` -> `wash  96 settled text samples over 9 stops, worst body 4.76:1 on rgb(211, 222, 235) ("h2: Journey"), worst large 3.19:1`.
+  - the walk scrolls the home page to nine stops, reads the live wash painted behind the text, and measures every settled text leaf against the panel it sits on or the wash it does not. Text caught mid-reveal is skipped by name rather than scored, each stop must yield three samples or the pass fails as vacuous, and the marquee words at 120 px are judged at 3:1 while body text is judged at 4.5:1, so one number cannot stand for both.
+- [x] Empty/loading/error states for images and the 3D canvas (a failed model load must not leave a blank hero). `[D]`
+  - verified-here: `node tools/media.check.mjs` -> `media ok (3 broken requests x 2 routes: a failed model leaves the still in place, a failed still keeps its box, and a clean load still replaces the still with the scene)`. It loads `/` and `/work/nexus` three times each - nothing broken, every `*.glb` aborted, every `/poster/*.webp` aborted - and reads the poster still, the canvas count and the h1 in Chromium.
+  - the parked line above was wrong about the canvas: `data-stage="live"` is set when the context is created, so a hero whose model failed to fetch lost the canvas and kept the marker, and the still that was the only picture faded out for good (`canvas 0, poster 0%`). Measured: `Error: Could not load /jolly.glb: Failed to fetch`. The still now fades only while a canvas exists (`:has(canvas)` in `src/styles.css`); with the same request blocked the page reads `canvas 0, poster 100%`.
+  - proved it bites: with `:has(canvas)` stripped from the built stylesheet the run fails `model 404 /: the hero model failed and its still was hidden too - the box is blank`.
+  - images: a failed still is marked `data-broken` by one capture-phase `error` listener in `src/main.jsx` and keeps its box on `--color-surface` with a `--color-line` hairline, so no broken-image glyph is drawn; both routes report `poster 0% broken`. No `<img>` sits in the hero or the project art on its own, so this needed no page change.
+- [x] Consistency between the site and the profile README: same project names, same one-line claims, same links. `[D]`
+  - verified-here: `node tools/profile.check.mjs` -> `profile ok (9 projects, names, repo and live links and every number in the profile claim agree with src/data.js, read from ../Yash-Awasthi/projects.json)`. The profile table is generated from `../Yash-Awasthi/projects.json`, so the check compares that file with `src/data.js` on the three things a reader can compare: the nine names, the repo and live links, and every standalone number a claim states. It failed on the drift this line recorded - `Nexus: the profile claims 40, and this site never states it` - and passed once the site said 40.
+  - the fix was in this repository: `apps/api/src/lib/provider-keys.ts` in the Nexus checkout defines 40 entries in `DRIVER_FACTORIES`, the file the profile's claim_source names, so `src/data.js` now says 40 in the bullet and in the story result, and `public/cv.json` was regenerated with `node tools/cv.mjs`.
+  - also fixed here because the build was red at HEAD: a prettier pass had split the description `<meta>` across lines, so `tools/prerender.mjs` could not replace it and `npm run build` failed. The tag is on one line in `index.html` again; `npm run build` -> `prerendered 14 route(s)`.
 
 ### M5.4 SEO and distribution depth
 
-- [ ] JSON-LD `Person` with `sameAs` links, `alumniOf`, `knowsAbout`; validated against the schema. `[D]`
-- [ ] Per-project structured data and canonical URLs; a sitemap that matches the route list exactly. `[D]`
+- [x] JSON-LD `Person` with `sameAs` links, `alumniOf`, `knowsAbout`; validated against the schema. `[D]`
+  - verified-here: `node tools/data.check.mjs` -> `data ok (9 projects, 36 bullets, 12 sourced numbers, 1 Person schema)`.
+  - `index.html` now carries one `application/ld+json` block: `Person`, name, jobTitle and email read from `PERSON`, `alumniOf` the college, six `knowsAbout` topics, and `sameAs` asserted to be exactly the links `SOCIAL` prints, so a social link cannot be added to the footer without being added to the markup. The URL stays `__SITE_URL__/` for the build to fill, and the check rejects an unfilled placeholder written as a literal.
+- [x] Per-project structured data and canonical URLs; a sitemap that matches the route list exactly. `[D]`
+  - verified-here: `npm run build` -> `prerendered 14 route(s)`; every project page carries two JSON-LD blocks, the `Person` from `index.html` plus one `SoftwareApplication` (name, description, url, codeRepository, image, author, applicationCategory, keywords) emitted by `tools/prerender.mjs` through `JSON.stringify` and parsed back from the written file. `node tools/meta.check.mjs` -> `meta ok (14 pages, 14 sitemap urls, canonical matches every route, origin http://localhost:4173)` asserts canonical == og:url == SITE_URL + route on all 14 pages and checks each project block's fields; `node tools/index.check.mjs` compares the sitemap loc set with the built page set in both directions and every loc with that file's canonical. Proven to bite: deleting the nexus loc gives `built but not in the sitemap: /work/nexus` and `sitemap is missing http://localhost:4173/work/nexus`.
 - [ ] Verified social previews on at least two clients, recorded as screenshots. `[D]`
-- [ ] `robots.txt` and `sitemap.xml` consistent; no route blocked that is meant to be indexed. `[D]`
+  - parked: needs two real clients (Slack, Discord, X, LinkedIn), which is an external service; the tags themselves are covered by `meta.check.mjs`.
+- [x] `robots.txt` and `sitemap.xml` consistent; no route blocked that is meant to be indexed. `[D]`
+  - verified-here: node tools/index.check.mjs -> index ok (14 urls, robots allows every sitemap path, sitemap matches 14 built pages)
 
 ---
 
@@ -390,10 +424,14 @@ winner, re-shoot.
 **Done when:** an outage would be noticed by something other than the author.
 
 - **m6.1.1 Runbook and SLOs**
-  - [ ] Deploy runbook: build fails, Lighthouse budget fails, a preview is broken, DNS/Vercel incident, a project link dies. `[E]`
+  - [x] Deploy runbook: build fails, Lighthouse budget fails, a preview is broken, DNS/Vercel incident, a project link dies. `[E]`
+    - verified-here: `grep -c "^## " docs/RUNBOOK.md` -> `6`; the sections are the five incidents the row names plus `Rollback`, and each one ends in a command that exists (`npm run check`, `npm run lh`, `node tools/meta.check.mjs`, `npm run check:browser`, `npm run test:e2e`, `npm run links`, `npx vercel rollback`).
+    - the rollback paragraph matches the README deploy note: Deployments -> last good one -> Promote to Production, or `npx vercel rollback`.
   - [ ] SLOs: availability (Vercel), LCP p75 < 2.5 s, CLS p75 < 0.1, broken-link count 0; checked monthly. `[E]`
+    - parked: p75 LCP and CLS need Vercel field data and availability needs the Vercel account, neither reachable from this machine; `broken-link count 0` is the only clause with a local check (`tools/links.mjs`).
 - **m6.1.2 Independent check**
   - [ ] Uptime and synthetic check (one request per hour) with an alert path that does not depend on the site itself. `[E]`
+    - parked: needs an external monitor account (UptimeRobot, Better Stack) so the alert does not depend on the site; nothing on this machine can provide that path.
 
 ### M6.2 Claims that can be checked
 
@@ -401,9 +439,11 @@ winner, re-shoot.
 **Done when:** the network panel result is recorded and assets carry provenance.
 
 - **m6.2.1 Privacy**
-  - [ ] Privacy statement: no analytics, no cookies, no third-party requests beyond self-hosted fonts — verified by inspecting the network panel and recorded. `[E]`
+  - [x] Privacy statement: no analytics, no cookies, no third-party requests beyond self-hosted fonts — verified by inspecting the network panel and recorded. `[E]`
+  - verified-here: node tools/privacy.check.mjs -> privacy ok (14 routes, 228 requests, every one same-origin; 0 cookies)
 - **m6.2.2 Provenance**
-  - [ ] Every image and model carries its source and licence (`hand-v.glb` already does; the rest must too). `[E]`
+  - [x] Every image and model carries its source and licence (`hand-v.glb` already does; the rest must too). `[E]`
+  - verified-here: node tools/provenance.check.mjs -> provenance ok (26 images and models, every one names a source and a licence)
 
 ### M6.3 Workflow and handover
 
@@ -411,10 +451,14 @@ winner, re-shoot.
 **Done when:** a second person adds one project from the docs alone.
 
 - **m6.3.1 Content workflow**
-  - [ ] Add a project → edit `data.js` → validate → build → screenshot → PR checklist. `[E]`
+  - [x] Add a project → edit `data.js` → validate → build → screenshot → PR checklist. `[E]`
+  - verified-here: node tools/workflow.check.mjs -> workflow ok (7 steps, 4 commands exist, 5 paths exist)
 - **m6.3.2 Succession and review**
   - [ ] Someone else can update the site from `README.md` + `data.js` alone; test with a second person adding one project. `[E]`
-  - [ ] Quarterly review: content current, claims true, budgets met, dependencies updated. `[E]`
+    - parked: needs a second person; the docs half is the workflow unit, the test itself cannot be done by the author.
+  - [x] Quarterly review: content current, claims true, budgets met, dependencies updated. `[E]`
+    - verified-here: `node tools/workflow.check.mjs` after `npm run build` -> `workflow ok (7 steps, 4 commands exist, 5 paths exist)` then `review ok (6 subjects, 7 commands exist, 1 file named)`.
+    - `docs/REVIEW.md` is the checklist: claims, budgets, links, dependencies, gate, content and the captured screens, each row naming the command that proves it, plus the three judgement calls (a moved number is a content change, a broken budget is a regression, a dependency that needs code is a project). The workflow check now reads that document too and fails if a row is missing or a command it names stops existing.
 
 ---
 

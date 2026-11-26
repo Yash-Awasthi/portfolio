@@ -1,5 +1,5 @@
 import { Suspense, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { Link, useLocation } from 'react-router';
+import { Link, useLocation, useSearchParams } from 'react-router';
 import {
   motion,
   useReducedMotion,
@@ -17,6 +17,7 @@ import { PERSON, SOCIAL, PROJECTS, JOURNEY, CLOORD, CERTS, COURSES } from '../da
 // fails when the file drifts from its own list or the page stops reading it.
 import now from '../now.json';
 import { useScrollTo } from '../lib/lenis';
+import { FACETS, SORTS, facetFrom, filterByFacet, sortByYear } from '../lib/facets';
 import { ink, wash } from '../lib/tint';
 import { CopyButton } from '../components/CopyButton';
 import { INK, PROJECT_COLOURS, STOPS } from '../tokens.js';
@@ -160,6 +161,8 @@ function Hero() {
               src="/poster/hero.webp"
               alt=""
               width={480}
+              fetchPriority="high"
+              decoding="sync"
               height={480}
               className="poster absolute left-1/2 top-1/2 w-[78%] -translate-x-1/2 -translate-y-1/2"
             />
@@ -294,27 +297,49 @@ const onWide = (cb) => {
   q.addEventListener('change', cb);
   return () => q.removeEventListener('change', cb);
 };
-const useWide = () => useSyncExternalStore(onWide, () => window.matchMedia(WIDE).matches);
+// Three arguments, not two: the prerenderer renders this page in Node, where a store with no server
+// snapshot makes React drop the whole route back to client rendering. The server answer is the phone
+// layout, which is what the CSS would give a small screen anyway.
+const useWide = () =>
+  useSyncExternalStore(
+    onWide,
+    () => typeof window !== 'undefined' && window.matchMedia(WIDE).matches,
+    () => false,
+  );
 
 function Work() {
+  const [params, setParams] = useSearchParams();
+  const facet = facetFrom(params.get('stack'));
+  const sort = params.get('sort') === 'oldest' ? 'oldest' : 'newest';
+  const visible = sortByYear(filterByFacet(PROJECTS, facet), sort);
   const [active, activate] = useState(0);
-  const p = PROJECTS[active];
+  const current = active < visible.length ? active : 0;
+  const p = visible[current] ?? PROJECTS[0];
   const wide = useWide();
   const reduce = useReducedMotion();
   const box = useRef();
   const list = useRef();
   const lift = useSpring(0, { stiffness: 140, damping: 26 });
   const { scrollY } = useScroll();
+  const update = useCallback(
+    (nextFacet, nextSort) => {
+      const next = {};
+      if (nextFacet) next.stack = nextFacet;
+      if (nextSort === 'oldest') next.sort = 'oldest';
+      setParams(next, { replace: true });
+    },
+    [setParams],
+  );
   // The object sits beside the active row, kept within the list; the sticky box itself never moves.
   const place = useCallback(() => {
     const b = box.current?.getBoundingClientRect();
     const l = list.current?.getBoundingClientRect();
-    const r = list.current?.children[active]?.getBoundingClientRect();
+    const r = list.current?.children[current]?.getBoundingClientRect();
     if (!b?.height || !r) return;
     const y = Math.min(Math.max(r.top + r.height / 2 - (b.top + b.height / 2), l.top - b.top), l.bottom - b.bottom);
     if (reduce) lift.jump(y);
     else lift.set(y);
-  }, [active, reduce, lift]);
+  }, [current, reduce, lift]);
   useMotionValueEvent(scrollY, 'change', place);
   useEffect(() => {
     place();
@@ -335,56 +360,103 @@ function Work() {
             )}
           </motion.div>
         </div>
-        <ol ref={list} className="md:col-span-7">
-          {PROJECTS.map((item, i) => {
-            const on = active === i;
-            return (
-              <motion.li
-                key={item.slug}
-                onViewportEnter={() => activate(i)}
-                viewport={{ margin: '-45% 0px -45% 0px' }}
-                data-wash={item.tint}
-                className="border-t border-ink/15 last:border-b"
-              >
-                <Link
-                  to={`/work/${item.slug}`}
-                  onMouseEnter={() => activate(i)}
-                  onFocus={() => activate(i)}
-                  className="group relative grid grid-cols-[1fr_auto] items-start gap-x-6 gap-y-3 py-8 md:py-10"
-                >
-                  {!wide && (
-                    <Scene className="col-span-2 -mx-4 h-60 md:hidden" radius={1.65}>
-                      <Artifact shape={item.shape} color={item.color} />
-                    </Scene>
-                  )}
-                  <h3
-                    className={`display text-[clamp(2.2rem,4.6vw,4.4rem)] transition-colors duration-500 ${
-                      on ? 'text-ink' : 'text-ink/60'
+        <div className="md:col-span-7">
+          <div className="mb-8 flex flex-col gap-3 md:mb-10">
+            <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter projects by stack">
+              <span className="font-mono text-[0.75rem] uppercase tracking-widest text-muted">Filter</span>
+              {FACETS.map((entry) => {
+                const on = facet === entry.id;
+                return (
+                  <button
+                    key={entry.id}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => update(on ? '' : entry.id, sort)}
+                    className={`rounded-full border px-3 py-1 font-mono text-[0.75rem] leading-relaxed tracking-wide transition-colors ${
+                      on
+                        ? 'border-ink bg-ink text-paper'
+                        : 'border-ink/15 text-muted hover:border-ink/40 hover:text-ink'
                     }`}
                   >
-                    {item.name}
-                  </h3>
-                  <ArrowUpRight
-                    size="1.75rem"
-                    weight="light"
-                    style={{ color: item.color }}
-                    className={`mt-2 transition-all duration-500 ${on ? 'opacity-100' : 'opacity-0'} group-hover:translate-x-1 group-hover:-translate-y-1`}
-                    aria-hidden
-                  />
-                  <p className="col-span-2 max-w-[48ch] text-[1rem] leading-relaxed text-muted">{item.line}</p>
-                  <p className="col-span-2 font-mono text-[0.75rem] tracking-wide text-muted">
-                    {item.year} &nbsp;/&nbsp; {item.stack.slice(0, 4).join(', ')}
-                  </p>
-                  <span
-                    aria-hidden
-                    className="absolute inset-x-0 -top-px h-[0.1875rem] origin-left transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]"
-                    style={{ backgroundColor: item.color, transform: `scaleX(${on ? 1 : 0})` }}
-                  />
-                </Link>
-              </motion.li>
-            );
-          })}
-        </ol>
+                    {entry.label}
+                  </button>
+                );
+              })}
+            </div>
+            <div className="flex flex-wrap items-center gap-3">
+              <label htmlFor="work-sort" className="font-mono text-[0.75rem] uppercase tracking-widest text-muted">
+                Sort
+              </label>
+              <select
+                id="work-sort"
+                value={sort}
+                onChange={(event) => update(facet, event.target.value)}
+                className="rounded-full border border-ink/15 bg-transparent py-1 pl-3 pr-8 font-mono text-[0.75rem] leading-relaxed tracking-wide text-ink"
+              >
+                {SORTS.map((entry) => (
+                  <option key={entry.id} value={entry.id}>
+                    {entry.label}
+                  </option>
+                ))}
+              </select>
+              <p aria-live="polite" className="font-mono text-[0.75rem] tracking-wide text-muted">
+                {visible.length} {visible.length === 1 ? 'project' : 'projects'}
+              </p>
+            </div>
+          </div>
+          <ol ref={list}>
+            {visible.map((item, i) => {
+              const on = current === i;
+              return (
+                <motion.li
+                  key={item.slug}
+                  data-slug={item.slug}
+                  data-year={item.year}
+                  onViewportEnter={() => activate(i)}
+                  viewport={{ margin: '-45% 0px -45% 0px' }}
+                  data-wash={item.tint}
+                  className="border-t border-ink/15 last:border-b"
+                >
+                  <Link
+                    to={`/work/${item.slug}`}
+                    onMouseEnter={() => activate(i)}
+                    onFocus={() => activate(i)}
+                    className="group relative grid grid-cols-[1fr_auto] items-start gap-x-6 gap-y-3 py-8 md:py-10"
+                  >
+                    {!wide && (
+                      <Scene className="col-span-2 -mx-4 h-60 md:hidden" radius={1.65}>
+                        <Artifact shape={item.shape} color={item.color} />
+                      </Scene>
+                    )}
+                    <h3
+                      className={`display text-[clamp(2.2rem,4.6vw,4.4rem)] transition-colors duration-500 ${
+                        on ? 'text-ink' : 'text-ink/60'
+                      }`}
+                    >
+                      {item.name}
+                    </h3>
+                    <ArrowUpRight
+                      size="1.75rem"
+                      weight="light"
+                      style={{ color: item.color }}
+                      className={`mt-2 transition-all duration-500 ${on ? 'opacity-100' : 'opacity-0'} group-hover:translate-x-1 group-hover:-translate-y-1`}
+                      aria-hidden
+                    />
+                    <p className="col-span-2 max-w-[48ch] text-[1rem] leading-relaxed text-muted">{item.line}</p>
+                    <p className="col-span-2 font-mono text-[0.75rem] tracking-wide text-muted">
+                      {item.year} &nbsp;/&nbsp; {item.stack.slice(0, 4).join(', ')}
+                    </p>
+                    <span
+                      aria-hidden
+                      className="absolute inset-x-0 -top-px h-[0.1875rem] origin-left transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                      style={{ backgroundColor: item.color, transform: `scaleX(${on ? 1 : 0})` }}
+                    />
+                  </Link>
+                </motion.li>
+              );
+            })}
+          </ol>
+        </div>
       </div>
     </motion.section>
   );

@@ -12,6 +12,7 @@ const routes = [
   ['home', '/'],
   ['project', `/work/${PROJECTS[0].slug}`],
   ['notfound', '/not-a-route'],
+  ['resume', '/resume'],
 ];
 const widths = [360, 768, 1440];
 const stops = [0, 0.25, 0.5, 0.75];

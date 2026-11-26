@@ -27,7 +27,9 @@ const uses = (name) => {
 const problems = [];
 
 // 1. Every module is imported by something (or is an entry point / a check script).
-const entry = new Set(['src/main.jsx']);
+// main.jsx boots the app; entry-server.jsx and motion-static.jsx are the SSR pair, named by the SSR build
+// in vite.config.js and imported only by the generated .prerender/ bundle, so nothing in src/ names them.
+const entry = new Set(['src/main.jsx', 'src/entry-server.jsx', 'src/lib/motion-static.jsx']);
 for (const file of files) {
   if (entry.has(file) || file.endsWith('.check.mjs')) continue;
   const name = file

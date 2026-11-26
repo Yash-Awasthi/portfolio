@@ -87,6 +87,13 @@ body {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
   }
+  /* An entrance that waits for the viewport must not be able to hide text. With motion refused there is
+     nothing to wait for, and a jump (an anchor, a restored scroll, a short window) can skip the
+     intersection entirely, which left a whole block at the motion library's inline opacity 0. Only the
+     inline value is forced, so decoration hidden by a class is untouched. */
+  main [style*='opacity'] {
+    opacity: 1 !important;
+  }
 }
 
 /* Print: the resume page is a CV, so paper gets a CV and not a screenshot of a website. Everything that
@@ -100,12 +107,20 @@ body {
   transition: opacity 0.6s ease-out;
 }
 
-html[data-stage='live']:not([data-lite='on']) .poster {
+/* `data-stage` is set when the context is created, so it stays 'live' if the canvas then throws and
+   unmounts. Requiring a canvas keeps the still in place in that case instead of leaving a hole. */
+html[data-stage='live']:not([data-lite='on']):has(canvas) .poster {
   opacity: 0;
 }
 
 html[data-lite='on'] .poster {
   opacity: 1;
+}
+
+/* A still that failed to load keeps its box and reads as paper, never as a broken-image glyph. */
+img[data-broken] {
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-line);
 }
 
 /* Only ever on paper: the screen equivalents of these lines are buttons that a printed page cannot press. */

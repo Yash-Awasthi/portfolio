@@ -1,6 +1,8 @@
+import { useEffect, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { INK } from '../tokens.js';
 import { useLite } from '../lib/lite';
+import { endFirst, wasPainted } from '../lib/paint';
 
 const EASE = [0.16, 1, 0.3, 1];
 
@@ -14,18 +16,28 @@ function useStill() {
 // Route wrapper: a panel in the page's colour lifts off on enter; an ink panel rises on exit.
 export function Page({ children, color = INK }) {
   const reduce = useStill();
+  // The first route of a load is already painted as HTML; see src/lib/paint.js. Snapshotted at mount:
+  // an exiting route re-renders after the flag flips, and a changing `initial` restarts its animation.
+  const [painted] = useState(wasPainted);
+  useEffect(endFirst, []);
   return (
     <>
       <motion.main
         id="main"
         className="relative z-[1]"
-        initial={reduce ? { opacity: 0 } : { opacity: 0, y: 28 }}
+        // Mounted in its final state on a prerendered route: no fade in, and — importantly — a real
+        // initial value rather than `false`, because a child that starts at `false` never reports its
+        // exit complete to AnimatePresence, and the page being left would stay on screen at opacity 0
+        // forever (measured: the old route held the DOM and the new one never mounted).
+        initial={{ opacity: 1, y: 0 }}
         animate={{ opacity: 1, y: 0, transition: { duration: 0.9, ease: EASE, delay: 0.25 } }}
         exit={{ opacity: 0, y: -16, transition: { duration: 0.4, ease: EASE } }}
       >
         {children}
       </motion.main>
-      {!reduce && (
+      {/* The lift-off panel covers the whole viewport, so on a first load it would hide the text that is
+          already on screen and hand the LCP to whatever is visible when it clears. Route changes only. */}
+      {!reduce && !painted && (
         <>
           <motion.div
             aria-hidden
@@ -50,11 +62,12 @@ export function Page({ children, color = INK }) {
 
 export function Reveal({ as = 'div', delay = 0, y = 24, className, children, ...props }) {
   const reduce = useStill();
+  const [painted] = useState(wasPainted);
   const M = motion[as];
   return (
     <M
       className={className}
-      initial={reduce ? { opacity: 0 } : { opacity: 0, y }}
+      initial={painted || reduce ? { opacity: 1, y: 0 } : { opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.25 }}
       transition={{ duration: 0.9, ease: EASE, delay }}
@@ -68,14 +81,17 @@ export function Reveal({ as = 'div', delay = 0, y = 24, className, children, ...
 // Heading whose words rise out of a clip mask, staggered.
 export function Words({ text, as = 'h2', className, delay = 0, onLoad = false }) {
   const reduce = useStill();
+  const [painted] = useState(wasPainted);
   const M = motion[as];
   const words = text.split(' ');
   const trigger = onLoad ? { animate: 'show' } : { whileInView: 'show', viewport: { once: true, amount: 0.4 } };
-  if (reduce) {
+  // A masked word rise starts at opacity 0, so on an already-painted route it would hide the headline it
+  // is supposed to introduce. Read it as written instead.
+  if (reduce || painted) {
     return (
       <M
         className={className}
-        initial={{ opacity: 0 }}
+        initial={{ opacity: painted && !reduce ? 1 : 0 }}
         variants={{ show: { opacity: 1, transition: { duration: 0.6, delay } } }}
         {...trigger}
       >

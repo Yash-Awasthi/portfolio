@@ -1,7 +1,7 @@
 // Run with `node tools/data.check.mjs`. `src/data.js` is the site: every page, card and meta tag is a
 // projection of it, so a typo there is a typo on nine pages. This is the schema it has to satisfy, and the
 // rule that a number in a project line or bullet must point at the file that proves it.
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { CERTS, COURSES, JOURNEY, PERSON, PROJECTS, SOCIAL } from '../src/data.js';
 import { WIDTHS } from './images.config.mjs';
@@ -140,6 +140,43 @@ for (const group of COURSES) {
 assert.ok(Array.isArray(JOURNEY) && JOURNEY.length >= 3, 'JOURNEY needs the story beats');
 for (const beat of JOURNEY) assert.ok(isText(beat.year ?? beat.when ?? '', 2), 'every JOURNEY beat needs a year');
 
+// Structured data: one Person for the whole site, sourced from the same data the pages print. The block
+// lives in index.html because it is the same on every route; __SITE_URL__ is filled by the build.
+const html = readFileSync('index.html', 'utf8');
+const ldBlock = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+if (!ldBlock) {
+  problems.push('index.html has no JSON-LD block');
+} else {
+  let ld = null;
+  try {
+    ld = JSON.parse(ldBlock[1]);
+  } catch {
+    problems.push('the JSON-LD block is not valid JSON');
+  }
+  if (ld) {
+    assert.equal(ld['@context'], 'https://schema.org', 'JSON-LD @context is schema.org');
+    assert.equal(ld['@type'], 'Person', 'JSON-LD @type is Person');
+    assert.equal(ld.name, PERSON.name, 'JSON-LD name does not match PERSON.name');
+    assert.equal(ld.jobTitle, PERSON.role, 'JSON-LD jobTitle does not match PERSON.role');
+    assert.equal(ld.email, `mailto:${PERSON.email}`, 'JSON-LD email does not match PERSON.email');
+    assert.equal(ld.url, '__SITE_URL__/', 'JSON-LD url must hold the build placeholder');
+    assert.equal(ld.alumniOf?.['@type'], 'CollegeOrUniversity', 'JSON-LD alumniOf is not a college');
+    assert.ok(
+      /NIT Raipur|National Institute of Technology/.test(ld.alumniOf?.name ?? ''),
+      'JSON-LD alumniOf does not name NIT Raipur',
+    );
+    assert.ok(Array.isArray(ld.knowsAbout) && ld.knowsAbout.length >= 5, 'JSON-LD knowsAbout needs five topics');
+    for (const topic of ld.knowsAbout ?? []) assert.ok(isText(topic, 3), `JSON-LD knowsAbout entry "${topic}"`);
+    assert.equal(
+      [...(ld.sameAs ?? [])].sort().join(' '),
+      SOCIAL.map((social) => social.href)
+        .sort()
+        .join(' '),
+      'JSON-LD sameAs must be exactly the links the site prints',
+    );
+  }
+}
+
 if (problems.length) {
   console.error(`data FAILED (${problems.length}):`);
   for (const problem of problems) console.error(`  ${problem}`);
@@ -148,5 +185,5 @@ if (problems.length) {
 
 const withNumbers = PROJECTS.flatMap((p) => p.points.filter((point) => NUMBER.test(point))).length;
 console.log(
-  `data ok (${PROJECTS.length} projects, ${PROJECTS.reduce((n, p) => n + p.points.length, 0)} bullets, ${withNumbers} sourced numbers)`,
+  `data ok (${PROJECTS.length} projects, ${PROJECTS.reduce((n, p) => n + p.points.length, 0)} bullets, ${withNumbers} sourced numbers, 1 Person schema)`,
 );
