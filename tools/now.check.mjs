@@ -2,7 +2,7 @@
 // written: this refuses a file whose latest entry is not the newest in its own list, a malformed commit,
 // or a home page that stopped reading the file.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { PROJECTS } from '../src/data.js';
 
 const problems = [];
@@ -43,7 +43,7 @@ const page = readFileSync('src/pages/Home.jsx', 'utf8');
 if (!page.includes("from '../now.json'") || !page.includes('now.latest.url')) {
   fail('Home.jsx no longer reads src/now.json for the "now" line');
 }
-if (process.env.SKIP_DIST !== '1' && latest) {
+if (process.env.SKIP_DIST !== '1' && latest && existsSync('dist/index.html')) {
   const html = readFileSync('dist/index.html', 'utf8');
   if (!html.includes(latest.url)) fail('dist/index.html does not carry the now line — run npm run build');
 }

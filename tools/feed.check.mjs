@@ -2,7 +2,7 @@
 // valid XML, newest first, and lists exactly the notes the site shows.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { NOTES } from '../src/data.js';
 import { SITE_URL } from './site.config.mjs';
 
@@ -34,12 +34,13 @@ for (const item of items) {
   if (!link.startsWith(`${SITE_URL}/notes#`)) fail(`feed link ${link} is not ${SITE_URL}/notes#<slug>`);
 }
 
-// Every note's slug is a real anchor on the page.
+// Every note's slug is a real anchor on the page. The built page is checked when it exists: this runs
+// in `check:unit`, before the build, so a fresh checkout has no dist/ to read yet.
 const page = readFileSync('src/pages/Notes.jsx', 'utf8');
 if (!page.includes('id={note.slug}')) fail('Notes.jsx no longer sets id={note.slug}, so the feed anchors are dead');
-const html = readFileSync('dist/notes/index.html', 'utf8');
-if (process.env.SKIP_DIST !== '1' && !/<title>Notes \| Yash/.test(html)) {
-  fail('dist/notes/index.html is missing or has the wrong title — run npm run build');
+const built = 'dist/notes/index.html';
+if (process.env.SKIP_DIST !== '1' && existsSync(built) && !/<title>Notes \| Yash/.test(readFileSync(built, 'utf8'))) {
+  fail(`${built} has the wrong title — run npm run build`);
 }
 
 assert.deepEqual(problems, [], `feed:\n  ${problems.join('\n  ')}`);

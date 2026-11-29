@@ -43,6 +43,9 @@ const stats = (deltas) => {
 for (const route of ROUTES) {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
   const page = await context.newPage();
+  // The site treats four cores as a machine that would rather not draw three.js, and the CI runner
+  // reports exactly four: without this there is no canvas to measure frames on.
+  await page.addInitScript(() => Object.defineProperty(navigator, 'hardwareConcurrency', { get: () => 8 }));
 
   if (FORCE) {
     await page.addInitScript(() => {

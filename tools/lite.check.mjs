@@ -26,21 +26,43 @@ const weights = (page) => {
 
 const kb = (files) => Math.round(files.reduce((sum, f) => sum + f.bytes, 0) / 1024);
 
+// A machine reporting four cores is one the site deliberately serves lite. The CI runner is such a
+// machine, so every section that means to test the full site says so rather than reading the host.
+const fullMachine = (page) =>
+  page.addInitScript(() => {
+    Object.defineProperty(navigator, 'hardwareConcurrency', { get: () => 8 });
+    Object.defineProperty(navigator, 'deviceMemory', { get: () => 8 });
+  });
+
+// The canvas is behind a lazy chunk and a WebGL context, which on a cold runner can take longer than a
+// fixed pause; ask for it rather than sampling once and calling a slow start a missing scene.
+const canvasAppears = async (page, timeout = 30_000) => {
+  try {
+    await page.locator('canvas').first().waitFor({ timeout });
+    return true;
+  } catch {
+    return false;
+  }
+};
+
 // 1. Default: the full site, and the 3D chunk arrives.
 {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  await fullMachine(page);
   const files = weights(page);
   await page.goto(`${base}/`, { waitUntil: 'load' });
-  await page.waitForTimeout(2500);
-  if (!files.some((f) => f.url.startsWith('/assets/three'))) fail('the full site did not load the three chunk');
-  if (!(await page.locator('canvas').count())) fail('the full site rendered no canvas');
-  console.log(`full          ${files.length} files  ${kb(files)} KB  canvas yes`);
+  const canvas = await canvasAppears(page);
+  const three = files.some((f) => f.url.startsWith('/assets/three'));
+  if (!three) fail('the full site did not load the three chunk');
+  if (!canvas) fail('the full site rendered no canvas');
+  console.log(`full          ${files.length} files  ${kb(files)} KB  canvas ${canvas ? 'yes' : 'no'}`);
   await page.close();
 }
 
 // 2. Lite mode: no three chunk, no .glb, no canvas — and the text is all still there.
 {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  await fullMachine(page);
   await page.addInitScript(() => window.localStorage.setItem('lite', 'on'));
   const files = weights(page);
   await page.goto(`${base}/`, { waitUntil: 'load' });
@@ -53,7 +75,7 @@ const kb = (files) => Math.round(files.reduce((sum, f) => sum + f.bytes, 0) / 10
   if (await page.locator('canvas').count()) fail('lite mode still rendered a canvas');
   if ((await page.evaluate(() => document.documentElement.dataset.lite)) !== 'on')
     fail('the document does not say lite is on');
-  if ((await page.getByRole('button', { name: /lite/i }).getAttribute('aria-pressed')) !== 'true') {
+  if ((await page.getByRole('button', { name: /^lite on$/i }).getAttribute('aria-pressed')) !== 'true') {
     fail('the toggle does not say it is pressed');
   }
 
@@ -76,9 +98,9 @@ const kb = (files) => Math.round(files.reduce((sum, f) => sum + f.bytes, 0) / 10
 // 3. The switch itself: clicking it turns the canvas off, writes the preference, and survives a reload.
 {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  await fullMachine(page);
   await page.goto(`${base}/`, { waitUntil: 'load' });
-  await page.waitForTimeout(2500);
-  if (!(await page.locator('canvas').count())) fail('expected a canvas before the switch was pressed');
+  if (!(await canvasAppears(page))) fail('expected a canvas before the switch was pressed');
   // A real Playwright click can stall on this page while the canvas is drawing, so the hit test is
   // asserted first and the press is then dispatched on the button it found: same handler, deterministic.
   const press = async (locator) => {
@@ -97,14 +119,32 @@ const kb = (files) => Math.round(files.reduce((sum, f) => sum + f.bytes, 0) / 10
   await page.reload({ waitUntil: 'load' });
   await page.waitForTimeout(1500);
   if (await page.locator('canvas').count()) fail('the preference did not survive a reload');
-  await press(page.getByRole('button', { name: /lite/i }));
+  await press(page.getByRole('button', { name: /^lite on$/i }));
   await page.waitForTimeout(400);
   if ((await page.evaluate(() => window.localStorage.getItem('lite'))) !== 'off')
     fail('the switch does not turn back off');
   await page.close();
 }
 
-// 4. Reduced motion turns it on without being asked, because that is a request, not a suggestion.
+// 4. The machine's own signal: four cores is lite without being asked, and the page says why.
+{
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'hardwareConcurrency', { get: () => 4 });
+    Object.defineProperty(navigator, 'deviceMemory', { get: () => 8 });
+  });
+  await page.goto(`${base}/`, { waitUntil: 'load' });
+  await page.waitForTimeout(2000);
+  if (await page.locator('canvas').count()) fail('four cores still rendered the canvas');
+  if ((await page.evaluate(() => document.documentElement.dataset.lite)) !== 'on')
+    fail('four cores did not put the document in lite mode');
+  if (!(await page.locator('[data-lite-note]').count())) fail('the page does not say why it went lite');
+  if ((await page.getByRole('button', { name: /^lite on$/i }).getAttribute('aria-pressed')) !== 'true')
+    fail('the toggle does not show the machine-chosen lite mode');
+  await page.close();
+}
+
+// 5. Reduced motion turns it on without being asked, because that is a request, not a suggestion.
 {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
   await page.goto(`${base}/`, { waitUntil: 'load' });
@@ -120,4 +160,6 @@ await browser.close();
 server.close();
 
 assert.deepEqual(problems, [], `lite:\n  ${problems.join('\n  ')}`);
-console.log('lite ok (no three chunk, no .glb, no canvas; text intact; persisted; reduced motion forces it)');
+console.log(
+  'lite ok (no three chunk, no .glb, no canvas; text intact; persisted; four cores go lite; reduced motion forces it)',
+);

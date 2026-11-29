@@ -2,8 +2,8 @@
 // plus the parts no dataset holds (education, skills, experience) in `content/cv.base.json`, so the CV a bot
 // reads cannot disagree with the page a person reads. `tools/cv.check.mjs` fails if the committed output
 // differs from what this writes.
-import { execFileSync } from 'node:child_process';
 import { readFileSync, statSync, writeFileSync } from 'node:fs';
+import { sourceDate } from './content-date.mjs';
 
 const { CERTS, COURSES, PERSON, PROJECTS, SOCIAL } = await import('../src/data.js');
 
@@ -11,15 +11,10 @@ export const SITE_URL = (process.env.SITE_URL || 'http://localhost:4173').replac
 const base = JSON.parse(readFileSync('content/cv.base.json', 'utf8'));
 
 // The date the CV content last changed, not the date of the build: a deploy should not rewrite it.
-const updated = (() => {
-  try {
-    return execFileSync('git', ['log', '-1', '--format=%cs', '--', 'src/data.js', 'content/cv.base.json'], {
-      encoding: 'utf8',
-    }).trim();
-  } catch {
-    return new Date().toISOString().slice(0, 10);
-  }
-})();
+const updated = sourceDate(
+  ['src/data.js', 'content/cv.base.json'],
+  () => JSON.parse(readFileSync('public/cv.json', 'utf8')).updated,
+);
 
 const profiles = Object.fromEntries(SOCIAL.map((s) => [s.label.toLowerCase(), s.href]));
 if (profiles.telegram && base.person.profiles.telegram === profiles.telegram) delete base.person.profiles.telegram;

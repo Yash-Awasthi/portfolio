@@ -2,15 +2,18 @@
 // sources the router uses: the static routes in `src/App.jsx` and the project list in `src/data.js`.
 // `lastmod` is the last commit that touched the site's source, not "today", so the file only changes when
 // the site does.
-import { execFileSync } from 'node:child_process';
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { PROJECTS } from '../src/data.js';
 import { SITE_URL } from './site.config.mjs';
+import { sourceDate } from './content-date.mjs';
 
 // Kept in step with the <Route> table in src/App.jsx; `npm run check` compares them (m3.3.1).
 export const ROUTES = ['/', '/notes', '/experience', '/certifications', '/resume'];
 
-const lastmod = execFileSync('git', ['log', '-1', '--format=%cs', '--', 'src'], { encoding: 'utf8' }).trim();
+const lastmod = sourceDate(
+  ['src'],
+  () => readFileSync('public/sitemap.xml', 'utf8').match(/<lastmod>(.*?)<\/lastmod>/)[1],
+);
 
 const urls = [
   ...ROUTES.map((path) => ({ path, priority: '1.0' })),

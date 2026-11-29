@@ -100,6 +100,9 @@ let gridContainers = 0;
 for (const path of pages) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, bypassCSP: true });
   const page = await context.newPage();
+  // The site treats four cores as a machine that would rather not draw three.js, and the CI runner
+  // reports exactly four: without this the canvas never mounts and the scene has nothing to describe.
+  await page.addInitScript(() => Object.defineProperty(navigator, 'hardwareConcurrency', { get: () => 8 }));
   await page.goto(base + path, { waitUntil: 'load' });
   // A reveal mid-flight has partial opacity, which axe reads as low contrast and which no reader ever sees.
   // The longest entrance is a 0.9 s lift after a 1.1 s delay, so 3 s is a settled frame, and it is also

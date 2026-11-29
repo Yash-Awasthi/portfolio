@@ -99,15 +99,34 @@ const snapshot = (target) =>
 // Characters the reader can see. Screen-reader-only text is left out of the count because lite mode, which
 // reduced motion turns on, never mounts the canvas and so never needs the sentence that describes it; that
 // sentence is asserted per route by `tools/route.check.mjs` instead.
+//
+// The stack marquee is left out too, and compared as a word list below: with motion allowed it renders its
+// row twice so the loop has no seam, which is a longer string on purpose, not content that reduced motion
+// loses. The lite note is left out for the same kind of reason: it explains a mode the machine forced, and
+// reduced motion is a different reason for the same mode, so the note is not owed to the reader.
+const BAND = 'section[aria-label="Stack"]';
 const chars = (target) =>
-  target.evaluate(() => {
+  target.evaluate((band) => {
+    const marquee = document.querySelector(band);
+    const previous = marquee?.style.visibility;
+    if (marquee) marquee.style.visibility = 'hidden';
     let text = document.body.innerText.replace(/\s+/g, ' ').trim();
-    for (const el of document.querySelectorAll('.sr-only, .print-only')) {
+    if (marquee) marquee.style.visibility = previous ?? '';
+    for (const el of document.querySelectorAll('.sr-only, .print-only, [data-lite-note]')) {
       const own = el.textContent.replace(/\s+/g, ' ').trim();
       if (own) text = text.replace(own, '');
     }
     return text.replace(/\s+/g, ' ').trim().length;
-  });
+  }, BAND);
+
+const bandWords = (target) =>
+  target.evaluate(
+    (band) =>
+      [...new Set([...document.querySelectorAll(`${band} span`)].map((el) => el.textContent.trim()))]
+        .filter(Boolean)
+        .sort(),
+    BAND,
+  );
 
 const parity = [];
 for (const path of pages) {
@@ -116,6 +135,7 @@ for (const path of pages) {
   await normalPage.goto(base + path, { waitUntil: 'load' });
   await normalPage.waitForTimeout(1500);
   const full = await chars(normalPage);
+  const fullBand = await bandWords(normalPage);
   await normal.close();
 
   const still = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
@@ -135,10 +155,15 @@ for (const path of pages) {
     last = frame;
   }
   const text = await chars(stillPage);
+  const stillBand = await bandWords(stillPage);
   await still.close();
 
   const hidden = last.filter((el) => !el.visible).map((el) => el.label);
   if (text < full * 0.98) hidden.push(`renders ${text} characters with reduced motion, ${full} with motion`);
+  // The marquee's words are the same set either way, whatever the row does with them.
+  if (stillBand.join(' ') !== fullBand.join(' ')) {
+    hidden.push(`stack band reads "${stillBand.join(' ')}" with reduced motion, "${fullBand.join(' ')}" with motion`);
+  }
   // The bottom of the page has scrolled past everything, so nothing the reader has passed may be hidden.
   for (const problem of hidden) parity.push(`${path} ${problem}`);
   // A page that is blank at the top has replaced content with an entrance that never runs.

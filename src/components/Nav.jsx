@@ -42,7 +42,9 @@ export function Nav() {
         </Link>
         {/* A mode that turned itself on says why once, so it never looks like the site is broken. */}
         {reason === 'hardware' && lite && (
-          <p className="hidden font-mono text-[0.6875rem] text-muted lg:block">lite, for speed on this device</p>
+          <p data-lite-note className="hidden font-mono text-[0.6875rem] text-muted lg:block">
+            lite, for speed on this device
+          </p>
         )}
         <div className="flex items-center gap-4 text-[0.875rem] md:gap-8">
           {/* aria-current is the machine-readable half of "you are here"; the underline is the visible one.

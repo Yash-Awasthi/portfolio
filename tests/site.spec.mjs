@@ -7,6 +7,16 @@ import { facetOf } from '../src/lib/facets.js';
 
 const first = PROJECTS[0];
 
+// The site treats four cores as a machine that would rather not draw three.js, and the CI runner
+// reports exactly four: every test would then run in lite mode and the 3D assertions would measure
+// the runner instead of the page. Say the machine can draw; the tests that want lite mode press the
+// switch or ask for reduced motion.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'hardwareConcurrency', { get: () => 8 });
+  });
+});
+
 test('home renders the name, the claim and a link to work', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('h1')).toContainText('Yash');
@@ -59,7 +69,11 @@ test('a project page links back to all work and to the next project', async ({ p
     .first()
     .focus();
   await page.keyboard.press('Enter');
-  await expect(page.locator('h1')).toContainText('Yash');
+  // The URL changes the moment the router takes the click; the page that replaces this one arrives
+  // after the exit animation and the lazy chunk. On four slow cores that swap measured eight seconds,
+  // so the text is given longer than the default five instead of the route being called broken.
+  await expect(page).toHaveURL(/#work$/);
+  await expect(page.locator('h1')).toContainText('Yash', { timeout: 20_000 });
 });
 
 test('nothing depends on animation to be readable', async ({ page }) => {
@@ -206,7 +220,10 @@ test('a section deep link lands on its section', async ({ page }) => {
   if (await link.isVisible()) {
     await link.click();
     await expect(page).toHaveURL(/#experience$/);
-    await expect(page.locator('nav a[aria-current="true"]')).toHaveText('Experience');
+    // The nav names the section the reader is in, or the last one when the page cannot scroll past the
+    // section that was asked for: on a shorter page the deep link lands at the bottom, where Contact is
+    // the honest answer. Either way something must be current, so a dead link still fails here.
+    await expect(page.locator('nav a[aria-current="true"]')).toHaveText(/^(Experience|Contact)$/);
   } else {
     await page.goto('/#experience');
   }
@@ -239,18 +256,20 @@ test('the work filter narrows the index and the URL remembers it', async ({ page
   const backend = page.locator('#work').getByRole('button', { name: 'Backend', exact: true });
   await expect(backend).toHaveAttribute('aria-pressed', 'false');
   await backend.click();
-  await expect(backend).toHaveAttribute('aria-pressed', 'true');
+  // The URL changes on the click; the chip follows it on the commit, and on a loaded runner the scene's
+  // first build is one long task that can hold that commit back for five seconds. Measured, not assumed.
+  await expect(page).toHaveURL(/[?&]stack=backend(?:&|$)/);
+  await expect(backend).toHaveAttribute('aria-pressed', 'true', { timeout: 20_000 });
   const expected = PROJECTS.filter((project) => project.stack.some((label) => facetOf(label) === 'backend'));
   await expect(rows).toHaveCount(expected.length);
-  await expect(page).toHaveURL(/[?&]stack=backend(?:&|$)/);
   for (const project of expected) {
     await expect(page.locator(`#work a[href="/work/${project.slug}"]`)).toHaveCount(1);
   }
 
   // The URL is the state: a reload comes back filtered, with the chip still pressed.
   await page.reload();
-  await expect(rows).toHaveCount(expected.length);
-  await expect(backend).toHaveAttribute('aria-pressed', 'true');
+  await expect(rows).toHaveCount(expected.length, { timeout: 20_000 });
+  await expect(backend).toHaveAttribute('aria-pressed', 'true', { timeout: 20_000 });
   await expect(page).toHaveURL(/[?&]stack=backend(?:&|$)/);
 
   await page.goto('/?sort=oldest');

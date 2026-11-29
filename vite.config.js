@@ -40,6 +40,11 @@ export default defineConfig(({ isSsrBuild }) => ({
         ]
       : []),
   ],
+  // The SSR build externalises dependencies by default, and Node then loads drei's CJS entry,
+  // which requires three.cjs; three.cjs requires the ES module build, and Node 22 aborts with
+  // ERR_INTERNAL_ASSERTION when that module is still being imported by the SSR bundle. Bundling
+  // the three family keeps the prerender graph on one module system.
+  ssr: { noExternal: [/^three$/, /^@react-three\//, 'maath'] },
   build: {
     chunkSizeWarningLimit: 1200,
     rolldownOptions: {

@@ -1,17 +1,20 @@
 // Run with `npm run feed` (the build runs it after the sitemap). Writes public/feed.xml from src/data.js
 // `NOTES`, so the three things a reader can find — the page, the feed, the sitemap — come from one list.
 // `tools/feed.check.mjs` fails when this file is stale or the dates stop making sense.
-import { execFileSync } from 'node:child_process';
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { NOTES } from '../src/data.js';
 import { SITE_URL, SITE_NAME } from './site.config.mjs';
+import { sourceDate } from './content-date.mjs';
 
 const escape = (text) =>
   text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 
 // Sorted newest first, because a feed reader shows the top item as the latest thing you wrote.
 const notes = [...NOTES].sort((a, b) => b.date.localeCompare(a.date));
-const buildDate = execFileSync('git', ['log', '-1', '--format=%cs', '--', 'src'], { encoding: 'utf8' }).trim();
+const buildDate = sourceDate(['src'], () => {
+  const recorded = readFileSync('public/feed.xml', 'utf8').match(/<lastBuildDate>(.*?)<\/lastBuildDate>/);
+  return new Date(recorded[1]).toISOString().slice(0, 10);
+});
 
 const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">

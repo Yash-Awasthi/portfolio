@@ -10,8 +10,15 @@
 export const TIERS = Object.freeze([1, 0.75, 0.5]);
 
 export const DEFAULT_OPTIONS = Object.freeze({
-  warmup: 30, // first frames include mounting and shader work, not the steady state
+  // The first frames include mounting and shader work, so they are not the steady state. The warm-up is
+  // measured in time rather than frames: on a machine that draws at two frames a second, a 30-frame
+  // warm-up would take fifteen seconds and the monitor would never reach its first decision.
+  warmupMs: 700,
   windowSize: 120, // rolling frames kept for the median and p90
+  // A hidden tab pauses rAF, and the first delta when it wakes is minutes long; it says nothing about
+  // how fast the page draws. A few seconds is different: that is a frame the machine really took, and
+  // dropping it would hide the slowest machines from the monitor entirely.
+  maxDeltaMs: 10000,
   degradeMs: 33, // p90 above this (slower than 30 fps) starts the degrade clock
   degradeFor: 2000, // ms the slow condition has to hold before a step down
   restoreMs: 22, // p90 below this (faster than ~45 fps) starts the restore clock
@@ -22,7 +29,7 @@ const idle = () => ({ tier: 1, frames: 0, median: 0, p90: 0 });
 
 let running = false;
 let frame = 0;
-let seen = 0;
+let startedAt = 0;
 let last = 0;
 let tierIndex = 0;
 let slowSince = 0;
@@ -42,7 +49,6 @@ function evaluate(now) {
     median: percentile(sorted, 0.5),
     p90: percentile(sorted, 0.9),
   };
-
   let moved = false;
   if (stats.p90 > options.degradeMs) {
     fastSince = 0;
@@ -77,15 +83,15 @@ function tick(now) {
   last = now;
   // A hidden tab pauses rAF, and the first delta when it wakes is minutes long; it says nothing
   // about how fast the page draws.
-  if (delta > 0 && delta < 500) {
-    seen += 1;
-    if (seen > options.warmup) {
+  if (delta > 0 && delta < options.maxDeltaMs) {
+    if (now - startedAt >= options.warmupMs) {
       samples.push(delta);
       if (samples.length > options.windowSize) samples.shift();
+      // A decision on every frame after the warm-up, because the hysteresis below is what separates a
+      // stutter from a slow machine: it needs the condition to hold for two seconds, which a single bad
+      // frame cannot do once the rolling window is full.
+      if (samples.length) evaluate(now);
     }
-    // Below ~20 samples a p90 is one bad mount frame, not a trend; at 60 fps that is a third of a
-    // second, and the 2 s hysteresis still decides whether anything moves.
-    if (samples.length >= Math.min(options.windowSize, 20)) evaluate(now);
   }
   frame = window.requestAnimationFrame(tick);
 }
@@ -102,7 +108,7 @@ export function start(overrides = {}) {
   const local = window.__framesConfig && typeof window.__framesConfig === 'object' ? window.__framesConfig : {};
   options = { ...DEFAULT_OPTIONS, ...local, ...overrides };
   running = true;
-  seen = 0;
+  startedAt = performance.now();
   tierIndex = 0;
   slowSince = 0;
   fastSince = 0;
