@@ -9,8 +9,9 @@ import { serve } from './serve.mjs';
 
 const TIMEOUT = 25_000;
 const UA = 'Mozilla/5.0 (compatible; portfolio-link-check/1.0)';
-// Hosts that answer a bot with a status instead of a page: LinkedIn returns 999 for every scraper.
-const BLOCKED = { 'https://www.linkedin.com': 999 };
+// Hosts that answer a bot with a status instead of a page: LinkedIn returns 999, and 429 when it
+// decides the runner is asking too often.
+const BLOCKED = { 'https://www.linkedin.com': [429, 999] };
 // Hosts that sleep when idle and need a first request to wake up (Render's free tier, ~50 s).
 const COLD = ['onrender.com'];
 const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
@@ -49,7 +50,7 @@ async function check(url) {
 
 const broken = [];
 const blocked = (href, status) =>
-  Object.entries(BLOCKED).some(([host, code]) => href.startsWith(host) && status === code);
+  Object.entries(BLOCKED).some(([host, codes]) => href.startsWith(host) && codes.includes(status));
 
 // Local files first: cheap, and a missing resume is a broken link that no request would find.
 const resume = join('public', PERSON.resume);
