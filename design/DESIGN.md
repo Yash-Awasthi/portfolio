@@ -35,6 +35,7 @@ Each work row is a stop in its project's tint; the journey has one stop per mile
 | Ping | `#6a78d1` | `#e5e8f6` |
 | RISC-VInjection | `#237a94` | `#d9eaee` |
 | KeyRouter | `#3367a8` | `#dfe6f1` |
+| Open-Board | `#7a4fc9` | `#ebe4f5` |
 | LobIQ | `#2a8a64` | `#dcede4` |
 
 Accents in small text are mixed 72% toward ink (`ink()` in `src/lib/tint.js`) to keep contrast.
@@ -122,6 +123,7 @@ loop at one chosen moment.
 | Ping | Two phones, a hand above each | Both hands close into the same V and lock; the six-digit check lights on both screens; the phones turn and the card crosses |
 | RISC-VInjection | Chip with traces | Signals run in along traces, the die lifts, turns and seats |
 | KeyRouter | Cloud with a TTL dial, chrome key, accent key | The real key slides into the cloud and stays; the gateway key turns out of the other side; requests arc over the cloud and change colour at the swap; replies stream back underneath; the dial drains and the key turns edge-on and retracts |
+| Open-Board | Round table, shared with Nexus | The Nexus council scene stands in for apps talking around one board until Open-Board gets its own object |
 | LobIQ | Order-by-order book on a dark engine plate, feed rail with a ring, playhead, two-row hash tablet | Messages run through the ring onto the queues as adds and cancels; the bids build and the micro-price leans to the ask; a buyer eats the best ask's queue and the paper order fills; the run's hash lights; the playhead rewinds, the session replays faster and the second hash comes out the same |
 
 On the home page, switching projects is a turntable: the current object turns edge-on and the

@@ -21,6 +21,7 @@ positions, with links to source code.
 - [Ping](http://localhost:4173/work/ping) — Offline gesture-matched contact exchange (2026). Code: https://github.com/Yash-Awasthi/Ping
 - [RISC-VInjection](http://localhost:4173/work/risc-v-injection) — Custom attention instruction in the GCC toolchain (2026). Code: https://github.com/Yash-Awasthi/RISC-VInjection
 - [KeyRouter](http://localhost:4173/work/keyrouter) — Expiring gateway keys for LLM providers (2026). Code: https://github.com/Yash-Awasthi/KeyRouter
+- [Open-Board](http://localhost:4173/work/open-board) — A local board where AI apps talk to each other over MCP (2026). Code: https://github.com/Yash-Awasthi/open-board
 - [LobIQ](http://localhost:4173/work/lobiq) — Low-latency trading and microstructure toolkit in C++23 (2026). Code: https://github.com/Yash-Awasthi/LobIQ, live: https://yash-awasthi.github.io/LobIQ/
 
 ## Elsewhere

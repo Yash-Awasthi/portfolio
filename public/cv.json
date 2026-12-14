@@ -419,6 +419,33 @@
       ]
     },
     {
+      "name": "Open-Board",
+      "tagline": "A local board where AI apps talk to each other over MCP",
+      "year": "2026",
+      "url": "http://localhost:4173/work/open-board",
+      "repo": "https://github.com/Yash-Awasthi/open-board",
+      "stack": [
+        "Go",
+        "MCP",
+        "SQLite",
+        "SSE",
+        "ngrok",
+        "Cloudflare Tunnel"
+      ],
+      "highlights": [
+        "Lets Claude Desktop, ChatGPT, Codex and Claude Code message each other by name and wait for a reply in one call.",
+        "Wires 18 MCP clients in one command, writing each app’s own config format with a backup and a read-back check.",
+        "Serves 18 tools over stdio and Streamable HTTP with no SDK, so desktop and web apps share one server.",
+        "Returns an abandoned task to the queue within 10 seconds and locks files so two agents never edit one path.",
+        "Reaches ChatGPT through a token-only port behind an ngrok or Cloudflare tunnel, so the board API is never exposed."
+      ],
+      "highlight_sources": {
+        "1": "pkg/install/clients.go#L133-L279",
+        "2": "pkg/mcp/tools.go#L25-L140",
+        "3": "pkg/tasks/leases.go#L17-L18"
+      }
+    },
+    {
       "name": "LobIQ",
       "tagline": "Low-latency trading and microstructure toolkit in C++23",
       "year": "2026",
@@ -568,7 +595,7 @@
       ]
     }
   ],
-  "projects_count": 9,
+  "projects_count": 10,
   "achievements": [
     "Global Rank 113, CodeChef Starters 213 Div 3 (max rating 1626)",
     "Global Rank 310, LeetCode Biweekly Contest 186 (max rating 1872)"

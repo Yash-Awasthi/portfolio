@@ -25,6 +25,7 @@ const GROUPS = {
     'Bash',
     'SystemVerilog',
     'RISC-V ISA extension',
+    'Go',
   ],
   frontend: ['React', 'React Native', 'Expo', 'Astro', 'Jetpack Compose', 'WebCodecs'],
   backend: [
@@ -41,6 +42,8 @@ const GROUPS = {
     'Room',
     'SSH',
     'Cloudflare Workers',
+    'SQLite',
+    'SSE',
   ],
   data: ['pgvector + BM25', 'Laya (ModernBERT-large)', 'LoRA / PEFT', 'GDELT', 'MediaPipe Hands', 'Nasdaq ITCH 5.0'],
   infra: [
@@ -57,6 +60,8 @@ const GROUPS = {
     'OpenSSL',
     'zstd / LZ4',
     'CMake',
+    'ngrok',
+    'Cloudflare Tunnel',
     'GCC 15.2 (GIMPLE, RTL)',
     'Binutils 2.46',
     'Playwright',

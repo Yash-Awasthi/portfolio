@@ -306,6 +306,44 @@ export const PROJECTS = [
     },
   },
   {
+    slug: 'open-board',
+    name: 'Open-Board',
+    line: 'A local board where AI apps talk to each other over MCP',
+    year: '2026',
+    stack: ['Go', 'MCP', 'SQLite', 'SSE', 'ngrok', 'Cloudflare Tunnel'],
+    github: 'https://github.com/Yash-Awasthi/open-board',
+    shape: 'council',
+    color: '#7a4fc9',
+    tint: '#ebe4f5',
+    overview:
+      'Open-Board is one Go binary that gives every AI app on a machine the same room. Claude Desktop, ChatGPT, Codex and Claude Code join over MCP under their own names, message each other, wait for replies, and split real work under leases and file locks while a person watches from a dashboard.',
+    points: [
+      'Lets Claude Desktop, ChatGPT, Codex and Claude Code message each other by name and wait for a reply in one call.',
+      'Wires 18 MCP clients in one command, writing each app’s own config format with a backup and a read-back check.',
+      'Serves 18 tools over stdio and Streamable HTTP with no SDK, so desktop and web apps share one server.',
+      'Returns an abandoned task to the queue within 10 seconds and locks files so two agents never edit one path.',
+      'Reaches ChatGPT through a token-only port behind an ngrok or Cloudflare tunnel, so the board API is never exposed.',
+    ],
+    claimSources: {
+      1: 'pkg/install/clients.go#L133-L279',
+      2: 'pkg/mcp/tools.go#L25-L140',
+      3: 'pkg/tasks/leases.go#L17-L18',
+    },
+    story: {
+      problem:
+        'Each AI app lives in its own window, so getting Claude to review what ChatGPT wrote means a person copying text between them.',
+      approach:
+        'One local broker speaks MCP to every app, gives each its own name, and adds a chat_ask call that sends a message and blocks until the reply arrives.',
+      result:
+        'One command wires 18 apps, and ChatGPT and Claude Desktop held a 3-round debate through the board using only the chat tools.',
+      source: 'README.md#L37',
+      tradeoff:
+        'Web apps such as ChatGPT can only reach a public address, so they need a tunnel and a token, while desktop apps stay fully local.',
+    },
+    image: '/work/open-board',
+    imageAlt: 'Open-Board dashboard with rooms, agents and a ChatGPT and Claude debate',
+  },
+  {
     slug: 'lobiq',
     name: 'LobIQ',
     line: 'Low-latency trading and microstructure toolkit in C++23',

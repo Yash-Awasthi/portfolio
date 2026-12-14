@@ -4,5 +4,11 @@
     "width": 1280,
     "height": 800,
     "largest": "worldfin-1280.webp"
+  },
+  "open-board": {
+    "base": "/work/open-board",
+    "width": 1280,
+    "height": 785,
+    "largest": "open-board-1280.webp"
   }
 }
