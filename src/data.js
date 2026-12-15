@@ -68,13 +68,13 @@ export const PROJECTS = [
     year: '2026',
     stack: [
       'Laya (ModernBERT-large)',
-      'LoRA / PEFT',
+      'trafilatura',
       'GDELT',
+      'spaCy',
       'Python',
       'FastAPI',
       'PostgreSQL',
       'Cloudflare Workers',
-      'GitHub Actions',
     ],
     github: 'https://github.com/Yash-Awasthi/FinScrape',
     live: 'https://winfin.pages.dev/app/',
@@ -84,23 +84,24 @@ export const PROJECTS = [
     color: '#2a8f8a',
     tint: '#dcecea',
     overview:
-      "FinScrape reads world news from 32 feeds and GDELT's event stream, works out which sectors and tickers each event moves, and turns related events into scenarios with a probability and an instruction: invest, pull out or observe. Every call is then scored against how the stock moved next to the S&P 500.",
+      "FinScrape crawls world news from 37 RSS feeds, GDELT's 15-minute event stream, USGS and ReliefWeb, extracts full article bodies with trafilatura, and resolves sectors and S&P 500 tickers. Related events are clustered into scenarios with a calibrated verdict (invest, pull out, observe, cautious) and scored against SPY.",
     points: [
-      'Maps world news from 37 RSS feeds and GDELT to sectors and tickers with invest or pull-out calls.',
-      'Fine-tunes Laya (ModernBERT-large) with LoRA for sector and direction calls, judged on held-out months.',
-      'Scores every call against SPY; the four-day hit rate holds at 59% over 846 calls (Wilson 56-62%).',
+      'Crawls 37 world RSS feeds, GDELT, USGS and ReliefWeb with trafilatura full-text extraction and cross-source deduplication.',
+      'Classifies sectors at 96.0% accuracy via S&P 500 entity resolution and frozen Laya (ModernBERT-large), backed by calibrated LLM/26-rule calls.',
+      'Scores every call against SPY; the four-day hit rate holds at 59.0% over 846 calls (Wilson 56-62%).',
       'Backtests on 25.9M GDELT events across 503 S&P 500 tickers, and runs at $0 a month on free tiers.',
     ],
     claimSources: {
       0: 'README.md#L41',
+      1: 'docs/BACKFILL.md#L79',
       2: 'notes.md#L89',
       3: 'docs/BACKFILL.md#L52',
     },
     story: {
       problem: 'World news moves a sector hours before the price shows it, and by then the feed has buried the signal.',
       approach:
-        'RSS and GDELT events are mapped onto sectors and tickers, a LoRA-tuned Laya model makes the call, and every call is scored against SPY so the pipeline is wrong on the record.',
-      result: 'A 59% four-day hit rate over 846 calls, Wilson interval 56-62%, against a coin flip.',
+        'Full articles are extracted with trafilatura, mapped onto S&P 500 entities and a frozen ModernBERT-large classifier (Laya), scored with calibrated LLM or heuristic verdicts, and graded against SPY.',
+      result: 'A 59.0% four-day hit rate over 846 calls, Wilson interval 56-62%, against a coin flip.',
       source: 'notes.md#L89',
       tradeoff:
         'It runs on free tiers, which caps how much can be scraped and backtested at once, so the evidence is a hit rate over months rather than a live track record.',

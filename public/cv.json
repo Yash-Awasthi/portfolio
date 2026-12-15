@@ -253,22 +253,23 @@
       "live": "https://winfin.pages.dev/app/",
       "stack": [
         "Laya (ModernBERT-large)",
-        "LoRA / PEFT",
+        "trafilatura",
         "GDELT",
+        "spaCy",
         "Python",
         "FastAPI",
         "PostgreSQL",
-        "Cloudflare Workers",
-        "GitHub Actions"
+        "Cloudflare Workers"
       ],
       "highlights": [
-        "Maps world news from 37 RSS feeds and GDELT to sectors and tickers with invest or pull-out calls.",
-        "Fine-tunes Laya (ModernBERT-large) with LoRA for sector and direction calls, judged on held-out months.",
-        "Scores every call against SPY; the four-day hit rate holds at 59% over 846 calls (Wilson 56-62%).",
+        "Crawls 37 world RSS feeds, GDELT, USGS and ReliefWeb with trafilatura full-text extraction and cross-source deduplication.",
+        "Classifies sectors at 96.0% accuracy via S&P 500 entity resolution and frozen Laya (ModernBERT-large), backed by calibrated LLM/26-rule calls.",
+        "Scores every call against SPY; the four-day hit rate holds at 59.0% over 846 calls (Wilson 56-62%).",
         "Backtests on 25.9M GDELT events across 503 S&P 500 tickers, and runs at $0 a month on free tiers."
       ],
       "highlight_sources": {
         "0": "README.md#L41",
+        "1": "docs/BACKFILL.md#L79",
         "2": "notes.md#L89",
         "3": "docs/BACKFILL.md#L52"
       }
