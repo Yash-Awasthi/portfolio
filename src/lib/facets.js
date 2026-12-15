@@ -18,7 +18,6 @@ const GROUPS = {
     'JavaScript',
     'Python',
     'Kotlin',
-    'Rust (PyO3)',
     'C',
     'C++',
     'C++23',

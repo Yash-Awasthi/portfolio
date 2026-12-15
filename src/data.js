@@ -143,17 +143,7 @@ export const PROJECTS = [
     name: 'AdapFit',
     line: 'Adaptive fitness and recovery engine',
     year: '2026',
-    stack: [
-      'Rust (PyO3)',
-      'Health Connect',
-      'Python',
-      'FastAPI',
-      'PostgreSQL',
-      'React Native',
-      'Expo',
-      'TypeScript',
-      'Docker',
-    ],
+    stack: ['Health Connect', 'Python', 'FastAPI', 'PostgreSQL', 'React Native', 'Expo', 'TypeScript', 'Docker'],
     github: 'https://github.com/Yash-Awasthi/AdapFit',
     shape: 'rings',
     color: '#4a7fc1',
@@ -161,18 +151,19 @@ export const PROJECTS = [
     overview:
       'AdapFit answers one question every morning: what should I do today, and why? It turns daily check-ins and wearable data into a train, reduce, recover or rest decision, and explains the decision instead of showing a dashboard of raw numbers.',
     points: [
-      'Turns daily check-ins into train, reduce, recover or rest advice through a FastAPI and React Native app.',
+      'Turns daily check-ins and Health Connect data into train, reduce, recover or rest advice in an offline-first Expo app.',
       "Scores recovery against each user's own baseline from HRV, sleep, training load, nutrition and self-report.",
       'Limits the LLM to rewording decisions, behind a safety policy that screens English, Hindi and Hinglish.',
       "Implements per-purpose consent, session revocation, encryption at rest and erasure for India's DPDP Act.",
+      'Gates every change on tests, coverage and mutation checks; releases ship signed images and SBOMs.',
     ],
     story: {
       problem:
         'Recovery advice from a wearable is worthless if it is not about the person wearing it and cannot be trusted with their health data.',
       approach:
-        'Check-ins are scored against each user own baseline, the model may only reword a decision it did not make, and consent, revocation and erasure follow the DPDP Act.',
+        "Check-ins are scored against each user's own baseline, the model may only reword a decision it did not make, and consent, revocation and erasure follow the DPDP Act.",
       result:
-        '290+ endpoints and 228+ tests, with a safety policy screening English, Hindi and Hinglish before any text reaches a user.',
+        '796 routes and 846 test functions, with a safety policy screening English, Hindi and Hinglish before any text reaches a user.',
       source: 'README.md#L65',
       tradeoff:
         'Constraining the model to rewording costs fluency and makes a new kind of advice a code change, which is the price of a decision a clinician could audit.',
