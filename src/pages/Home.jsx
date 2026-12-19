@@ -164,7 +164,7 @@ function Hero() {
               fetchPriority="high"
               decoding="sync"
               height={480}
-              className="poster absolute inset-0 h-full w-full object-contain"
+              className="poster absolute left-1/2 top-1/2 w-[78%] -translate-x-1/2 -translate-y-1/2"
             />
             {/* A soft wash holds the column's shape while the canvas waits for idle and on browsers with
                 no WebGL at all, so the hero is never a blank hole. It is background, not a mockup. */}

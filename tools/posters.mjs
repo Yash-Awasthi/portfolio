@@ -35,7 +35,6 @@ for (const target of targets) {
   await page
     .waitForFunction(() => document.documentElement.dataset.stage === 'live', null, { timeout: 15_000 })
     .catch(() => {});
-  await page.waitForSelector(`${TARGET} [data-ready]`, { state: 'attached', timeout: 30_000 }).catch(() => {});
   await page.waitForTimeout(1800);
   // The poster being replaced must not end up inside its own replacement, and the hero box reaches up
   // under the fixed nav: hide both for the capture.

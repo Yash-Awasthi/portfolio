@@ -6,7 +6,7 @@ import { canRender3D } from './support';
 import { start, subscribe } from '../lib/frames';
 
 // A buffer past the GPU's limits is silently shrunk and every View lands off its box (zooming far
-// out does this), so the pixel ratio drops to keep it under 4096Â² pixels and 8192 a side.
+// out does this), so the pixel ratio drops to keep it under 4096² pixels and 8192 a side.
 const pixelRatio = () => {
   // The prerenderer renders this tree in Node, where a window does not exist; the canvas never mounts there.
   if (typeof window === 'undefined') return 1;
@@ -155,62 +155,47 @@ function Fit({ radius, target }) {
     camera.position.set(0, 0, need.current);
     camera.updateProjectionMatrix();
   }, [camera, size, radius]);
-  // Measuring is every tenth frame, but the camera eases every frame, and the first measurement snaps:
-  // easing only on measuring frames took seconds to settle, so the hero plush visibly shrank after load.
-  useFrame((_, dt) => {
+  useFrame(() => {
     const g = target.current;
-    if (!g || !g.parent.visible) return;
-    if (seen.current) {
-      camera.position.set(0, 0, camera.position.z + (need.current - camera.position.z) * (1 - Math.exp(-dt * 8)));
-    }
     // measure only once the content is shown, with fresh matrices
-    if (seen.current && ++tick.current % 10) return;
+    if (!g || !g.parent.visible || ++tick.current % 10) return;
     g.updateWorldMatrix(true, true);
     BOX.setFromObject(g);
     if (BOX.isEmpty()) return;
     // `size` is the box at mount; View resets the camera's aspect to the live box every frame
-    const fresh = !seen.current || camera.aspect !== aspect.current;
+    if (camera.aspect !== aspect.current) seen.current = false;
     aspect.current = camera.aspect;
     const v = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
     const x = Math.max(Math.abs(BOX.min.x), Math.abs(BOX.max.x));
     const y = Math.max(Math.abs(BOX.min.y), Math.abs(BOX.max.y));
     const want = (Math.max(y / v, x / (v * camera.aspect)) + BOX.max.z) * 1.04;
-    if (fresh || want > need.current) need.current = want;
-    if (!seen.current) camera.position.set(0, 0, need.current);
+    if (!seen.current || want > need.current) need.current = want;
     seen.current = true;
+    camera.position.set(0, 0, camera.position.z + (need.current - camera.position.z) * 0.15);
   });
   return null;
 }
 
-// `bare` drops the default lights for content that brings its own and marks itself ready (Jolly).
-// `data-ready` on the box is what retires the poster beside it, so the still holds until this scene
-// can actually be seen rather than until the shared canvas exists.
+// `bare` drops the default lights for content that brings its own.
 export function Scene({ className, style, children, fov = 35, radius = 1.9, bare = false, ...props }) {
   const content = useRef();
-  const [ready, setReady] = useState(false);
   return (
-    <View className={className} style={style} data-ready={ready && !bare ? '' : undefined} {...props}>
+    <View className={className} style={style} {...props}>
       <PerspectiveCamera makeDefault position={[0, 0, 6]} fov={fov} />
       <Fit radius={radius} target={content} />
       {!bare && <ambientLight intensity={0.4} />}
       {!bare && <directionalLight position={[3, 5, 4]} intensity={1.2} />}
-      <Compiled target={content} onReady={() => setReady(true)}>
-        {children}
-      </Compiled>
+      <Compiled target={content}>{children}</Compiled>
     </View>
   );
 }
 
 // Content stays hidden until its shaders finish compiling in the background; drawing it first
 // compiled them on the main thread and froze the page.
-function Compiled({ target, children, onReady }) {
+function Compiled({ target, children }) {
   const [ready, setReady] = useState(false);
   const { gl, camera, scene } = useThree();
-  const compile = () =>
-    compileLit(gl, target.current, camera, scene).then(() => {
-      setReady(true);
-      onReady?.();
-    });
+  const compile = () => compileLit(gl, target.current, camera, scene).then(() => setReady(true));
   return (
     <group visible={ready}>
       <group ref={target}>

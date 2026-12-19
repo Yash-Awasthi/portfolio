@@ -108,10 +108,8 @@ body {
 }
 
 /* `data-stage` is set when the context is created, so it stays 'live' if the canvas then throws and
-   unmounts. Requiring a canvas keeps the still in place in that case instead of leaving a hole, and
-   requiring the scene beside it to be `data-ready` keeps it until that scene has compiled and shows, so
-   the still cross-fades into the live picture instead of leaving an empty box while shaders compile. */
-html[data-stage='live']:has(canvas) [data-poster]:has([data-ready]) .poster {
+   unmounts. Requiring a canvas keeps the still in place in that case instead of leaving a hole. */
+html[data-stage='live']:has(canvas) .poster {
   opacity: 0;
 }
 

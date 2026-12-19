@@ -517,14 +517,6 @@ export function Jolly({ calm }) {
       on = false;
     };
   }, [gl, get, stage, model]);
-  // the hero still beside him waits for this, so it cross-fades into the live plush (see styles.css)
-  useEffect(() => {
-    if (!ready) return undefined;
-    const el = document.getElementById('hero-jolly');
-    if (!el) return undefined;
-    el.dataset.ready = '';
-    return () => delete el.dataset.ready;
-  }, [ready]);
   const mind = useRef({
     nx: 0,
     ny: 0,
@@ -673,9 +665,7 @@ export function Jolly({ calm }) {
     if (!live.current || !ready) return;
     const { rig, nodes, face, mixer, clips } = live.current;
     const m = mind.current;
-    // starts past the run-in: the poster already shows him standing in place, so he cross-fades in
-    // there and says hello instead of vanishing and running back in from the edge
-    m.t0 ??= state.clock.elapsedTime - RUN_END;
+    m.t0 ??= state.clock.elapsedTime;
     const t = state.clock.elapsedTime - m.t0;
     if (m.moved || m.clicked || m.hold) {
       RAY.setFromCamera(m.ndc, state.camera);
@@ -925,7 +915,4 @@ export function Jolly({ calm }) {
   );
 }
 
-// 1.4 MB of decoration: fetch it only once the browser is idle, never ahead of the first paint.
-const idle = (fn) =>
-  window.requestIdleCallback ? window.requestIdleCallback(fn, { timeout: 2500 }) : setTimeout(fn, 1500);
-idle(() => useGLTF.preload(URL));
+useGLTF.preload(URL);

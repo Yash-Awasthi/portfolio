@@ -19,7 +19,7 @@ Asset and audit commands (none of them run during a normal build, all of them ar
 
 ```
 npm run assets:images   # assets/work/* → public/work/*-640.webp, *-1280.webp + src/work-images.json
-npm run assets:jolly    # quantize + meshopt public/jolly.glb after a Blender re-export
+npm run assets:jolly    # quantize + meshopt public/jolly.glb (unused: it darkens the fur, the export ships as is)
 npm run og              # public/og.png and public/og/<slug>.png share cards
 npm run sitemap         # public/sitemap.xml
 npm run now             # src/now.json from the newest public commit in each project repository (needs gh)
