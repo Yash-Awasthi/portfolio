@@ -274,7 +274,7 @@ export const PROJECTS = [
     tags: ['tools', 'systems'],
     stat: 'A crash never leaves the machine stuck',
     stack: ['Go', 'TypeScript', 'Cloudflare WARP', 'HTTP/CONNECT Proxy', 'OpenCode Plugin', 'PowerShell'],
-    github: 'https://github.com/CiValidator/cooly',
+    github: 'https://github.com/Yash-Awasthi/WarpLane',
     shape: 'lane',
     color: '#d96b27',
     tint: '#f6e7dc',

@@ -362,7 +362,7 @@
       "tagline": "Fail-open loopback WARP proxy and reaper for OpenCode on Windows",
       "year": "2026",
       "url": "http://localhost:4173/work/warp-lane",
-      "repo": "https://github.com/CiValidator/cooly",
+      "repo": "https://github.com/Yash-Awasthi/WarpLane",
       "stack": [
         "Go",
         "TypeScript",

@@ -50,7 +50,7 @@ for (const p of PROJECTS) {
   for (const s of p.stack) assert.ok(isText(s, 1), `${where}: empty stack entry`);
 
   assert.ok(
-    isHttps(p.github) && (p.github.includes('/Yash-Awasthi/') || p.github.includes('/CiValidator/')),
+    isHttps(p.github) && p.github.includes('/Yash-Awasthi/'),
     `${where}: github must be one of this account's repos`,
   );
   if (p.live !== undefined) assert.ok(isHttps(p.live), `${where}: live URL must be https`);
