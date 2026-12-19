@@ -9,7 +9,6 @@ import { renderToPipeableStream } from 'react-dom/server';
 import { StaticRouter } from 'react-router';
 import { Writable } from 'node:stream';
 import App from './App';
-import { LiteProvider } from './lib/lite';
 import { resetPaint } from './lib/paint';
 
 export function render(path) {
@@ -18,9 +17,7 @@ export function render(path) {
   const element = (
     <StrictMode>
       <StaticRouter location={path}>
-        <LiteProvider>
-          <App />
-        </LiteProvider>
+        <App />
       </StaticRouter>
     </StrictMode>
   );

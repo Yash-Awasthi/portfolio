@@ -121,16 +121,6 @@ for (const p of PROJECTS) {
   });
 }
 
-// The notes page: one static page for the whole set, so a crawler gets the titles without the app.
-await page(join('dist', 'notes', 'index.html'), {
-  title: `Notes | ${HOME_TITLE}`,
-  description:
-    'Short write-ups of bugs worth remembering: what broke, why it broke, and the measurement that proved the fix.',
-  path: '/notes',
-  image: '/og.png',
-  markup: await markup('/notes'),
-});
-
 // The resume as a page: the same facts as the PDF, in text a crawler and a phone reader can use.
 await page(join('dist', 'resume', 'index.html'), {
   title: `Resume | ${HOME_TITLE}`,

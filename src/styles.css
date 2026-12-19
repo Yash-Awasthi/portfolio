@@ -100,8 +100,8 @@ body {
    exists to be moved through (nav, grain, the 3D canvas, the footer's copy buttons) is dropped; what is
    left is black on white at a readable size, with the link targets spelled out, because a printed URL is
    the only way a link survives the printer. `tools/print.check.mjs` measures this in Chromium's print media. */
-/* The still of a 3D scene, from tools/posters.mjs. It is what the reader sees while shaders compile, in
-   lite mode, and on a browser with no WebGL — so it only fades out once a frame has actually drawn. */
+/* The still of a 3D scene, from tools/posters.mjs. It is what the reader sees while shaders compile and
+   on a browser with no WebGL, so it only fades out once a frame has actually drawn. */
 .poster {
   opacity: 1;
   transition: opacity 0.6s ease-out;
@@ -111,12 +111,8 @@ body {
    unmounts. Requiring a canvas keeps the still in place in that case instead of leaving a hole, and
    requiring the scene beside it to be `data-ready` keeps it until that scene has compiled and shows, so
    the still cross-fades into the live picture instead of leaving an empty box while shaders compile. */
-html[data-stage='live']:not([data-lite='on']):has(canvas) [data-poster]:has([data-ready]) .poster {
+html[data-stage='live']:has(canvas) [data-poster]:has([data-ready]) .poster {
   opacity: 0;
-}
-
-html[data-lite='on'] .poster {
-  opacity: 1;
 }
 
 /* A still that failed to load keeps its box and reads as paper, never as a broken-image glyph. */

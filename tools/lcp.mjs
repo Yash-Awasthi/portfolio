@@ -8,7 +8,7 @@ import { chromium } from 'playwright';
 import { PROJECTS } from '../src/data.js';
 import { serve } from './serve.mjs';
 
-const ROUTES = ['/', `/work/${PROJECTS[0].slug}`, '/notes', '/resume'];
+const ROUTES = ['/', `/work/${PROJECTS[0].slug}`, '/resume'];
 const SLOW_4G = { download: (1.6 * 1024 * 1024) / 8, upload: (750 * 1024) / 8, latency: 150 };
 
 const server = await serve(0);

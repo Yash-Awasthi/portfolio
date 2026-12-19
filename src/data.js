@@ -267,8 +267,8 @@ export const PROJECTS = [
     },
   },
   {
-    slug: 'cooly',
-    name: 'Cooly (WARP Lane)',
+    slug: 'warp-lane',
+    name: 'Warp Lane',
     line: 'Fail-open loopback WARP proxy and reaper for OpenCode on Windows',
     year: '2026',
     tags: ['tools', 'systems'],
@@ -279,7 +279,7 @@ export const PROJECTS = [
     color: '#d96b27',
     tint: '#f6e7dc',
     overview:
-      'Cooly (Proxy) gives OpenCode on Windows a scoped, fail-open Cloudflare WARP lane. A Go launcher owns a loopback HTTP/CONNECT proxy and bearer-authenticated control API, sets proxy variables strictly inside the OpenCode process tree, and uses an out-of-process reaper and crash journal so an unclean exit never leaves the machine or WARP stuck.',
+      'Warp Lane gives OpenCode on Windows a scoped, fail-open Cloudflare WARP lane. A Go launcher owns a loopback HTTP/CONNECT proxy and bearer-authenticated control API, sets proxy variables strictly inside the OpenCode process tree, and uses an out-of-process reaper and crash journal so an unclean exit never leaves the machine or WARP stuck.',
     points: [
       'Runs a loopback HTTP/CONNECT proxy on port 41987 and a bearer-authenticated control API on port 41988.',
       'Keeps provider hosts in NO_PROXY by default and enforces 503 fail-closed blocking when strict mode is toggled.',
@@ -637,44 +637,5 @@ export const COURSES = [
       ['AI Fluency for Small Businesses', 'kqfnic34uuco'],
       ['Teaching AI Fluency', 'ijp5s9dnfzzk'],
     ].map(([name, code]) => [name, SKILLJAR + code]),
-  },
-];
-
-// Short notes: what broke here, why, and the number that proved the fix. They live in this file rather
-// than a CMS so the note, its date and its feed entry cannot drift apart; `tools/feed.mjs` writes
-// public/feed.xml from them and `tools/feed.check.mjs` fails when the feed is stale.
-export const NOTES = [
-  {
-    slug: 'csp-finished-the-3d',
-    date: '2026-11-24',
-    title: 'A CSP that silently finished the 3D layer',
-    summary: 'Strict headers made the hero render its fallback glow, and no test noticed for a day.',
-    body: [
-      'I added a deployment-grade policy to vercel.json: default-src self, script-src self, no unsafe-eval. Every check passed. The axe run was clean, the keyboard walk was clean, twenty-four browser journeys were green.',
-      'The 3D character was gone. A screenshot diff against the previous capture put the change at 0.78 percent of pixels, small enough to ignore, and the frame it flagged was the hero, where the character sits. The console said why: WebAssembly.instantiate violates script-src self. The compressed model needs the meshopt decoder, the decoder is WebAssembly, and script-src self forbids it. PlayCanvas and three both hit this; the answer is the narrow keyword wasm-unsafe-eval, not unsafe-eval.',
-      'The lesson was not the keyword. It was that "nothing fails" and "nothing is checked" look identical from a green test run. The fix came with a test that fails on the old policy: load the home page, wait for the canvas, and fail on any WebAssembly or Content-Security-Policy console error. It reports the exact message, which is the difference between a five-minute fix and an afternoon.',
-    ],
-  },
-  {
-    slug: 'subsetting-geist',
-    date: '2026-11-24',
-    title: 'Subsetting Geist: 52 KB to 33 KB, and what breaks',
-    summary: 'Cutting the fonts to the glyphs the site prints, and measuring the layout shift it did not cause.',
-    body: [
-      'Geist ships eleven subsets per family. This site is English and prints 111 distinct glyphs, so ten of those files were built, hashed and referenced to cover characters nobody would ever see here. Two third-party imports became two files in public/fonts: 29 KB to 19 KB for the sans, 23 KB to 14 KB for the mono.',
-      'The subset is generated, not hand-made. tools/fonts.mjs reads every file that can put text on screen, collects the characters, keeps printable ASCII plus the punctuation the copy actually uses, and runs subset-font over the two Latin faces. It writes the @font-face declarations and a subset.json holding the character set, so the check can tell when the content and the font have drifted apart.',
-      'What breaks is subtle: a character outside the set renders in the system font, mid-word. The unicode-range in the declaration makes that graceful, but it is still a rebuild, so the check regenerates and compares, and fails with "the font subset is stale" rather than letting a stale file ship. font-display stays swap, and CLS measured 0 on all five routes afterwards, which is the only number that matters for a font swap.',
-    ],
-  },
-  {
-    slug: 'a-model-nobody-drew',
-    date: '2026-11-24',
-    title: 'The home page was downloading a model it never drew',
-    summary: 'A module-level preload and an offscreen warm-up scene, 76 KB, and the check that now guards both.',
-    body: [
-      'The plan said the home page must not download the project artefact models. It was downloading one: hand-v.glb, 76 KB, the glass hand from the Ping story, on a page where that story never appears.',
-      'Two causes, both reasonable on their own. useGLTF.preload ran at module scope in Artifacts.jsx, so importing the file was enough to start the fetch. And Warm, an offscreen scene that compiles shaders ahead of a turntable swap, mounted all nine shapes so a hover would never wait. Nine shapes include the hand.',
-      'The preload moved inside the component that draws it, and Warm now skips shapes that pull their own model file. The route check that proves it records every request, weighs the bodies, and fails with "the home page downloads a project artefact model: /hand-v.glb". It passed the same day the models stopped leaking, and it will fail the day someone adds a tenth shape with a file behind it.',
-    ],
   },
 ];

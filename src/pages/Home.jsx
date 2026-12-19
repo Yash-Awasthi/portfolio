@@ -24,7 +24,7 @@ import { INK, PROJECT_COLOURS, STOPS } from '../tokens.js';
 
 const EASE = [0.16, 1, 0.3, 1];
 
-// Same shape as the dates on /notes, so a commit and a note read alike.
+// "19 Dec 2026", in UTC so the prerendered markup and the browser agree.
 const when = (iso) =>
   new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', {
     day: 'numeric',
@@ -156,7 +156,7 @@ function Hero() {
               widening the document on a phone: a translated box still counts towards scroll width. */}
           <div className="absolute inset-0 overflow-hidden">
             {/* The still of this scene, from tools/posters.mjs: it holds the column while three.js compiles,
-                and stays in lite mode and on a browser with no WebGL at all. */}
+                and stays on a browser with no WebGL at all. */}
             <img
               src="/poster/hero.webp"
               alt=""
@@ -182,17 +182,17 @@ function Hero() {
               className="h-full w-full"
               style={{ transform: 'translateX(100vw)' }}
               radius={1.3}
-              pad={1.3}
               bare
             >
               <Suspense fallback={null}>
                 <Jolly calm={reduce} />
               </Suspense>
             </Scene>
+            {/* anchored by its right edge beside his head, so a longer line grows left, away from his face */}
             <p
               id="jolly-say"
               aria-hidden="true"
-              className="absolute left-[14%] top-[27%] origin-bottom-right rounded-2xl rounded-br-sm bg-white px-3.5 py-1.5 text-[0.9375rem] font-medium text-ink opacity-0 shadow-sm"
+              className="absolute right-[62%] bottom-[63%] origin-bottom-right whitespace-nowrap rounded-2xl rounded-br-sm bg-white px-3.5 py-1.5 text-[0.9375rem] font-medium text-ink opacity-0 shadow-sm"
             >
               Hi there!
             </p>

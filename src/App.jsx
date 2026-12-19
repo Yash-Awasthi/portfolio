@@ -4,7 +4,6 @@ import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from 
 import { ReactLenis } from 'lenis/react';
 import { Nav } from './components/Nav';
 import { useScrollTo } from './lib/lenis';
-import { useLite } from './lib/lite';
 import { tint, useScrollWash } from './lib/tint';
 import { ACCENT, PROJECT_COLOURS } from './tokens.js';
 import { Stage } from './three/lazy';
@@ -14,7 +13,6 @@ import { Stage } from './three/lazy';
 // anyway, so the chunk lands while the text is already on screen.
 const Home = lazy(() => import('./pages/Home'));
 const Project = lazy(() => import('./pages/Project'));
-const Notes = lazy(() => import('./pages/Notes'));
 const Resume = lazy(() => import('./pages/Resume'));
 const Experience = lazy(() => import('./pages/Experience'));
 const Certifications = lazy(() => import('./pages/Certifications'));
@@ -22,13 +20,10 @@ const NotFound = lazy(() => import('./pages/NotFound'));
 
 export default function App() {
   const reduce = useReducedMotion();
-  // Lite mode is the same decision as reduced motion, taken by the reader instead of the system: no
-  // smooth scroll, and the lazy Stage below is never even imported, so three.js is not downloaded.
-  const { lite } = useLite();
   // The prerenderer renders this tree in Node, where lenis has no window to listen to and no server
   // snapshot to hand React: the markup it writes is the same with or without the smooth scroller.
   const server = typeof window === 'undefined';
-  return reduce || lite || server ? (
+  return reduce || server ? (
     <Site />
   ) : (
     <ReactLenis root options={{ lerp: 0.1 }}>
@@ -39,28 +34,20 @@ export default function App() {
 
 // The route chunks are tiny next to three.js, but a click that has to fetch one shows a blank frame
 // between the exit panel and the next page. Fetching them once the browser is idle removes that wait.
-// Not in lite mode: the project page pulls drei, and lite promises no three.js until a project is opened.
-const ROUTES = [
-  () => import('./pages/Home'),
-  () => import('./pages/Project'),
-  () => import('./pages/Notes'),
-  () => import('./pages/Resume'),
-];
+const ROUTES = [() => import('./pages/Home'), () => import('./pages/Project'), () => import('./pages/Resume')];
 
 function Site() {
   const location = useLocation();
   const scrollTo = useScrollTo();
   const toTop = () => !window.location.hash && scrollTo('top', true);
   useScrollWash(location.pathname);
-  const { lite } = useLite();
   useEffect(() => {
-    if (lite) return undefined;
     const warm = () => ROUTES.forEach((load) => load().catch(() => {}));
     const id = window.requestIdleCallback
       ? window.requestIdleCallback(warm, { timeout: 4000 })
       : setTimeout(warm, 2500);
     return () => (window.cancelIdleCallback ? window.cancelIdleCallback(id) : clearTimeout(id));
-  }, [lite]);
+  }, []);
 
   return (
     <>
@@ -79,7 +66,6 @@ function Site() {
           <Routes location={location} key={location.pathname}>
             <Route path="/" element={<Home />} />
             <Route path="/work/:slug" element={<Project />} />
-            <Route path="/notes" element={<Notes />} />
             <Route path="/experience" element={<Experience />} />
             <Route path="/certifications" element={<Certifications />} />
             <Route path="/resume" element={<Resume />} />

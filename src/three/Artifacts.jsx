@@ -1827,7 +1827,7 @@ function PokeArena({ still, color, delay }) {
   );
 }
 
-// Cooly: a loopback proxy glass tunnel (WARP lane) alongside a direct bypass rail;
+// Warp Lane: a loopback proxy glass tunnel alongside a direct bypass rail;
 // packets stream through the tunnel, strict-mode gate toggles, and rotation rings spin.
 const laneInit = () => ({
   enter: 0,

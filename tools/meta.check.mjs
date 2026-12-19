@@ -16,7 +16,6 @@ const pages = [
     path: `/work/${project.slug}`,
     project,
   })),
-  { file: join('dist', 'notes', 'index.html'), path: '/notes' },
   { file: join('dist', 'experience', 'index.html'), path: '/experience' },
   { file: join('dist', 'certifications', 'index.html'), path: '/certifications' },
   { file: join('dist', 'resume', 'index.html'), path: '/resume' },

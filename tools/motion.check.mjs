@@ -96,14 +96,12 @@ const snapshot = (target) =>
     return out;
   }, TEXT);
 
-// Characters the reader can see. Screen-reader-only text is left out of the count because lite mode, which
-// reduced motion turns on, never mounts the canvas and so never needs the sentence that describes it; that
-// sentence is asserted per route by `tools/route.check.mjs` instead.
+// Characters the reader can see. Screen-reader-only text is left out of the count; the sentence that
+// describes each canvas is asserted per route by `tools/route.check.mjs` instead.
 //
 // The stack marquee is left out too, and compared as a word list below: with motion allowed it renders its
 // row twice so the loop has no seam, which is a longer string on purpose, not content that reduced motion
-// loses. The lite note is left out for the same kind of reason: it explains a mode the machine forced, and
-// reduced motion is a different reason for the same mode, so the note is not owed to the reader.
+// loses.
 const BAND = 'section[aria-label="Stack"]';
 const chars = (target) =>
   target.evaluate((band) => {
@@ -112,7 +110,7 @@ const chars = (target) =>
     if (marquee) marquee.style.visibility = 'hidden';
     let text = document.body.innerText.replace(/\s+/g, ' ').trim();
     if (marquee) marquee.style.visibility = previous ?? '';
-    for (const el of document.querySelectorAll('.sr-only, .print-only, [data-lite-note]')) {
+    for (const el of document.querySelectorAll('.sr-only, .print-only')) {
       const own = el.textContent.replace(/\s+/g, ' ').trim();
       if (own) text = text.replace(own, '');
     }

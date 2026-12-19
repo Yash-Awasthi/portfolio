@@ -8,7 +8,7 @@ import { SITE_URL } from './site.config.mjs';
 import { sourceDate } from './content-date.mjs';
 
 // Kept in step with the <Route> table in src/App.jsx; `npm run check` compares them (m3.3.1).
-export const ROUTES = ['/', '/notes', '/experience', '/certifications', '/resume'];
+export const ROUTES = ['/', '/experience', '/certifications', '/resume'];
 
 const lastmod = sourceDate(
   ['src'],

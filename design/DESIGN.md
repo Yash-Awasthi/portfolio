@@ -38,7 +38,7 @@ Each work row is a stop in its project's tint; the journey has one stop per mile
 | KeyRouter | `#3367a8` | `#dfe6f1` |
 | Open-Board | `#7a4fc9` | `#ebe4f5` |
 | PokéIO | `#c94a38` | `#f6e4e1` |
-| Cooly (WARP Lane) | `#d96b27` | `#f6e7dc` |
+| Warp Lane | `#d96b27` | `#f6e7dc` |
 | LobIQ | `#2a8a64` | `#dcede4` |
 
 Accents in small text are mixed 72% toward ink (`ink()` in `src/lib/tint.js`) to keep contrast.
@@ -129,7 +129,7 @@ loop at one chosen moment.
 | KeyRouter | Cloud with a TTL dial, chrome key, accent key | The real key slides into the cloud and stays; the gateway key turns out of the other side; requests arc over the cloud and change colour at the swap; replies stream back underneath; the dial drains and the key turns edge-on and retracts |
 | Open-Board | Glass board with three message rows, file-lock clamp, four AI client nodes | Client nodes send @mention packets into the board, lighting up message rows while the lock clamp snaps onto the active path |
 | PokéIO | 5x5 procedural chunk grid, split Poké-sphere core, three orbiting party orbs | Terrain tiles ripple in biome waves as the central sphere rotates and three party orbs orbit around the arena |
-| Cooly (WARP Lane) | Glass WARP proxy tunnel with three rotating rings, parallel bypass rail, strict-mode gate | Traffic packets stream through the tunnel or bypass rail; strict-mode toggles the gate closed to force all traffic through the WARP lane |
+| Warp Lane | Glass WARP proxy tunnel with three rotating rings, parallel bypass rail, strict-mode gate | Traffic packets stream through the tunnel or bypass rail; strict-mode toggles the gate closed to force all traffic through the WARP lane |
 | LobIQ | Order-by-order book on a dark engine plate, feed rail with a ring, playhead, two-row hash tablet | Messages run through the ring onto the queues as adds and cancels; the bids build and the micro-price leans to the ask; a buyer eats the best ask's queue and the paper order fills; the run's hash lights; the playhead rewinds, the session replays faster and the second hash comes out the same |
 
 On the home page, switching projects is a turntable: the current object turns edge-on and the

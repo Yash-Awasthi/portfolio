@@ -3,7 +3,6 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { View, PerspectiveCamera } from '@react-three/drei';
 import { canRender3D } from './support';
-import { useLite } from '../lib/lite';
 import { start, subscribe } from '../lib/frames';
 
 // A buffer past the GPU's limits is silently shrunk and every View lands off its box (zooming far
@@ -141,25 +140,7 @@ export function compileLit(gl, object, camera, scene) {
 // Starts from a sphere of `radius`, then frames the measured content as tightly as it has been seen
 // to reach (entrances and swings included): it fills the view and is never cut.
 const BOX = new THREE.Box3();
-const PART = new THREE.Box3();
-// Box3.setFromObject, except that a subtree flagged `userData.noFit` is skipped: Jolly's skinned meshes
-// carry bind-pose boxes a unit below him, which fitted the camera to twice his height. He brings a
-// box of his own largest pose instead.
-function measure(o) {
-  if (o.userData.noFit) return;
-  if (o.isMesh) {
-    if (o.boundingBox !== undefined) {
-      if (o.boundingBox === null) o.computeBoundingBox();
-      PART.copy(o.boundingBox);
-    } else {
-      if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
-      PART.copy(o.geometry.boundingBox);
-    }
-    BOX.union(PART.applyMatrix4(o.matrixWorld));
-  }
-  for (const child of o.children) measure(child);
-}
-function Fit({ radius, target, pad }) {
+function Fit({ radius, target }) {
   const camera = useThree((st) => st.camera);
   const size = useThree((st) => st.size);
   const need = useRef(0);
@@ -185,8 +166,7 @@ function Fit({ radius, target, pad }) {
     // measure only once the content is shown, with fresh matrices
     if (seen.current && ++tick.current % 10) return;
     g.updateWorldMatrix(true, true);
-    BOX.makeEmpty();
-    measure(g);
+    BOX.setFromObject(g);
     if (BOX.isEmpty()) return;
     // `size` is the box at mount; View resets the camera's aspect to the live box every frame
     const fresh = !seen.current || camera.aspect !== aspect.current;
@@ -194,7 +174,7 @@ function Fit({ radius, target, pad }) {
     const v = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
     const x = Math.max(Math.abs(BOX.min.x), Math.abs(BOX.max.x));
     const y = Math.max(Math.abs(BOX.min.y), Math.abs(BOX.max.y));
-    const want = (Math.max(y / v, x / (v * camera.aspect)) + BOX.max.z) * pad;
+    const want = (Math.max(y / v, x / (v * camera.aspect)) + BOX.max.z) * 1.04;
     if (fresh || want > need.current) need.current = want;
     if (!seen.current) camera.position.set(0, 0, need.current);
     seen.current = true;
@@ -205,17 +185,13 @@ function Fit({ radius, target, pad }) {
 // `bare` drops the default lights for content that brings its own and marks itself ready (Jolly).
 // `data-ready` on the box is what retires the poster beside it, so the still holds until this scene
 // can actually be seen rather than until the shared canvas exists.
-export function Scene({ className, style, children, fov = 35, radius = 1.9, pad = 1.04, bare = false, ...props }) {
+export function Scene({ className, style, children, fov = 35, radius = 1.9, bare = false, ...props }) {
   const content = useRef();
   const [ready, setReady] = useState(false);
-  // A View needs the one canvas; in lite mode there is none, and drei's View would throw rather than
-  // shrug. Every page mounts its 3D through this function, so the guard belongs here and once.
-  const { lite } = useLite();
-  if (lite) return null;
   return (
     <View className={className} style={style} data-ready={ready && !bare ? '' : undefined} {...props}>
       <PerspectiveCamera makeDefault position={[0, 0, 6]} fov={fov} />
-      <Fit radius={radius} target={content} pad={pad} />
+      <Fit radius={radius} target={content} />
       {!bare && <ambientLight intensity={0.4} />}
       {!bare && <directionalLight position={[3, 5, 4]} intensity={1.2} />}
       <Compiled target={content} onReady={() => setReady(true)}>

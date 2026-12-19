@@ -1,17 +1,11 @@
 import { useEffect, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { INK } from '../tokens.js';
-import { useLite } from '../lib/lite';
 import { endFirst, wasPainted } from '../lib/paint';
 
 const EASE = [0.16, 1, 0.3, 1];
 
-// Reduced motion or lite mode: both mean the same thing to this file, so they are asked once here.
-function useStill() {
-  const reduce = useReducedMotion();
-  const { lite } = useLite();
-  return reduce || lite;
-}
+const useStill = useReducedMotion;
 
 // Route wrapper: a panel in the page's colour lifts off on enter; an ink panel rises on exit.
 export function Page({ children, color = INK }) {

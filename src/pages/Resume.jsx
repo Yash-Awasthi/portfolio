@@ -211,13 +211,7 @@ export default function Resume() {
             </dd>
           </div>
         </dl>
-        <p className="mt-8 text-[0.8125rem] text-muted">
-          Updated {CV.updated}. The third machine file is the{' '}
-          <a href="/feed.xml" className="link-underline">
-            feed
-          </a>
-          : the notes, as RSS.
-        </p>
+        <p className="mt-8 text-[0.8125rem] text-muted">Updated {CV.updated}.</p>
       </section>
     </Page>
   );
