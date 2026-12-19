@@ -1368,7 +1368,444 @@ function Book({ still, color, delay }) {
   );
 }
 
+// Sign Setu: a signing hand inside a motion-gated sign window sends three caption tiles
+// across a curved bridge ("setu") to a sealed report tablet on the other side.
+const FINGER_X = [-0.14, -0.05, 0.04, 0.13];
+const FINGER_LEN = [0.22, 0.27, 0.25, 0.2];
+const bridgeInit = () => ({
+  raise: 0,
+  window: 0,
+  sign: 0,
+  cross: 0,
+  seal: 0,
+});
+
+function bridgeStory({ intro, loop }, s) {
+  intro.add(s, { raise: [0, 1], duration: 800, ease: OUT });
+  loop
+    .add(s, { window: [0, 1], duration: 450, ease: OUT })
+    .add(s, { sign: [0, 1], duration: 900 })
+    .add(s, { cross: [0, 1], duration: 1300, ease: 'linear' }, '-=200')
+    .add(s, { seal: [0, 1], duration: 400, ease: OUT }, '-=250')
+    .add(s, { seal: 0, window: 0, duration: 500 }, '+=700')
+    .add(s, { sign: 0, cross: 0, duration: 600 }, '<<');
+}
+
+function SignBridge({ still, color, delay }) {
+  const s = useStory(bridgeInit, bridgeStory, { delay, still, at: 0.45 });
+  const hand = useRef();
+  const fingers = useRef([]);
+  const thumb = useRef();
+  const haloMesh = useRef();
+  const haloMat = useRef();
+  const tiles = useRef([]);
+  const seal = useRef();
+  const lit = useMemo(() => new THREE.Color(color), [color]);
+  const dim = useMemo(() => new THREE.Color('#8a9bb0'), []);
+  const arc = useMemo(
+    () =>
+      new THREE.QuadraticBezierCurve3(
+        new THREE.Vector3(-0.62, -0.05, 0),
+        new THREE.Vector3(0, 0.42, 0.08),
+        new THREE.Vector3(0.62, -0.05, 0),
+      ),
+    [],
+  );
+
+  useFrame(() => {
+    if (hand.current) {
+      hand.current.position.y = lerp(-0.35, 0.22, s.raise) + Math.sin(s.sign * Math.PI) * 0.06;
+      hand.current.rotation.z = lerp(0.18, -0.08, s.sign);
+    }
+    fingers.current.forEach((f, i) => {
+      if (!f) return;
+      const wave = Math.sin(s.sign * Math.PI * 2 + i * 0.55) * 0.5 + 0.5;
+      f.rotation.x = lerp(0.15, 0.95, wave * (i === 1 ? 0.3 : 1));
+    });
+    if (thumb.current) {
+      thumb.current.rotation.z = lerp(-0.65, -0.25, s.sign);
+    }
+    if (haloMesh.current) {
+      haloMesh.current.scale.setScalar(lerp(0.82, 1.05, s.window));
+    }
+    if (haloMat.current) {
+      haloMat.current.color.copy(dim).lerp(lit, s.window);
+    }
+    tiles.current.forEach((t, i) => {
+      if (!t) return;
+      const k = span(s.cross, i * 0.16, 0.68 + i * 0.16);
+      t.position.copy(arc.getPointAt(easeInOut(k)));
+      t.position.y += 0.12;
+      t.rotation.y = lerp(-0.4, 0.4, k);
+      t.visible = k > 0.01 && k < 0.99;
+    });
+    if (seal.current) {
+      seal.current.color.copy(dim).lerp(lit, s.seal);
+    }
+  });
+
+  return (
+    <group position={[0, -0.25, 0]} scale={0.95}>
+      {/* Bridge deck and pillars */}
+      <mesh position={[0, -0.18, 0]}>
+        <torusGeometry args={[0.72, 0.045, 16, 48, Math.PI]} />
+        <Chrome />
+      </mesh>
+      <RoundedBox args={[0.32, 0.46, 0.32]} radius={0.05} position={[-0.72, -0.38, 0]}>
+        <Clay />
+      </RoundedBox>
+      <RoundedBox args={[0.32, 0.46, 0.32]} radius={0.05} position={[0.72, -0.38, 0]}>
+        <Clay />
+      </RoundedBox>
+
+      {/* Sign-window halo + articulated signing hand */}
+      <group position={[-0.72, 0.22, 0]}>
+        <mesh ref={haloMesh} rotation={[0, 0.25, 0]}>
+          <torusGeometry args={[0.42, 0.018, 12, 48]} />
+          <meshStandardMaterial ref={haloMat} color="#8a9bb0" roughness={0.3} metalness={0.4} />
+        </mesh>
+        <group ref={hand} position={[0, 0.1, 0]}>
+          <RoundedBox args={[0.34, 0.34, 0.09]} radius={0.04}>
+            <Clay />
+          </RoundedBox>
+          {FINGER_X.map((x, i) => (
+            <group key={i} ref={(g) => (fingers.current[i] = g)} position={[x, 0.16, 0]}>
+              <RoundedBox args={[0.065, FINGER_LEN[i], 0.065]} radius={0.028} position={[0, FINGER_LEN[i] / 2, 0]}>
+                <Clay />
+              </RoundedBox>
+            </group>
+          ))}
+          <group ref={thumb} position={[0.17, -0.02, 0.02]}>
+            <RoundedBox args={[0.065, 0.18, 0.065]} radius={0.028} position={[0, 0.09, 0]}>
+              <Accent color={color} />
+            </RoundedBox>
+          </group>
+        </group>
+      </group>
+
+      {/* Sealed report tablet on the receiving pillar */}
+      <group position={[0.72, 0.08, 0]} rotation={[0, -0.3, 0]}>
+        <RoundedBox args={[0.34, 0.44, 0.05]} radius={0.03}>
+          <primitive object={GLASS} attach="material" />
+        </RoundedBox>
+        <mesh position={[0, 0, 0.03]}>
+          <octahedronGeometry args={[0.09, 0]} />
+          <meshStandardMaterial ref={seal} color="#8a9bb0" roughness={0.25} metalness={0.5} />
+        </mesh>
+      </group>
+
+      {/* Caption/picture tiles crossing the bridge */}
+      {[0, 1, 2].map((i) => (
+        <RoundedBox key={i} ref={(g) => (tiles.current[i] = g)} args={[0.14, 0.1, 0.03]} radius={0.015}>
+          <Accent color={color} />
+        </RoundedBox>
+      ))}
+    </group>
+  );
+}
+
+// Open-Board: a central local MCP board with 4 AI client nodes messaging each other,
+// claiming a leased task and snapping a file lock onto the active path.
+const BOARD_NODES = [
+  [-0.95, 0.42, 0.15],
+  [-0.95, -0.35, -0.1],
+  [0.95, 0.42, -0.1],
+  [0.95, -0.35, 0.15],
+];
+const boardInit = () => ({
+  up: 0,
+  sendA: 0,
+  sendB: 0,
+  lock: 0,
+  lease: 0,
+});
+
+function boardStory({ intro, loop }, s) {
+  intro.add(s, { up: [0, 1], duration: 750, ease: OUT });
+  loop
+    .add(s, { sendA: [0, 1], duration: 850, ease: 'linear' })
+    .add(s, { lock: [0, 1], duration: 400, ease: OUT }, '-=200')
+    .add(s, { lease: [0, 1], duration: 1200, ease: 'linear' })
+    .add(s, { sendB: [0, 1], duration: 850, ease: 'linear' }, '-=600')
+    .add(s, { lock: 0, lease: 0, duration: 450 }, '+=500')
+    .add(s, { sendA: 0, sendB: 0, duration: 1 });
+}
+
+function OpenBoard({ still, color, delay }) {
+  const s = useStory(boardInit, boardStory, { delay, still, at: 0.48 });
+  const nodes = useRef([]);
+  const pktA = useRef();
+  const pktB = useRef();
+  const bars = useRef([]);
+  const lockRing = useRef();
+  const lockMat = useRef();
+  const lit = useMemo(() => new THREE.Color(color), [color]);
+  const dim = useMemo(() => new THREE.Color('#7f8da3'), []);
+
+  useFrame((_, dt) => {
+    nodes.current.forEach((n, i) => {
+      if (!n) return;
+      n.position.y = lerp(-0.8, BOARD_NODES[i][1], s.up);
+      n.rotation.y += dt * (i === 0 ? 0.6 + s.lease * 2.5 : 0.45);
+    });
+    if (pktA.current) {
+      const k = easeInOut(s.sendA);
+      pktA.current.position.set(
+        lerp(BOARD_NODES[0][0], 0, k),
+        lerp(BOARD_NODES[0][1], 0.14, k),
+        lerp(BOARD_NODES[0][2], 0.08, k),
+      );
+      pktA.current.visible = s.sendA > 0.02 && s.sendA < 0.98;
+    }
+    if (pktB.current) {
+      const k = easeInOut(s.sendB);
+      pktB.current.position.set(
+        lerp(BOARD_NODES[2][0], 0, k),
+        lerp(BOARD_NODES[2][1], -0.1, k),
+        lerp(BOARD_NODES[2][2], 0.08, k),
+      );
+      pktB.current.visible = s.sendB > 0.02 && s.sendB < 0.98;
+    }
+    bars.current.forEach((b, i) => {
+      if (!b) return;
+      const active = i === 0 ? s.sendA > 0.7 : i === 1 ? s.lease > 0.1 : s.sendB > 0.7;
+      b.color.copy(dim).lerp(lit, active ? 1 : 0.15);
+    });
+    if (lockRing.current) {
+      lockRing.current.position.y = lerp(0.56, 0.42, s.lock);
+    }
+    if (lockMat.current) {
+      lockMat.current.color.copy(dim).lerp(lit, s.lock);
+    }
+  });
+
+  return (
+    <group position={[0, -0.05, 0]} scale={0.92}>
+      {/* Central glass board */}
+      <RoundedBox args={[0.92, 1.12, 0.08]} radius={0.04}>
+        <primitive object={GLASS} attach="material" />
+      </RoundedBox>
+      <RoundedBox args={[0.98, 0.06, 0.12]} radius={0.02} position={[0, -0.58, 0]}>
+        <Chrome />
+      </RoundedBox>
+
+      {/* Three message rows inside the board */}
+      {[0.24, 0.0, -0.24].map((y, i) => (
+        <RoundedBox key={i} args={[0.66, 0.12, 0.03]} radius={0.015} position={[0, y, 0.04]}>
+          <meshStandardMaterial ref={(m) => (bars.current[i] = m)} color="#7f8da3" roughness={0.35} />
+        </RoundedBox>
+      ))}
+
+      {/* File lock clamp at top of board */}
+      <group position={[0.28, 0.56, 0]}>
+        <mesh ref={lockRing} rotation={[0, 0, 0]}>
+          <torusGeometry args={[0.1, 0.025, 10, 24, Math.PI]} />
+          <meshStandardMaterial ref={lockMat} color="#7f8da3" metalness={0.6} roughness={0.25} />
+        </mesh>
+      </group>
+
+      {/* 4 AI client nodes around the board */}
+      {BOARD_NODES.map(([x, y, z], i) => (
+        <mesh key={i} ref={(m) => (nodes.current[i] = m)} position={[x, y, z]}>
+          {i % 2 === 0 ? <octahedronGeometry args={[0.16, 0]} /> : <dodecahedronGeometry args={[0.15, 0]} />}
+          {i === 0 ? <Accent color={color} /> : <Clay />}
+        </mesh>
+      ))}
+
+      {/* Flying @mention packets */}
+      <mesh ref={pktA} visible={false}>
+        <sphereGeometry args={[0.065, 12, 12]} />
+        <Accent color={color} />
+      </mesh>
+      <mesh ref={pktB} visible={false}>
+        <sphereGeometry args={[0.065, 12, 12]} />
+        <Chrome />
+      </mesh>
+    </group>
+  );
+}
+
+// PokéIO: a 5x5 procedural chunk grid below a rotating split arena sphere with 3 orbiting party followers.
+const GRID_N = 5;
+const arenaInit = () => ({
+  spawn: 0,
+  wave: 0,
+  orbit: 0,
+});
+
+function arenaStory({ intro, loop }, s) {
+  intro.add(s, { spawn: [0, 1], duration: 850, ease: OUT });
+  loop.add(s, { wave: [0, 1], orbit: [0, 1], duration: 3600, ease: 'linear' });
+}
+
+function PokeArena({ still, color, delay }) {
+  const s = useStory(arenaInit, arenaStory, { delay, still, at: 0.4 });
+  const tiles = useRef([]);
+  const core = useRef();
+  const party = useRef([]);
+
+  useFrame(() => {
+    tiles.current.forEach((t, idx) => {
+      if (!t) return;
+      const gx = (idx % GRID_N) - 2;
+      const gz = Math.floor(idx / GRID_N) - 2;
+      const dist = Math.hypot(gx, gz);
+      const h = 0.08 + 0.08 * Math.sin(s.wave * Math.PI * 2 - dist * 0.9);
+      t.position.y = lerp(-0.7, -0.45 + h * 0.5, s.spawn);
+      t.scale.y = lerp(0.1, h / 0.1, s.spawn);
+    });
+    if (core.current) {
+      core.current.position.y = lerp(0.6, 0.22 + Math.sin(s.wave * Math.PI * 2) * 0.06, s.spawn);
+      core.current.rotation.y = s.orbit * Math.PI * 2;
+    }
+    party.current.forEach((p, i) => {
+      if (!p) return;
+      const a = s.orbit * Math.PI * 2 + (i / 3) * Math.PI * 2;
+      const r = 0.68;
+      p.position.set(Math.cos(a) * r, 0.12 + Math.sin(a * 2) * 0.06, Math.sin(a) * r);
+      p.scale.setScalar(s.spawn);
+    });
+  });
+
+  return (
+    <group position={[0, -0.05, 0]} rotation={[0.42, 0, 0]} scale={0.95}>
+      {/* 5x5 procedural chunk grid */}
+      {Array.from({ length: GRID_N * GRID_N }, (_, idx) => {
+        const gx = (idx % GRID_N) - 2;
+        const gz = Math.floor(idx / GRID_N) - 2;
+        const isCenter = gx === 0 && gz === 0;
+        return (
+          <RoundedBox
+            key={idx}
+            ref={(g) => (tiles.current[idx] = g)}
+            args={[0.26, 0.1, 0.26]}
+            radius={0.02}
+            position={[gx * 0.3, -0.45, gz * 0.3]}
+          >
+            {isCenter || (Math.abs(gx) === 2 && Math.abs(gz) === 2) ? <Accent color={color} /> : <Clay />}
+          </RoundedBox>
+        );
+      })}
+
+      {/* Split sphere core */}
+      <group ref={core} position={[0, 0.22, 0]}>
+        <mesh>
+          <sphereGeometry args={[0.34, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2]} />
+          <Accent color={color} />
+        </mesh>
+        <mesh>
+          <sphereGeometry args={[0.34, 24, 16, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2]} />
+          <Clay />
+        </mesh>
+        <mesh rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[0.34, 0.025, 10, 32]} />
+          <Chrome />
+        </mesh>
+        <mesh position={[0, 0, 0.34]} rotation={[Math.PI / 2, 0, 0]}>
+          <cylinderGeometry args={[0.08, 0.08, 0.04, 16]} />
+          <Chrome />
+        </mesh>
+      </group>
+
+      {/* 3 party followers */}
+      {[0, 1, 2].map((i) => (
+        <mesh key={i} ref={(m) => (party.current[i] = m)}>
+          <icosahedronGeometry args={[0.09, 0]} />
+          {i === 0 ? <Accent color={color} /> : <Chrome />}
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+// Cooly: a loopback proxy glass tunnel (WARP lane) alongside a direct bypass rail;
+// packets stream through the tunnel, strict-mode gate toggles, and rotation rings spin.
+const laneInit = () => ({
+  enter: 0,
+  flow: 0,
+  strict: 0,
+  rotate: 0,
+});
+
+function laneStory({ intro, loop }, s) {
+  intro.add(s, { enter: [0, 1], duration: 750, ease: OUT });
+  loop
+    .add(s, { flow: [0, 1], duration: 1800, ease: 'linear' })
+    .add(s, { strict: [0, 1], duration: 400, ease: OUT }, 400)
+    .add(s, { rotate: [0, 1], duration: 700, ease: OUT }, 900)
+    .add(s, { strict: 0, duration: 400 }, 1400);
+}
+
+function WarpLane({ still, color, delay }) {
+  const s = useStory(laneInit, laneStory, { delay, still, at: 0.45 });
+  const rings = useRef([]);
+  const pkts = useRef([]);
+  const gate = useRef();
+  const gateMat = useRef();
+  const lit = useMemo(() => new THREE.Color(color), [color]);
+  const dim = useMemo(() => new THREE.Color('#8492a6'), []);
+
+  useFrame(() => {
+    rings.current.forEach((r, i) => {
+      if (!r) return;
+      r.rotation.z = s.rotate * Math.PI * 2 + i * 0.6;
+      r.scale.setScalar(lerp(0.6, 1, s.enter));
+    });
+    pkts.current.forEach((p, i) => {
+      if (!p) return;
+      const k = (s.flow + i * 0.33) % 1;
+      const x = lerp(-0.95, 0.95, k);
+      const onBypass = i === 2 && s.strict < 0.5;
+      p.position.set(x, onBypass ? -0.38 : 0.12, 0);
+      p.visible = s.enter > 0.5;
+    });
+    if (gate.current) {
+      gate.current.rotation.z = lerp(0, Math.PI / 2, s.strict);
+    }
+    if (gateMat.current) {
+      gateMat.current.color.copy(dim).lerp(lit, s.strict);
+    }
+  });
+
+  return (
+    <group position={[0, 0.05, 0]} rotation={[0.15, -0.25, 0]} scale={0.95}>
+      {/* Main WARP glass tunnel */}
+      <mesh position={[0, 0.12, 0]} rotation={[0, 0, Math.PI / 2]}>
+        <cylinderGeometry args={[0.26, 0.26, 1.5, 24, 1, true]} />
+        <primitive object={GLASS} attach="material" />
+      </mesh>
+      {[-0.55, 0, 0.55].map((x, i) => (
+        <mesh key={i} ref={(m) => (rings.current[i] = m)} position={[x, 0.12, 0]} rotation={[0, Math.PI / 2, 0]}>
+          <torusGeometry args={[0.28, 0.025, 10, 28]} />
+          <Accent color={color} />
+        </mesh>
+      ))}
+
+      {/* Direct bypass rail + strict-mode gate */}
+      <mesh position={[0, -0.38, 0]} rotation={[0, 0, Math.PI / 2]}>
+        <cylinderGeometry args={[0.04, 0.04, 1.6, 12]} />
+        <Chrome />
+      </mesh>
+      <RoundedBox ref={gate} args={[0.08, 0.26, 0.14]} radius={0.02} position={[-0.25, -0.38, 0]}>
+        <meshStandardMaterial ref={gateMat} color="#8492a6" roughness={0.3} metalness={0.5} />
+      </RoundedBox>
+
+      {/* Traffic packets */}
+      {[0, 1, 2].map((i) => (
+        <mesh key={i} ref={(m) => (pkts.current[i] = m)}>
+          <sphereGeometry args={[0.075, 14, 14]} />
+          {i === 2 ? <Clay /> : <Accent color={color} />}
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
 const SHAPES = {
+  bridge: SignBridge,
+  board: OpenBoard,
+  arena: PokeArena,
+  lane: WarpLane,
   council: Council,
   globe: Globe,
   rings: Recovery,
