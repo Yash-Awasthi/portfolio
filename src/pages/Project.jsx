@@ -9,6 +9,7 @@ import { PROJECTS } from '../data';
 import IMAGES from '../work-images.json';
 import NotFound from './NotFound';
 import { ink } from '../lib/tint';
+import { facetLabel } from '../lib/facets';
 
 export default function Project() {
   const { slug } = useParams();
@@ -34,6 +35,9 @@ export default function Project() {
             <Reveal delay={0.8}>
               <span aria-hidden className="mt-6 block h-[0.1875rem] w-16" style={{ backgroundColor: p.color }} />
               <p className="mt-6 max-w-[30ch] text-[clamp(1.25rem,2vw,1.6rem)] leading-snug tracking-tight">{p.line}</p>
+              <p className="mt-4 text-[1rem] font-medium" style={{ color: ink(p.color) }}>
+                {p.stat}
+              </p>
             </Reveal>
           </div>
         </div>
@@ -70,6 +74,20 @@ export default function Project() {
             <div>
               <dt style={{ color: ink(p.color) }}>Year</dt>
               <dd className="mt-1">{p.year}</dd>
+            </div>
+            <div>
+              <dt style={{ color: ink(p.color) }}>Area</dt>
+              <dd className="mt-1 flex flex-wrap gap-2">
+                {p.tags.map((tag) => (
+                  <Link
+                    key={tag}
+                    to={`/?filter=${tag}#work`}
+                    className="rounded-full border border-ink/15 px-3 py-0.5 font-mono text-[0.75rem] tracking-wide text-muted transition-colors hover:border-ink/40 hover:text-ink"
+                  >
+                    {facetLabel(tag)}
+                  </Link>
+                ))}
+              </dd>
             </div>
             <div>
               <dt style={{ color: ink(p.color) }}>Stack</dt>

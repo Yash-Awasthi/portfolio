@@ -764,8 +764,8 @@ function Files({ still, color, delay }) {
   );
 }
 
-// Ping: above each phone a hand closes from open into the same sign. Both lock, the same six-digit
-// check lights on both screens, the phones turn to each other and the sealed card crosses.
+// Ping: above each phone a hand holds the same sign. Both lock, the key the gesture derives lights cell
+// by cell on both screens, the phones turn to each other and the sealed card crosses.
 const SCREEN_IDLE = new THREE.Color('#eef3f3');
 const DIGIT_DIM = new THREE.Color('#cfd8db');
 // "HAND Victory sign" by Abdelmoneim on Sketchfab (CC BY 4.0), drawn in glass. The model faces +x.
@@ -1368,138 +1368,174 @@ function Book({ still, color, delay }) {
   );
 }
 
-// Sign Setu: a signing hand inside a motion-gated sign window sends three caption tiles
-// across a curved bridge ("setu") to a sealed report tablet on the other side.
-const FINGER_X = [-0.14, -0.05, 0.04, 0.13];
-const FINGER_LEN = [0.22, 0.27, 0.25, 0.2];
-const bridgeInit = () => ({
-  raise: 0,
-  window: 0,
-  sign: 0,
-  cross: 0,
-  seal: 0,
-});
+// Sign Setu: the ASL sign for HELP. A thumbs-up fist rests on a flat open palm and both hands lift
+// together; corner brackets mark the motion-gated sign window, and the caption card spells the reading.
+const SKIN = '#f0e2d4';
+const HELP = [
+  ['101', '101', '111', '101', '101'],
+  ['111', '100', '110', '100', '111'],
+  ['100', '100', '100', '100', '111'],
+  ['110', '101', '110', '100', '100'],
+];
+const CELL = 0.052;
+const HELP_CELLS = HELP.flatMap((rows, l) =>
+  rows.flatMap((row, r) =>
+    [...row].flatMap((bit, c) => (bit === '1' ? [[l, (l * 4 + c - 7) * CELL, (2 - r) * CELL]] : [])),
+  ),
+);
+const PALM_FINGERS = [
+  [0.15, 0.3],
+  [0.05, 0.34],
+  [-0.05, 0.32],
+  [-0.15, 0.26],
+];
+const BRACKETS = [
+  [-0.78, 0.5, 1, -1],
+  [0.62, 0.5, -1, -1],
+  [-0.78, -0.42, 1, 1],
+  [0.62, -0.42, -1, 1],
+];
+const helpInit = () => ({ raise: 0, window: 0, lift: 0, read: 0 });
 
-function bridgeStory({ intro, loop }, s) {
+function helpStory({ intro, loop }, s) {
   intro.add(s, { raise: [0, 1], duration: 800, ease: OUT });
   loop
-    .add(s, { window: [0, 1], duration: 450, ease: OUT })
-    .add(s, { sign: [0, 1], duration: 900 })
-    .add(s, { cross: [0, 1], duration: 1300, ease: 'linear' }, '-=200')
-    .add(s, { seal: [0, 1], duration: 400, ease: OUT }, '-=250')
-    .add(s, { seal: 0, window: 0, duration: 500 }, '+=700')
-    .add(s, { sign: 0, cross: 0, duration: 600 }, '<<');
+    .add(s, { window: [0, 1], duration: 450, ease: OUT }, 300)
+    .add(s, { lift: [0, 1], duration: 900 })
+    .add(s, { read: [0, 1], duration: 900, ease: 'linear' }, '-=200')
+    .add(s, { lift: 0, duration: 700 }, '+=500')
+    .add(s, { read: 0, window: 0, duration: 500 }, '+=300');
 }
 
-function SignBridge({ still, color, delay }) {
-  const s = useStory(bridgeInit, bridgeStory, { delay, still, at: 0.45 });
-  const hand = useRef();
-  const fingers = useRef([]);
-  const thumb = useRef();
-  const haloMesh = useRef();
-  const haloMat = useRef();
-  const tiles = useRef([]);
-  const seal = useRef();
+function Skin(props) {
+  return <meshPhysicalMaterial color={SKIN} roughness={0.5} clearcoat={0.25} sheen={0.4} {...props} />;
+}
+
+function SignHelp({ still, color, delay }) {
+  const s = useStory(helpInit, helpStory, { delay, still, at: 0.62 });
+  const hands = useRef();
+  const fist = useRef();
+  const brackets = useRef([]);
+  const bracketMats = useRef([]);
+  const card = useRef();
+  const letters = useRef([]);
   const lit = useMemo(() => new THREE.Color(color), [color]);
-  const dim = useMemo(() => new THREE.Color('#8a9bb0'), []);
-  const arc = useMemo(
-    () =>
-      new THREE.QuadraticBezierCurve3(
-        new THREE.Vector3(-0.62, -0.05, 0),
-        new THREE.Vector3(0, 0.42, 0.08),
-        new THREE.Vector3(0.62, -0.05, 0),
-      ),
-    [],
-  );
+  const dim = useMemo(() => new THREE.Color('#9aa8b8'), []);
+  const off = useMemo(() => new THREE.Color('#d9e1e8'), []);
 
   useFrame(() => {
-    if (hand.current) {
-      hand.current.position.y = lerp(-0.35, 0.22, s.raise) + Math.sin(s.sign * Math.PI) * 0.06;
-      hand.current.rotation.z = lerp(0.18, -0.08, s.sign);
+    if (hands.current) {
+      hands.current.position.y = lerp(-0.5, -0.28, s.raise) + easeInOut(s.lift) * 0.22;
+      hands.current.rotation.z = easeInOut(s.lift) * 0.06;
     }
-    fingers.current.forEach((f, i) => {
-      if (!f) return;
-      const wave = Math.sin(s.sign * Math.PI * 2 + i * 0.55) * 0.5 + 0.5;
-      f.rotation.x = lerp(0.15, 0.95, wave * (i === 1 ? 0.3 : 1));
+    if (fist.current) fist.current.position.y = 0.21 + Math.sin(s.lift * Math.PI) * 0.025;
+    brackets.current.forEach((b) => b?.scale.setScalar(lerp(1.12, 1, s.window)));
+    bracketMats.current.forEach((m) => m?.color.copy(dim).lerp(lit, s.window));
+    if (card.current) {
+      const k = span(s.read, 0, 0.3);
+      card.current.scale.setScalar(lerp(0.001, 1, easeOut(k)));
+      card.current.position.y = lerp(0.45, 0.72, easeOut(k));
+    }
+    letters.current.forEach((m, i) => {
+      const l = HELP_CELLS[i][0];
+      m?.color.copy(off).lerp(lit, span(s.read, 0.25 + l * 0.15, 0.4 + l * 0.15));
     });
-    if (thumb.current) {
-      thumb.current.rotation.z = lerp(-0.65, -0.25, s.sign);
-    }
-    if (haloMesh.current) {
-      haloMesh.current.scale.setScalar(lerp(0.82, 1.05, s.window));
-    }
-    if (haloMat.current) {
-      haloMat.current.color.copy(dim).lerp(lit, s.window);
-    }
-    tiles.current.forEach((t, i) => {
-      if (!t) return;
-      const k = span(s.cross, i * 0.16, 0.68 + i * 0.16);
-      t.position.copy(arc.getPointAt(easeInOut(k)));
-      t.position.y += 0.12;
-      t.rotation.y = lerp(-0.4, 0.4, k);
-      t.visible = k > 0.01 && k < 0.99;
-    });
-    if (seal.current) {
-      seal.current.color.copy(dim).lerp(lit, s.seal);
-    }
   });
 
   return (
-    <group position={[0, -0.25, 0]} scale={0.95}>
-      {/* Bridge deck and pillars */}
-      <mesh position={[0, -0.18, 0]}>
-        <torusGeometry args={[0.72, 0.045, 16, 48, Math.PI]} />
-        <Chrome />
-      </mesh>
-      <RoundedBox args={[0.32, 0.46, 0.32]} radius={0.05} position={[-0.72, -0.38, 0]}>
-        <Clay />
-      </RoundedBox>
-      <RoundedBox args={[0.32, 0.46, 0.32]} radius={0.05} position={[0.72, -0.38, 0]}>
-        <Clay />
-      </RoundedBox>
+    <group rotation={[0.28, -0.42, 0]} position={[0, -0.05, 0]}>
+      {BRACKETS.map(([x, y, sx, sy], i) => (
+        <group key={i} ref={(g) => (brackets.current[i] = g)} position={[x + 0.08, y, 0]}>
+          <mesh position={[(sx * 0.1) / 2, 0, 0]}>
+            <boxGeometry args={[0.13, 0.022, 0.022]} />
+            <meshBasicMaterial ref={(m) => (bracketMats.current[i * 2] = m)} color="#9aa8b8" toneMapped={false} />
+          </mesh>
+          <mesh position={[0, (sy * 0.1) / 2, 0]}>
+            <boxGeometry args={[0.022, 0.13, 0.022]} />
+            <meshBasicMaterial ref={(m) => (bracketMats.current[i * 2 + 1] = m)} color="#9aa8b8" toneMapped={false} />
+          </mesh>
+        </group>
+      ))}
 
-      {/* Sign-window halo + articulated signing hand */}
-      <group position={[-0.72, 0.22, 0]}>
-        <mesh ref={haloMesh} rotation={[0, 0.25, 0]}>
-          <torusGeometry args={[0.42, 0.018, 12, 48]} />
-          <meshStandardMaterial ref={haloMat} color="#8a9bb0" roughness={0.3} metalness={0.4} />
-        </mesh>
-        <group ref={hand} position={[0, 0.1, 0]}>
-          <RoundedBox args={[0.34, 0.34, 0.09]} radius={0.04}>
-            <Clay />
+      <group ref={hands}>
+        {/* Base hand: flat B-hand, palm up, fingers pointing right, thumb toward the viewer */}
+        <RoundedBox args={[0.46, 0.1, 0.44]} radius={0.045} smoothness={3} position={[-0.12, 0, 0]}>
+          <Skin />
+        </RoundedBox>
+        {PALM_FINGERS.map(([z, len], i) => (
+          <RoundedBox
+            key={i}
+            args={[len, 0.075, 0.088]}
+            radius={0.035}
+            smoothness={3}
+            position={[0.1 + len / 2, -0.005, z]}
+          >
+            <Skin />
           </RoundedBox>
-          {FINGER_X.map((x, i) => (
-            <group key={i} ref={(g) => (fingers.current[i] = g)} position={[x, 0.16, 0]}>
-              <RoundedBox args={[0.065, FINGER_LEN[i], 0.065]} radius={0.028} position={[0, FINGER_LEN[i] / 2, 0]}>
-                <Clay />
-              </RoundedBox>
-            </group>
-          ))}
-          <group ref={thumb} position={[0.17, -0.02, 0.02]}>
-            <RoundedBox args={[0.065, 0.18, 0.065]} radius={0.028} position={[0, 0.09, 0]}>
-              <Accent color={color} />
+        ))}
+        <RoundedBox
+          args={[0.24, 0.08, 0.09]}
+          radius={0.036}
+          smoothness={3}
+          position={[-0.02, 0, 0.27]}
+          rotation={[0, -0.55, 0]}
+        >
+          <Skin />
+        </RoundedBox>
+        <RoundedBox args={[0.34, 0.15, 0.3]} radius={0.06} smoothness={3} position={[-0.5, -0.02, 0]}>
+          <Skin />
+        </RoundedBox>
+        <RoundedBox args={[0.24, 0.2, 0.36]} radius={0.07} smoothness={3} position={[-0.76, -0.02, 0]}>
+          <Accent color={color} />
+        </RoundedBox>
+
+        {/* Top hand: A-hand, a fist with the thumb up, resting on the palm */}
+        {/* turned so the curled fingers and the raised thumb face the viewer; the forearm runs back */}
+        <group ref={fist} position={[-0.08, 0.21, 0]} rotation={[0, 1.2, 0]}>
+          <RoundedBox args={[0.24, 0.3, 0.22]} radius={0.07} smoothness={3}>
+            <Skin />
+          </RoundedBox>
+          {[-0.1, -0.035, 0.03, 0.095].map((y, i) => (
+            <RoundedBox key={i} args={[0.07, 0.066, 0.2]} radius={0.03} smoothness={3} position={[-0.12, y, 0]}>
+              <Skin />
             </RoundedBox>
-          </group>
+          ))}
+          <RoundedBox args={[0.095, 0.24, 0.1]} radius={0.045} smoothness={3} position={[-0.075, 0.23, 0.05]}>
+            <Skin />
+          </RoundedBox>
+          <RoundedBox
+            args={[0.34, 0.15, 0.17]}
+            radius={0.06}
+            smoothness={3}
+            position={[0.25, -0.02, 0]}
+            rotation={[0, 0, -0.35]}
+          >
+            <Skin />
+          </RoundedBox>
+          <RoundedBox
+            args={[0.2, 0.21, 0.23]}
+            radius={0.07}
+            smoothness={3}
+            position={[0.47, -0.1, 0]}
+            rotation={[0, 0, -0.35]}
+          >
+            <Accent color={color} />
+          </RoundedBox>
         </group>
       </group>
 
-      {/* Sealed report tablet on the receiving pillar */}
-      <group position={[0.72, 0.08, 0]} rotation={[0, -0.3, 0]}>
-        <RoundedBox args={[0.34, 0.44, 0.05]} radius={0.03}>
+      {/* Caption card: the reading, spelled in a 3x5 pixel face */}
+      <group ref={card} position={[-0.08, 0.72, 0.05]}>
+        <RoundedBox args={[0.98, 0.4, 0.05]} radius={0.04}>
           <primitive object={GLASS} attach="material" />
         </RoundedBox>
-        <mesh position={[0, 0, 0.03]}>
-          <octahedronGeometry args={[0.09, 0]} />
-          <meshStandardMaterial ref={seal} color="#8a9bb0" roughness={0.25} metalness={0.5} />
-        </mesh>
+        {HELP_CELLS.map(([, x, y], i) => (
+          <mesh key={i} position={[x, y, 0.03]}>
+            <boxGeometry args={[CELL * 0.86, CELL * 0.86, 0.02]} />
+            <meshBasicMaterial ref={(m) => (letters.current[i] = m)} color="#d9e1e8" toneMapped={false} />
+          </mesh>
+        ))}
       </group>
-
-      {/* Caption/picture tiles crossing the bridge */}
-      {[0, 1, 2].map((i) => (
-        <RoundedBox key={i} ref={(g) => (tiles.current[i] = g)} args={[0.14, 0.1, 0.03]} radius={0.015}>
-          <Accent color={color} />
-        </RoundedBox>
-      ))}
     </group>
   );
 }
@@ -1542,11 +1578,12 @@ function OpenBoard({ still, color, delay }) {
   const lit = useMemo(() => new THREE.Color(color), [color]);
   const dim = useMemo(() => new THREE.Color('#7f8da3'), []);
 
-  useFrame((_, dt) => {
+  useFrame((state) => {
+    const t = state.clock.elapsedTime;
     nodes.current.forEach((n, i) => {
       if (!n) return;
-      n.position.y = lerp(-0.8, BOARD_NODES[i][1], s.up);
-      n.rotation.y += dt * (i === 0 ? 0.6 + s.lease * 2.5 : 0.45);
+      n.position.y = lerp(-0.8, BOARD_NODES[i][1], s.up) + (still ? 0 : Math.sin(t * 1.3 + i * 1.7) * 0.02);
+      n.rotation.y = (BOARD_NODES[i][0] < 0 ? 0.35 : -0.35) + (i === 0 ? Math.sin(s.lease * Math.PI) * 0.25 : 0);
     });
     if (pktA.current) {
       const k = easeInOut(s.sendA);
@@ -1572,7 +1609,7 @@ function OpenBoard({ still, color, delay }) {
       b.color.copy(dim).lerp(lit, active ? 1 : 0.15);
     });
     if (lockRing.current) {
-      lockRing.current.position.y = lerp(0.56, 0.42, s.lock);
+      lockRing.current.position.y = lerp(0.1, 0.055, s.lock);
     }
     if (lockMat.current) {
       lockMat.current.color.copy(dim).lerp(lit, s.lock);
@@ -1596,20 +1633,34 @@ function OpenBoard({ still, color, delay }) {
         </RoundedBox>
       ))}
 
-      {/* File lock clamp at top of board */}
-      <group position={[0.28, 0.56, 0]}>
-        <mesh ref={lockRing} rotation={[0, 0, 0]}>
-          <torusGeometry args={[0.1, 0.025, 10, 24, Math.PI]} />
-          <meshStandardMaterial ref={lockMat} color="#7f8da3" metalness={0.6} roughness={0.25} />
+      {/* Padlock on the leased row: the shackle drops shut while an agent holds the file */}
+      <group position={[0.42, 0.27, 0.09]} scale={0.8}>
+        <mesh ref={lockRing}>
+          <torusGeometry args={[0.065, 0.018, 10, 24, Math.PI]} />
+          <Chrome />
         </mesh>
+        <RoundedBox args={[0.17, 0.14, 0.07]} radius={0.025}>
+          <meshStandardMaterial ref={lockMat} color="#7f8da3" metalness={0.4} roughness={0.3} />
+        </RoundedBox>
       </group>
 
-      {/* 4 AI client nodes around the board */}
+      {/* Four AI apps as small windows around the board, each with its own title bar */}
       {BOARD_NODES.map(([x, y, z], i) => (
-        <mesh key={i} ref={(m) => (nodes.current[i] = m)} position={[x, y, z]}>
-          {i % 2 === 0 ? <octahedronGeometry args={[0.16, 0]} /> : <dodecahedronGeometry args={[0.15, 0]} />}
-          {i === 0 ? <Accent color={color} /> : <Clay />}
-        </mesh>
+        <group key={i} ref={(g) => (nodes.current[i] = g)} position={[x, y, z]}>
+          <RoundedBox args={[0.42, 0.32, 0.05]} radius={0.03}>
+            <Clay />
+          </RoundedBox>
+          <mesh position={[0, 0.115, 0.027]}>
+            <planeGeometry args={[0.4, 0.07]} />
+            <meshBasicMaterial color={i === 0 ? color : '#c5cfd8'} toneMapped={false} />
+          </mesh>
+          {[0, 1].map((r) => (
+            <mesh key={r} position={[-0.04 + r * 0.03, -0.0 - r * 0.07, 0.027]}>
+              <planeGeometry args={[0.26 - r * 0.08, 0.03]} />
+              <meshBasicMaterial color="#c5cfd8" toneMapped={false} />
+            </mesh>
+          ))}
+        </group>
       ))}
 
       {/* Flying @mention packets */}
@@ -1625,94 +1676,152 @@ function OpenBoard({ still, color, delay }) {
   );
 }
 
-// PokéIO: a 5x5 procedural chunk grid below a rotating split arena sphere with 3 orbiting party followers.
-const GRID_N = 5;
-const arenaInit = () => ({
-  spawn: 0,
-  wave: 0,
-  orbit: 0,
+// PokéIO: a voxel overworld chunk streams in tile by tile around a path and a pond, a capture ball
+// bobs at the crossroads, and three original voxel critters hop a lap round it with HP bars overhead.
+const GRID_N = 7;
+const TILE = 0.24;
+const GRASS = ['#78c060', '#6ab056', '#86cc6c'];
+const PATH = '#e2cf92';
+const POND = '#5fb0dc';
+const TERRAIN = Array.from({ length: GRID_N * GRID_N }, (_, idx) => {
+  const gx = (idx % GRID_N) - 3;
+  const gz = Math.floor(idx / GRID_N) - 3;
+  const pond = gx >= 2 && gz <= -2;
+  const path = !pond && (gx === 0 || gz === 0);
+  const hash = (gx * 73 + gz * 151 + 1000) % 7;
+  return {
+    gx,
+    gz,
+    tone: pond ? POND : path ? PATH : GRASS[hash % 3],
+    h: pond ? 0.07 : path ? 0.1 : 0.12 + (hash % 3) * 0.025,
+    tuft: !pond && !path && hash === 2,
+    dist: Math.hypot(gx, gz),
+  };
 });
+const CRITTERS = [
+  { body: '#f2b84b', ear: '#d9962c', hp: 0.8 },
+  { body: '#5cc0b0', ear: '#3f9e8f', hp: 0.45 },
+  { body: '#b08cdc', ear: '#8e6bc0', hp: 0.65 },
+];
+const arenaInit = () => ({ spawn: 0, orbit: 0, bob: 0 });
 
 function arenaStory({ intro, loop }, s) {
-  intro.add(s, { spawn: [0, 1], duration: 850, ease: OUT });
-  loop.add(s, { wave: [0, 1], orbit: [0, 1], duration: 3600, ease: 'linear' });
+  intro.add(s, { spawn: [0, 1], duration: 1100, ease: 'linear' });
+  loop.add(s, { orbit: [0, 1], bob: [0, 6], duration: 6000, ease: 'linear' });
+}
+
+function Critter({ body, ear, hp }) {
+  return (
+    <group>
+      <RoundedBox args={[0.17, 0.15, 0.15]} radius={0.04} smoothness={2} position={[0, 0.075, 0]}>
+        <Accent color={body} />
+      </RoundedBox>
+      {[-1, 1].map((side) => (
+        <RoundedBox key={side} args={[0.05, 0.07, 0.04]} radius={0.015} position={[side * 0.055, 0.17, -0.01]}>
+          <Accent color={ear} />
+        </RoundedBox>
+      ))}
+      {[-1, 1].map((side) => (
+        <mesh key={side} position={[side * 0.04, 0.095, 0.077]}>
+          <boxGeometry args={[0.025, 0.035, 0.01]} />
+          <meshBasicMaterial color={INK} />
+        </mesh>
+      ))}
+      <group position={[0, 0.3, 0]}>
+        <mesh>
+          <boxGeometry args={[0.2, 0.035, 0.01]} />
+          <meshBasicMaterial color="#2b3440" toneMapped={false} />
+        </mesh>
+        <mesh position={[(-0.18 * (1 - hp)) / 2, 0, 0.006]}>
+          <boxGeometry args={[0.18 * hp, 0.02, 0.01]} />
+          <meshBasicMaterial color={hp > 0.5 ? '#5ad16a' : '#f0b429'} toneMapped={false} />
+        </mesh>
+      </group>
+    </group>
+  );
 }
 
 function PokeArena({ still, color, delay }) {
-  const s = useStory(arenaInit, arenaStory, { delay, still, at: 0.4 });
+  const s = useStory(arenaInit, arenaStory, { delay, still, at: 0.15 });
   const tiles = useRef([]);
-  const core = useRef();
+  const ball = useRef();
   const party = useRef([]);
+  const { camera } = useThree();
+  const look = useMemo(() => new THREE.Quaternion(), []);
 
   useFrame(() => {
     tiles.current.forEach((t, idx) => {
       if (!t) return;
-      const gx = (idx % GRID_N) - 2;
-      const gz = Math.floor(idx / GRID_N) - 2;
-      const dist = Math.hypot(gx, gz);
-      const h = 0.08 + 0.08 * Math.sin(s.wave * Math.PI * 2 - dist * 0.9);
-      t.position.y = lerp(-0.7, -0.45 + h * 0.5, s.spawn);
-      t.scale.y = lerp(0.1, h / 0.1, s.spawn);
+      const { h, dist } = TERRAIN[idx];
+      // chunks stream outward from the crossroads, each dropping into place
+      const k = easeOut(span(s.spawn, dist * 0.09, dist * 0.09 + 0.45));
+      t.position.y = lerp(0.6, h / 2 - 0.5, k);
+      t.scale.setScalar(lerp(0.4, 1, k));
+      t.visible = k > 0.001;
     });
-    if (core.current) {
-      core.current.position.y = lerp(0.6, 0.22 + Math.sin(s.wave * Math.PI * 2) * 0.06, s.spawn);
-      core.current.rotation.y = s.orbit * Math.PI * 2;
+    if (ball.current) {
+      ball.current.position.y =
+        lerp(0.9, -0.22, easeOut(span(s.spawn, 0.3, 1))) + Math.abs(Math.sin(s.bob * Math.PI)) * 0.06;
+      ball.current.rotation.y = s.orbit * Math.PI * 2;
     }
     party.current.forEach((p, i) => {
       if (!p) return;
-      const a = s.orbit * Math.PI * 2 + (i / 3) * Math.PI * 2;
-      const r = 0.68;
-      p.position.set(Math.cos(a) * r, 0.12 + Math.sin(a * 2) * 0.06, Math.sin(a) * r);
-      p.scale.setScalar(s.spawn);
+      const a = -s.orbit * Math.PI * 2 + (i / 3) * Math.PI * 2;
+      const r = 0.52;
+      const hop = Math.abs(Math.sin((s.bob * 2 + i * 0.33) * Math.PI)) * 0.07;
+      p.position.set(Math.cos(a) * r, -0.37 + hop, Math.sin(a) * r);
+      p.rotation.y = -a + Math.PI;
+      p.scale.setScalar(easeOut(span(s.spawn, 0.6, 1)));
+      // the HP bar always faces the camera
+      const bar = p.children[0].children[5];
+      if (bar) {
+        bar.quaternion.copy(p.getWorldQuaternion(look).invert()).multiply(camera.quaternion);
+      }
     });
   });
 
   return (
-    <group position={[0, -0.05, 0]} rotation={[0.42, 0, 0]} scale={0.95}>
-      {/* 5x5 procedural chunk grid */}
-      {Array.from({ length: GRID_N * GRID_N }, (_, idx) => {
-        const gx = (idx % GRID_N) - 2;
-        const gz = Math.floor(idx / GRID_N) - 2;
-        const isCenter = gx === 0 && gz === 0;
-        return (
-          <RoundedBox
-            key={idx}
-            ref={(g) => (tiles.current[idx] = g)}
-            args={[0.26, 0.1, 0.26]}
-            radius={0.02}
-            position={[gx * 0.3, -0.45, gz * 0.3]}
-          >
-            {isCenter || (Math.abs(gx) === 2 && Math.abs(gz) === 2) ? <Accent color={color} /> : <Clay />}
-          </RoundedBox>
-        );
-      })}
+    <group position={[0, 0.05, 0]} rotation={[0.5, -0.5, 0]}>
+      {TERRAIN.map(({ gx, gz, tone, h, tuft }, idx) => (
+        <group key={idx} ref={(g) => (tiles.current[idx] = g)} position={[gx * TILE, -0.5, gz * TILE]}>
+          <mesh>
+            <boxGeometry args={[TILE * 0.98, h, TILE * 0.98]} />
+            <meshStandardMaterial color={tone} roughness={0.75} />
+          </mesh>
+          {tuft &&
+            [-0.05, 0.02, 0.06].map((x, k) => (
+              <mesh key={k} position={[x, h / 2 + 0.05, (k - 1) * 0.04]}>
+                <coneGeometry args={[0.025, 0.11, 4]} />
+                <meshStandardMaterial color="#4f9a45" roughness={0.8} />
+              </mesh>
+            ))}
+        </group>
+      ))}
 
-      {/* Split sphere core */}
-      <group ref={core} position={[0, 0.22, 0]}>
+      {/* Capture ball at the crossroads */}
+      <group ref={ball} position={[0, -0.22, 0]} scale={0.62}>
         <mesh>
-          <sphereGeometry args={[0.34, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2]} />
+          <sphereGeometry args={[0.34, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2]} />
           <Accent color={color} />
         </mesh>
         <mesh>
-          <sphereGeometry args={[0.34, 24, 16, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2]} />
+          <sphereGeometry args={[0.34, 32, 16, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2]} />
           <Clay />
         </mesh>
         <mesh rotation={[Math.PI / 2, 0, 0]}>
-          <torusGeometry args={[0.34, 0.025, 10, 32]} />
-          <Chrome />
+          <torusGeometry args={[0.34, 0.025, 10, 40]} />
+          <meshStandardMaterial color="#2b3440" roughness={0.4} />
         </mesh>
-        <mesh position={[0, 0, 0.34]} rotation={[Math.PI / 2, 0, 0]}>
-          <cylinderGeometry args={[0.08, 0.08, 0.04, 16]} />
-          <Chrome />
+        <mesh position={[0, 0, 0.33]} rotation={[Math.PI / 2, 0, 0]}>
+          <cylinderGeometry args={[0.08, 0.08, 0.05, 20]} />
+          <Clay />
         </mesh>
       </group>
 
-      {/* 3 party followers */}
-      {[0, 1, 2].map((i) => (
-        <mesh key={i} ref={(m) => (party.current[i] = m)}>
-          <icosahedronGeometry args={[0.09, 0]} />
-          {i === 0 ? <Accent color={color} /> : <Chrome />}
-        </mesh>
+      {CRITTERS.map((c, i) => (
+        <group key={i} ref={(g) => (party.current[i] = g)}>
+          <Critter {...c} />
+        </group>
       ))}
     </group>
   );
@@ -1802,7 +1911,7 @@ function WarpLane({ still, color, delay }) {
 }
 
 const SHAPES = {
-  bridge: SignBridge,
+  bridge: SignHelp,
   board: OpenBoard,
   arena: PokeArena,
   lane: WarpLane,

@@ -3,7 +3,7 @@
 // test here is written once and exerciseable at three settings.
 import { expect, test } from '@playwright/test';
 import { PROJECTS } from '../src/data.js';
-import { facetOf } from '../src/lib/facets.js';
+import { filterByFacet } from '../src/lib/facets.js';
 
 const first = PROJECTS[0];
 
@@ -245,22 +245,22 @@ test('the keyboard list opens, closes and matches what the keys do', async ({ pa
   await expect(page).not.toHaveURL(new RegExp(`${first.slug}$`));
 });
 
-// The work index filter is shareable state, not a local toggle: the chip, the URL, a reload and the sort
-// control all have to agree, and project rows must stay ordinary links while the list narrows.
+// The work index filter is shareable state, not a local toggle: the chip, the URL and a reload all have
+// to agree, and project rows must stay ordinary links while the list narrows.
 test('the work filter narrows the index and the URL remembers it', async ({ page }) => {
   await page.goto('/');
   const rows = page.locator('#work a[href^="/work/"]');
   await expect(rows).toHaveCount(PROJECTS.length);
   await page.waitForSelector('html[data-hydrated="true"]');
 
-  const backend = page.locator('#work').getByRole('button', { name: 'Backend', exact: true });
-  await expect(backend).toHaveAttribute('aria-pressed', 'false');
-  await backend.click();
+  const ai = page.locator('#work').getByRole('button', { name: 'AI', exact: true });
+  await expect(ai).toHaveAttribute('aria-pressed', 'false');
+  await ai.click();
   // The URL changes on the click; the chip follows it on the commit, and on a loaded runner the scene's
   // first build is one long task that can hold that commit back for five seconds. Measured, not assumed.
-  await expect(page).toHaveURL(/[?&]stack=backend(?:&|$)/);
-  await expect(backend).toHaveAttribute('aria-pressed', 'true', { timeout: 20_000 });
-  const expected = PROJECTS.filter((project) => project.stack.some((label) => facetOf(label) === 'backend'));
+  await expect(page).toHaveURL(/[?&]filter=ai(?:&|$)/);
+  await expect(ai).toHaveAttribute('aria-pressed', 'true', { timeout: 20_000 });
+  const expected = filterByFacet(PROJECTS, 'ai');
   await expect(rows).toHaveCount(expected.length);
   for (const project of expected) {
     await expect(page.locator(`#work a[href="/work/${project.slug}"]`)).toHaveCount(1);
@@ -269,17 +269,9 @@ test('the work filter narrows the index and the URL remembers it', async ({ page
   // The URL is the state: a reload comes back filtered, with the chip still pressed.
   await page.reload();
   await expect(rows).toHaveCount(expected.length, { timeout: 20_000 });
-  await expect(backend).toHaveAttribute('aria-pressed', 'true', { timeout: 20_000 });
-  await expect(page).toHaveURL(/[?&]stack=backend(?:&|$)/);
-
-  await page.goto('/?sort=oldest');
-  await expect(page.locator('#work-sort')).toHaveValue('oldest');
-  await expect(page).toHaveURL(/[?&]sort=oldest(?:&|$)/);
-  const years = await page
-    .locator('#work li[data-year]')
-    .evaluateAll((els) => els.map((el) => Number(el.getAttribute('data-year'))));
-  expect(years).toHaveLength(PROJECTS.length);
-  expect(years).toEqual([...years].sort((a, b) => a - b));
+  await expect(ai).toHaveAttribute('aria-pressed', 'true', { timeout: 20_000 });
+  await expect(page).toHaveURL(/[?&]filter=ai(?:&|$)/);
+  await expect(page.locator('#work-sort')).toHaveCount(0);
 });
 
 // A poster is only useful if the file is really there; a broken image would be worse than the blank box.

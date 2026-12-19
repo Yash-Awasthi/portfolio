@@ -44,7 +44,7 @@ export function Page({ children, color = INK }) {
             className="pointer-events-none fixed inset-0 z-50 origin-top"
             style={{ backgroundColor: color }}
             initial={{ scaleY: 1 }}
-            animate={{ scaleY: 0, transition: { duration: 0.8, ease: EASE } }}
+            animate={{ scaleY: 0, transition: { duration: 0.7, ease: EASE } }}
             exit={{ scaleY: 0 }}
           />
           <motion.div
@@ -52,7 +52,7 @@ export function Page({ children, color = INK }) {
             className="pointer-events-none fixed inset-0 z-50 origin-bottom bg-ink"
             initial={{ scaleY: 0 }}
             animate={{ scaleY: 0 }}
-            exit={{ scaleY: 1, transition: { duration: 0.55, ease: EASE } }}
+            exit={{ scaleY: 1, transition: { duration: 0.45, ease: EASE } }}
           />
         </>
       )}

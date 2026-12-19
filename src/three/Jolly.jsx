@@ -12,8 +12,9 @@ const FUR_LEN = 0.11;
 const FURRY = ['Body', 'ArmL', 'ArmR', 'LegL', 'LegR'];
 const DRAW_BASE = { LegL: 0, LegR: 0, Body: 100, ArmL: 200, ArmR: 200 };
 
-const ROOT = new THREE.Color(0.46, 0.34, 0.25);
-const TIP = new THREE.Color(0.7, 0.55, 0.42);
+// Linear values for a warm cream plush; the old tan read as grey-brown dust under the cool studio light.
+const ROOT = new THREE.Color(0.7, 0.48, 0.28);
+const TIP = new THREE.Color(0.97, 0.8, 0.54);
 const SKIN = new THREE.Color(0.84, 0.6, 0.42);
 const BLUSH = new THREE.Color(0.8, 0.36, 0.33);
 
@@ -147,7 +148,7 @@ if (uLayer > 0.0) {
   if (furA < 0.01) discard;
 }
 float occ = mix(furAO, 1.0, uLayer * 0.45) * vOccDyn;
-diffuseColor.rgb = mix(uRoot, uTip, pow(uLayer, 0.7)) * mix(0.72, 1.0, uLayer) * mix(0.3, 1.0, occ);
+diffuseColor.rgb = mix(uRoot, uTip, pow(uLayer, 0.7)) * mix(0.8, 1.0, uLayer) * mix(0.42, 1.0, occ);
 // light catching the tips along the silhouette
 float furRim = 1.0 - abs(dot(normalize(vNormal), normalize(vViewPosition)));
 diffuseColor.rgb += uTip * 0.35 * pow(furRim, 3.0) * uLayer * occ;
@@ -493,15 +494,16 @@ export function Jolly({ calm }) {
   const { scene: source, animations } = useGLTF(URL);
   const group = useRef();
   const bubble = useRef();
-  const model = useMemo(
-    () =>
-      build(
-        source,
-        animations,
-        Array.from({ length: SHELLS + 1 }, (_, i) => furMaterial(i / SHELLS)),
-      ),
-    [source, animations],
-  );
+  const model = useMemo(() => {
+    const built = build(
+      source,
+      animations,
+      Array.from({ length: SHELLS + 1 }, (_, i) => furMaterial(i / SHELLS)),
+    );
+    // the camera fits the pose box below, not the skinned meshes' bind-pose boxes (see Stage.jsx)
+    built.scene.userData.noFit = true;
+    return built;
+  }, [source, animations]);
   const live = useRef(null);
   const gl = useThree((st) => st.gl);
   const get = useThree((st) => st.get);
@@ -517,6 +519,14 @@ export function Jolly({ calm }) {
       on = false;
     };
   }, [gl, get, stage, model]);
+  // the hero still beside him waits for this, so it cross-fades into the live plush (see styles.css)
+  useEffect(() => {
+    if (!ready) return undefined;
+    const el = document.getElementById('hero-jolly');
+    if (!el) return undefined;
+    el.dataset.ready = '';
+    return () => delete el.dataset.ready;
+  }, [ready]);
   const mind = useRef({
     nx: 0,
     ny: 0,
@@ -665,7 +675,9 @@ export function Jolly({ calm }) {
     if (!live.current || !ready) return;
     const { rig, nodes, face, mixer, clips } = live.current;
     const m = mind.current;
-    m.t0 ??= state.clock.elapsedTime;
+    // starts past the run-in: the poster already shows him standing in place, so he cross-fades in
+    // there and says hello instead of vanishing and running back in from the edge
+    m.t0 ??= state.clock.elapsedTime - RUN_END;
     const t = state.clock.elapsedTime - m.t0;
     if (m.moved || m.clicked || m.hold) {
       RAY.setFromCamera(m.ndc, state.camera);
@@ -899,7 +911,7 @@ export function Jolly({ calm }) {
       <directionalLight position={[0.5, 2.03, -4]} intensity={0.35} color="#fff6ea" />
       <group ref={group} position={[0, -1.47, 0]} visible={ready}>
         <primitive object={model.scene} />
-        <group ref={bubble} visible={false}>
+        <group ref={bubble} visible={false} userData={{ noFit: true }}>
           {BUBBLE_PUFFS.map(([x, y, z], i) => (
             <mesh key={i} position={[x, y, z]} material={BUBBLE} raycast={() => null}>
               <sphereGeometry args={[1, 24, 16]} />

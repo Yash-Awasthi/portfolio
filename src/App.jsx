@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { Routes, Route, useLocation } from 'react-router';
 import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from 'motion/react';
 import { ReactLenis } from 'lenis/react';
@@ -37,11 +37,30 @@ export default function App() {
   );
 }
 
+// The route chunks are tiny next to three.js, but a click that has to fetch one shows a blank frame
+// between the exit panel and the next page. Fetching them once the browser is idle removes that wait.
+// Not in lite mode: the project page pulls drei, and lite promises no three.js until a project is opened.
+const ROUTES = [
+  () => import('./pages/Home'),
+  () => import('./pages/Project'),
+  () => import('./pages/Notes'),
+  () => import('./pages/Resume'),
+];
+
 function Site() {
   const location = useLocation();
   const scrollTo = useScrollTo();
   const toTop = () => !window.location.hash && scrollTo('top', true);
   useScrollWash(location.pathname);
+  const { lite } = useLite();
+  useEffect(() => {
+    if (lite) return undefined;
+    const warm = () => ROUTES.forEach((load) => load().catch(() => {}));
+    const id = window.requestIdleCallback
+      ? window.requestIdleCallback(warm, { timeout: 4000 })
+      : setTimeout(warm, 2500);
+    return () => (window.cancelIdleCallback ? window.cancelIdleCallback(id) : clearTimeout(id));
+  }, [lite]);
 
   return (
     <>

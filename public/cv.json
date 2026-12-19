@@ -216,36 +216,8 @@
   ],
   "projects": [
     {
-      "name": "Sign Setu",
-      "tagline": "Offline two-way Indian Sign Language communication aid",
-      "year": "2026",
-      "url": "http://localhost:4173/work/sign-setu",
-      "repo": "https://github.com/Yash-Awasthi/sign-setu",
-      "live": "https://signsetu-portal.pages.dev",
-      "stack": [
-        "Kotlin / Compose",
-        "three.js / VRM",
-        "MediaPipe",
-        "Gemma 3 1B (llama.cpp)",
-        "iroh (QUIC)",
-        "Go",
-        "Python / FastAPI",
-        "SQLCipher"
-      ],
-      "highlights": [
-        "Signs questions with a 3D VRM character, picture boards, body map and recorded speech across 17 languages.",
-        "Reads 314 ISL words and 250 ASL words on-device from MediaPipe landmarks inside motion-gated sign windows.",
-        "Runs Gemma 3 1B via llama.cpp offline with SHA-256 allow-list checks, plus an optional FastAPI station brain over iroh/QUIC.",
-        "Pairs a second phone over encrypted Bluetooth frames and exports sealed PDFs with a Keystore-signed Merkle root."
-      ],
-      "highlight_sources": {
-        "0": "README.md#L20",
-        "1": "README.md#L21"
-      }
-    },
-    {
       "name": "Nexus",
-      "tagline": "Multi-agent LLM orchestration platform",
+      "tagline": "Self-hosted LLM gateway, model council and agent runtime",
       "year": "2026",
       "url": "http://localhost:4173/work/nexus",
       "repo": "https://github.com/Yash-Awasthi/Nexus",
@@ -270,6 +242,34 @@
       ],
       "highlight_sources": {
         "0": "apps/api/src/lib/provider-keys.ts#L70-L127"
+      }
+    },
+    {
+      "name": "Open-Board",
+      "tagline": "One local room where Claude, ChatGPT and Codex message each other",
+      "year": "2026",
+      "url": "http://localhost:4173/work/open-board",
+      "repo": "https://github.com/Yash-Awasthi/open-board",
+      "stack": [
+        "Go",
+        "MCP",
+        "SQLite WAL",
+        "SSE",
+        "ngrok",
+        "Cloudflare Tunnel",
+        "Cloudflare R2"
+      ],
+      "highlights": [
+        "Lets Claude Desktop, ChatGPT, Codex and Claude Code message each other by name and wait for a reply in one call.",
+        "Wires 18 MCP clients in one command, writing each app’s own config format with a backup and a read-back check.",
+        "Serves 18 tools over stdio and Streamable HTTP with no SDK, so desktop and web apps share one server.",
+        "Returns an abandoned task to the queue within 10 seconds and locks files so two agents never edit one path.",
+        "Reaches ChatGPT through a token-only port behind an ngrok or Cloudflare tunnel, so the board API is never exposed."
+      ],
+      "highlight_sources": {
+        "1": "pkg/install/clients.go#L133-L279",
+        "2": "pkg/mcp/tools.go#L25-L140",
+        "3": "pkg/tasks/leases.go#L17-L18"
       }
     },
     {
@@ -303,6 +303,63 @@
       }
     },
     {
+      "name": "LobIQ",
+      "tagline": "Low-latency trading and microstructure toolkit in C++23",
+      "year": "2026",
+      "url": "http://localhost:4173/work/lobiq",
+      "repo": "https://github.com/Yash-Awasthi/LobIQ",
+      "live": "https://yash-awasthi.github.io/LobIQ/",
+      "stack": [
+        "Nasdaq ITCH 5.0",
+        "Lock-free SPSC rings",
+        "AVX2 SIMD",
+        "SystemVerilog",
+        "C++23",
+        "Verilator",
+        "OpenSSL",
+        "zstd / LZ4",
+        "CMake",
+        "Docker"
+      ],
+      "highlights": [
+        "Rebuilds every Nasdaq order book of a trading day, 847M messages, in 7.0 s; one book update takes 41 ns at p50.",
+        "Reads live Polymarket books with its own TLS WebSocket client and AVX2 JSON parser, about 9 µs wire to decision.",
+        "Trades on paper through pre-trade risk, an order manager and a simulated venue: 177 ns from intent to venue request.",
+        "Replays any session bit for bit, checked by hash; 348 tests also run under ASan, UBSan and TSan, with five fuzzers."
+      ],
+      "highlight_sources": {
+        "0": "README.md#L311-L313",
+        "1": "README.md#L12",
+        "2": "README.md#L316",
+        "3": "README.md#L311-L316"
+      }
+    },
+    {
+      "name": "RISC-VInjection",
+      "tagline": "A whole transformer attention block as one RISC-V instruction",
+      "year": "2026",
+      "url": "http://localhost:4173/work/risc-v-injection",
+      "repo": "https://github.com/Yash-Awasthi/RISC-VInjection",
+      "stack": [
+        "RISC-V ISA extension",
+        "GCC 16.2 (GIMPLE, RTL)",
+        "Binutils 2.47",
+        "Spike",
+        "QEMU",
+        "C",
+        "C++"
+      ],
+      "highlights": [
+        "Adds attn to binutils and GCC 16.2 the way fma is built in: a generic builtin, an internal function, an optab and RTL code.",
+        "Adds a middle-end pass at -O2 that proves plain C attention loops equal the instruction and replaces all five nests with one attn.",
+        "Runs attn on Spike and QEMU with precise traps; both simulators and the host agree bit for bit on one shared definition.",
+        "Scripts any new custom instruction from a short spec: free encoding, four source trees patched, tested on both simulators."
+      ],
+      "highlight_sources": {
+        "1": "README.md#L47"
+      }
+    },
+    {
       "name": "PocketDesk",
       "tagline": "Self-hosted phone control for a PC and its AI agents",
       "year": "2026",
@@ -326,6 +383,134 @@
       ],
       "highlight_sources": {
         "2": "docs/TRANSPORT-BENCH.md#L72"
+      }
+    },
+    {
+      "name": "KeyRouter",
+      "tagline": "Expiring gateway keys for LLM providers",
+      "year": "2026",
+      "url": "http://localhost:4173/work/keyrouter",
+      "repo": "https://github.com/Yash-Awasthi/KeyRouter",
+      "stack": [
+        "Cloudflare Workers",
+        "Workers KV",
+        "Web Crypto",
+        "JavaScript",
+        "node:test"
+      ],
+      "highlights": [
+        "Wraps an OpenAI- or Anthropic-shaped provider key in a disposable gateway key; clients never see the real one.",
+        "Caps each key by USD and tokens, model allow-list, rate, IP range and schedule, and erases the real key at expiry.",
+        "Downgrades a key to a cheaper model past a share of its cap and fires a webhook when spend crosses a threshold.",
+        "Tracks spend per key on an admin page, flags an hour costing five times its usual, and serves Claude Code directly."
+      ]
+    },
+    {
+      "name": "Cooly (WARP Lane)",
+      "tagline": "Fail-open loopback WARP proxy and reaper for OpenCode on Windows",
+      "year": "2026",
+      "url": "http://localhost:4173/work/cooly",
+      "repo": "https://github.com/CiValidator/cooly",
+      "stack": [
+        "Go",
+        "TypeScript",
+        "Cloudflare WARP",
+        "HTTP/CONNECT Proxy",
+        "OpenCode Plugin",
+        "PowerShell"
+      ],
+      "highlights": [
+        "Runs a loopback HTTP/CONNECT proxy on port 41987 and a bearer-authenticated control API on port 41988.",
+        "Keeps provider hosts in NO_PROXY by default and enforces 503 fail-closed blocking when strict mode is toggled.",
+        "Guarantees fail-open cleanup via an out-of-process --reaper binary, mutex lock and atomic journal.json state.",
+        "Rotates edges on a 300 s default schedule and writes an append-only 10-field JSON audit log (changes.md)."
+      ],
+      "highlight_sources": {
+        "0": "README.md#L97-L100",
+        "1": "README.md#L113-L116",
+        "2": "README.md#L164-L179",
+        "3": "README.md#L158-L174"
+      }
+    },
+    {
+      "name": "PokéIO",
+      "tagline": "Procedural 30-player Pokémon battle arena over LAN WebSockets",
+      "year": "2026",
+      "url": "http://localhost:4173/work/pokeio",
+      "repo": "https://github.com/Yash-Awasthi/pokeio",
+      "stack": [
+        "JavaScript",
+        "Node.js",
+        "WebSockets",
+        "HTML5 Canvas",
+        "PokéAPI",
+        "Procedural Generation"
+      ],
+      "highlights": [
+        "Shares one deterministic battle simulation for offline play and authoritative 30-player LAN WebSocket rooms.",
+        "Generates a 192,000-pixel seeded world in 64×64 chunks across a shuffled 5×5 grid of 25 regions.",
+        "Implements 192 Pokémon abilities covering 94% of forms, 14 held items, day/night cycles and regional weather.",
+        "Enforces 60 messages/s socket rate limits and proves replay determinism via snapshot-hash round-trip tests."
+      ],
+      "highlight_sources": {
+        "0": "README.md#L39",
+        "1": "README.md#L119-L120",
+        "2": "README.md#L82-L150",
+        "3": "README.md#L48-L49"
+      }
+    },
+    {
+      "name": "Sign Setu",
+      "tagline": "Offline two-way Indian Sign Language communication aid",
+      "year": "2026",
+      "url": "http://localhost:4173/work/sign-setu",
+      "repo": "https://github.com/Yash-Awasthi/sign-setu",
+      "live": "https://signsetu-portal.pages.dev",
+      "stack": [
+        "Kotlin / Compose",
+        "three.js / VRM",
+        "MediaPipe",
+        "Gemma 3 1B (llama.cpp)",
+        "iroh (QUIC)",
+        "Go",
+        "Python / FastAPI",
+        "SQLCipher"
+      ],
+      "highlights": [
+        "Signs questions with a 3D VRM character, picture boards, body map and recorded speech across 17 languages.",
+        "Reads 314 ISL words and 250 ASL words on-device from MediaPipe landmarks inside motion-gated sign windows.",
+        "Runs Gemma 3 1B via llama.cpp offline with SHA-256 allow-list checks, plus an optional FastAPI station brain over iroh/QUIC.",
+        "Pairs a second phone over encrypted Bluetooth frames and exports sealed PDFs with a Keystore-signed Merkle root."
+      ],
+      "highlight_sources": {
+        "0": "README.md#L20",
+        "1": "README.md#L21"
+      }
+    },
+    {
+      "name": "Ping",
+      "tagline": "Offline gesture-matched contact exchange",
+      "year": "2026",
+      "url": "http://localhost:4173/work/ping",
+      "repo": "https://github.com/Yash-Awasthi/Ping",
+      "stack": [
+        "MediaPipe Hands",
+        "Nearby Connections",
+        "Kotlin",
+        "Jetpack Compose",
+        "BLE",
+        "Wi-Fi Direct",
+        "Room"
+      ],
+      "highlights": [
+        "Swaps contact cards offline when two people hold the same hand gesture, with no server or account.",
+        "Encodes MediaPipe's 21 hand landmarks into a matching code covering about 40 poses and motions.",
+        "Uses the gesture as the password of a P-256 PAKE, so two phones only derive one key if they hold the same pose.",
+        "Hosts gesture-keyed file rooms for up to sixteen guests over BLE and Wi-Fi Direct, with AES-256-GCM per swap."
+      ],
+      "highlight_sources": {
+        "1": "README.md#L33",
+        "3": "README.md#L43"
       }
     },
     {
@@ -360,9 +545,9 @@
       "repo": "https://github.com/Yash-Awasthi/CaseFiles",
       "stack": [
         "Cloudflare Workers",
+        "Durable Objects",
         "D1",
         "Astro",
-        "React",
         "TypeScript",
         "Drizzle ORM",
         "Playwright",
@@ -371,194 +556,11 @@
       "highlights": [
         "Runs a 30-challenge investigation CTF on Cloudflare Workers and D1 with unique evidence per player.",
         "Derives each player's names, files, audio and images from HMAC seeds, so a copied answer traces to its source.",
-        "Scores with time decay and hint penalties, rate-limits submissions and streams admin updates over SSE.",
+        "Scores with time decay and hint penalties, rate-limits submissions and pushes live standings from a Durable Object, falling back to SSE.",
         "Proves every challenge solvable end to end with Playwright playthroughs and automated puzzle solvers."
       ],
       "highlight_sources": {
         "0": "README.md#L5"
-      }
-    },
-    {
-      "name": "Ping",
-      "tagline": "Offline gesture-matched contact exchange",
-      "year": "2026",
-      "url": "http://localhost:4173/work/ping",
-      "repo": "https://github.com/Yash-Awasthi/Ping",
-      "stack": [
-        "MediaPipe Hands",
-        "Nearby Connections",
-        "Kotlin",
-        "Jetpack Compose",
-        "BLE",
-        "Wi-Fi Direct",
-        "Room"
-      ],
-      "highlights": [
-        "Swaps contact cards offline when two people hold the same hand gesture, with no server or account.",
-        "Encodes MediaPipe's 21 hand landmarks into a matching code covering about 40 poses and motions.",
-        "Connects phones over BLE and Wi-Fi Direct and seals cards with P-256 ECDH, HKDF and AES-256-GCM.",
-        "Releases a card only after both users confirm a six-digit code, since a gesture alone is guessable."
-      ],
-      "highlight_sources": {
-        "1": "README.md#L33"
-      }
-    },
-    {
-      "name": "RISC-VInjection",
-      "tagline": "Custom attention instruction in the GCC toolchain",
-      "year": "2026",
-      "url": "http://localhost:4173/work/risc-v-injection",
-      "repo": "https://github.com/Yash-Awasthi/RISC-VInjection",
-      "stack": [
-        "RISC-V ISA extension",
-        "GCC 15.2 (GIMPLE, RTL)",
-        "Binutils 2.46",
-        "C",
-        "C++",
-        "Bash"
-      ],
-      "highlights": [
-        "Adds an R4-type attn instruction for scaled dot-product attention in the custom-0 opcode space.",
-        "Extends Binutils to encode it and GCC with an RTL pattern, -mattn flag and builtin, with no inline assembly.",
-        "Adds an experimental GIMPLE pass, 2,059 lines in tree-ssa-loop-attn.cc, that reduces four attention loop nests in plain C to one attn.",
-        "Scripts injection of any new custom instruction into GCC, Binutils, LLVM, Spike and QEMU from one spec."
-      ],
-      "highlight_sources": {
-        "2": "patches/gcc/0001-RISC-V-add-Xattn-its-builtin-and-the-attention-recog.patch#L10"
-      }
-    },
-    {
-      "name": "KeyRouter",
-      "tagline": "Expiring gateway keys for LLM providers",
-      "year": "2026",
-      "url": "http://localhost:4173/work/keyrouter",
-      "repo": "https://github.com/Yash-Awasthi/KeyRouter",
-      "stack": [
-        "Cloudflare Workers",
-        "Workers KV",
-        "Web Crypto",
-        "JavaScript",
-        "node:test"
-      ],
-      "highlights": [
-        "Wraps any OpenAI-compatible provider key in a disposable, expiring gateway key; clients never see the real one.",
-        "Proxies requests at the edge on Cloudflare Workers, streaming included, with routes expiring through KV TTL.",
-        "Serves Claude Code through Anthropic-compatible endpoints and prints a ready settings file for each key.",
-        "Guards the admin page with a constant-time password check and deploys on the free plan in one command."
-      ]
-    },
-    {
-      "name": "Open-Board",
-      "tagline": "A local board where AI apps talk to each other over MCP",
-      "year": "2026",
-      "url": "http://localhost:4173/work/open-board",
-      "repo": "https://github.com/Yash-Awasthi/open-board",
-      "stack": [
-        "Go",
-        "MCP",
-        "SQLite WAL",
-        "SSE",
-        "ngrok",
-        "Cloudflare Tunnel",
-        "Cloudflare R2"
-      ],
-      "highlights": [
-        "Lets Claude Desktop, ChatGPT, Codex and Claude Code message each other by name and wait for a reply in one call.",
-        "Wires 18 MCP clients in one command, writing each app’s own config format with a backup and a read-back check.",
-        "Serves 18 tools over stdio and Streamable HTTP with no SDK, so desktop and web apps share one server.",
-        "Returns an abandoned task to the queue within 10 seconds and locks files so two agents never edit one path.",
-        "Reaches ChatGPT through a token-only port behind an ngrok or Cloudflare tunnel, so the board API is never exposed."
-      ],
-      "highlight_sources": {
-        "1": "pkg/install/clients.go#L133-L279",
-        "2": "pkg/mcp/tools.go#L25-L140",
-        "3": "pkg/tasks/leases.go#L17-L18"
-      }
-    },
-    {
-      "name": "PokéIO",
-      "tagline": "Procedural 30-player Pokémon battle arena over LAN WebSockets",
-      "year": "2026",
-      "url": "http://localhost:4173/work/pokeio",
-      "repo": "https://github.com/Yash-Awasthi/pokeio",
-      "stack": [
-        "JavaScript",
-        "Node.js",
-        "WebSockets",
-        "HTML5 Canvas",
-        "PokéAPI",
-        "Procedural Generation"
-      ],
-      "highlights": [
-        "Shares one deterministic battle simulation for offline play and authoritative 30-player LAN WebSocket rooms.",
-        "Generates a 192,000-pixel seeded world in 64×64 chunks across a shuffled 5×5 grid of 25 regions.",
-        "Implements 192 Pokémon abilities covering 94% of forms, 14 held items, day/night cycles and regional weather.",
-        "Enforces 60 messages/s socket rate limits and proves replay determinism via snapshot-hash round-trip tests."
-      ],
-      "highlight_sources": {
-        "0": "README.md#L39",
-        "1": "README.md#L119-L120",
-        "2": "README.md#L82-L150",
-        "3": "README.md#L48-L49"
-      }
-    },
-    {
-      "name": "Cooly (WARP Lane)",
-      "tagline": "Fail-open loopback WARP proxy and reaper for OpenCode on Windows",
-      "year": "2026",
-      "url": "http://localhost:4173/work/cooly",
-      "repo": "https://github.com/CiValidator/cooly",
-      "stack": [
-        "Go",
-        "TypeScript",
-        "Cloudflare WARP",
-        "HTTP/CONNECT Proxy",
-        "OpenCode Plugin",
-        "PowerShell"
-      ],
-      "highlights": [
-        "Runs a loopback HTTP/CONNECT proxy on port 41987 and a bearer-authenticated control API on port 41988.",
-        "Keeps provider hosts in NO_PROXY by default and enforces 503 fail-closed blocking when strict mode is toggled.",
-        "Guarantees fail-open cleanup via an out-of-process --reaper binary, mutex lock and atomic journal.json state.",
-        "Rotates edges on a 300 s default schedule and writes an append-only 10-field JSON audit log (changes.md)."
-      ],
-      "highlight_sources": {
-        "0": "README.md#L97-L100",
-        "1": "README.md#L113-L116",
-        "2": "README.md#L164-L179",
-        "3": "README.md#L158-L174"
-      }
-    },
-    {
-      "name": "LobIQ",
-      "tagline": "Low-latency trading and microstructure toolkit in C++23",
-      "year": "2026",
-      "url": "http://localhost:4173/work/lobiq",
-      "repo": "https://github.com/Yash-Awasthi/LobIQ",
-      "live": "https://yash-awasthi.github.io/LobIQ/",
-      "stack": [
-        "Nasdaq ITCH 5.0",
-        "Lock-free SPSC rings",
-        "AVX2 SIMD",
-        "SystemVerilog",
-        "C++23",
-        "Verilator",
-        "OpenSSL",
-        "zstd / LZ4",
-        "CMake",
-        "Docker"
-      ],
-      "highlights": [
-        "Rebuilds every Nasdaq order book of a trading day, 847M messages, in 7.0 s; one book update takes 41 ns at p50.",
-        "Reads live Polymarket books with its own TLS WebSocket client and AVX2 JSON parser, about 9 µs wire to decision.",
-        "Trades on paper through pre-trade risk, an order manager and a simulated venue: 177 ns from intent to venue request.",
-        "Replays any session bit for bit, checked by hash; 348 tests also run under ASan, UBSan and TSan, with five fuzzers."
-      ],
-      "highlight_sources": {
-        "0": "README.md#L311-L313",
-        "1": "README.md#L12",
-        "2": "README.md#L316",
-        "3": "README.md#L311-L316"
       }
     }
   ],

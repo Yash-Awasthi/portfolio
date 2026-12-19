@@ -141,6 +141,24 @@ export function compileLit(gl, object, camera, scene) {
 // Starts from a sphere of `radius`, then frames the measured content as tightly as it has been seen
 // to reach (entrances and swings included): it fills the view and is never cut.
 const BOX = new THREE.Box3();
+const PART = new THREE.Box3();
+// Box3.setFromObject, except that a subtree flagged `userData.noFit` is skipped: Jolly's skinned meshes
+// carry bind-pose boxes a unit below him, which fitted the camera to twice his height. He brings a
+// box of his own largest pose instead.
+function measure(o) {
+  if (o.userData.noFit) return;
+  if (o.isMesh) {
+    if (o.boundingBox !== undefined) {
+      if (o.boundingBox === null) o.computeBoundingBox();
+      PART.copy(o.boundingBox);
+    } else {
+      if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+      PART.copy(o.geometry.boundingBox);
+    }
+    BOX.union(PART.applyMatrix4(o.matrixWorld));
+  }
+  for (const child of o.children) measure(child);
+}
 function Fit({ radius, target }) {
   const camera = useThree((st) => st.camera);
   const size = useThree((st) => st.size);
@@ -156,51 +174,67 @@ function Fit({ radius, target }) {
     camera.position.set(0, 0, need.current);
     camera.updateProjectionMatrix();
   }, [camera, size, radius]);
-  useFrame(() => {
+  // Measuring is every tenth frame, but the camera eases every frame, and the first measurement snaps:
+  // easing only on measuring frames took seconds to settle, so the hero plush visibly shrank after load.
+  useFrame((_, dt) => {
     const g = target.current;
+    if (!g || !g.parent.visible) return;
+    if (seen.current) {
+      camera.position.set(0, 0, camera.position.z + (need.current - camera.position.z) * (1 - Math.exp(-dt * 8)));
+    }
     // measure only once the content is shown, with fresh matrices
-    if (!g || !g.parent.visible || ++tick.current % 10) return;
+    if (seen.current && ++tick.current % 10) return;
     g.updateWorldMatrix(true, true);
-    BOX.setFromObject(g);
+    BOX.makeEmpty();
+    measure(g);
     if (BOX.isEmpty()) return;
     // `size` is the box at mount; View resets the camera's aspect to the live box every frame
-    if (camera.aspect !== aspect.current) seen.current = false;
+    const fresh = !seen.current || camera.aspect !== aspect.current;
     aspect.current = camera.aspect;
     const v = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
     const x = Math.max(Math.abs(BOX.min.x), Math.abs(BOX.max.x));
     const y = Math.max(Math.abs(BOX.min.y), Math.abs(BOX.max.y));
     const want = (Math.max(y / v, x / (v * camera.aspect)) + BOX.max.z) * 1.04;
-    if (!seen.current || want > need.current) need.current = want;
+    if (fresh || want > need.current) need.current = want;
+    if (!seen.current) camera.position.set(0, 0, need.current);
     seen.current = true;
-    camera.position.set(0, 0, camera.position.z + (need.current - camera.position.z) * 0.15);
   });
   return null;
 }
 
-// `bare` drops the default lights for content that brings its own.
+// `bare` drops the default lights for content that brings its own and marks itself ready (Jolly).
+// `data-ready` on the box is what retires the poster beside it, so the still holds until this scene
+// can actually be seen rather than until the shared canvas exists.
 export function Scene({ className, style, children, fov = 35, radius = 1.9, bare = false, ...props }) {
   const content = useRef();
+  const [ready, setReady] = useState(false);
   // A View needs the one canvas; in lite mode there is none, and drei's View would throw rather than
   // shrug. Every page mounts its 3D through this function, so the guard belongs here and once.
   const { lite } = useLite();
   if (lite) return null;
   return (
-    <View className={className} style={style} {...props}>
+    <View className={className} style={style} data-ready={ready && !bare ? '' : undefined} {...props}>
       <PerspectiveCamera makeDefault position={[0, 0, 6]} fov={fov} />
       <Fit radius={radius} target={content} />
       {!bare && <ambientLight intensity={0.4} />}
       {!bare && <directionalLight position={[3, 5, 4]} intensity={1.2} />}
-      <Compiled target={content}>{children}</Compiled>
+      <Compiled target={content} onReady={() => setReady(true)}>
+        {children}
+      </Compiled>
     </View>
   );
 }
 
 // Content stays hidden until its shaders finish compiling in the background; drawing it first
 // compiled them on the main thread and froze the page.
-function Compiled({ target, children }) {
+function Compiled({ target, children, onReady }) {
   const [ready, setReady] = useState(false);
   const { gl, camera, scene } = useThree();
-  const compile = () => compileLit(gl, target.current, camera, scene).then(() => setReady(true));
+  const compile = () =>
+    compileLit(gl, target.current, camera, scene).then(() => {
+      setReady(true);
+      onReady?.();
+    });
   return (
     <group visible={ready}>
       <group ref={target}>
