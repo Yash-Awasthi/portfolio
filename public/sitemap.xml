@@ -46,11 +46,6 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>http://localhost:4173/work/risc-v-injection</loc>
-    <lastmod>2026-12-19</lastmod>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>http://localhost:4173/work/pocketdesk</loc>
     <lastmod>2026-12-19</lastmod>
     <priority>0.8</priority>
@@ -87,6 +82,11 @@
   </url>
   <url>
     <loc>http://localhost:4173/work/casefiles</loc>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>http://localhost:4173/work/risc-v-injection</loc>
     <lastmod>2026-12-19</lastmod>
     <priority>0.8</priority>
   </url>

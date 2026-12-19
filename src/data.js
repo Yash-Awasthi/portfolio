@@ -202,41 +202,6 @@ export const PROJECTS = [
     },
   },
   {
-    slug: 'risc-v-injection',
-    name: 'RISC-VInjection',
-    line: 'A whole transformer attention block as one RISC-V instruction',
-    year: '2026',
-    tags: ['low-level', 'systems'],
-    stat: 'Plain C attention compiled to one instruction',
-    stack: ['RISC-V ISA extension', 'GCC 16.2 (GIMPLE, RTL)', 'Binutils 2.47', 'Spike', 'QEMU', 'C', 'C++'],
-    github: 'https://github.com/Yash-Awasthi/RISC-VInjection',
-    shape: 'chip',
-    color: '#237a94',
-    tint: '#d9eaee',
-    overview:
-      'RISC-VInjection adds Xattn, a custom RISC-V extension whose single attn instruction computes a complete multi-head attention block: Q/K/V projections, masked softmax attention per head and the output projection. It is built end to end on current upstream binutils, GCC, Spike and QEMU, and plain C attention loops compile to it with no flags or headers.',
-    points: [
-      'Adds attn to binutils and GCC 16.2 the way fma is built in: a generic builtin, an internal function, an optab and RTL code.',
-      'Adds a middle-end pass at -O2 that proves plain C attention loops equal the instruction and replaces all five nests with one attn.',
-      'Runs attn on Spike and QEMU with precise traps; both simulators and the host agree bit for bit on one shared definition.',
-      'Scripts any new custom instruction from a short spec: free encoding, four source trees patched, tested on both simulators.',
-    ],
-    claimSources: {
-      1: 'README.md#L47',
-    },
-    story: {
-      problem:
-        'A new instruction is only worth proposing if a compiler can emit it from ordinary code and a simulator can prove what it computes.',
-      approach:
-        'Xattn gets an encoding in binutils, a GCC builtin, optab and RTL code, a middle-end pass that recognises attention written in plain C, and models in Spike and QEMU that share one C definition.',
-      result:
-        'At -O2 with no flags, five attention loop nests in plain C become one attn instruction, and Spike, QEMU and the host agree bit for bit.',
-      source: 'README.md#L44-L52',
-      tradeoff:
-        'Recognising attention in loops only matches the shapes the pass can prove equal, so a rewritten loop falls back to ordinary code behind a runtime guard rather than risking a wrong answer.',
-    },
-  },
-  {
     slug: 'pocketdesk',
     name: 'PocketDesk',
     line: 'Self-hosted phone control for a PC and its AI agents',
@@ -533,6 +498,41 @@ export const PROJECTS = [
       source: 'README.md#L5',
       tradeoff:
         'Seeded evidence means a run cannot be replayed from another player notes, and the solvability pass is a build cost paid on every challenge change.',
+    },
+  },
+  {
+    slug: 'risc-v-injection',
+    name: 'RISC-VInjection',
+    line: 'A whole transformer attention block as one RISC-V instruction',
+    year: '2026',
+    tags: ['low-level', 'systems'],
+    stat: 'Plain C attention compiled to one instruction',
+    stack: ['RISC-V ISA extension', 'GCC 16.2 (GIMPLE, RTL)', 'Binutils 2.47', 'Spike', 'QEMU', 'C', 'C++'],
+    github: 'https://github.com/Yash-Awasthi/RISC-VInjection',
+    shape: 'chip',
+    color: '#237a94',
+    tint: '#d9eaee',
+    overview:
+      'RISC-VInjection adds Xattn, a custom RISC-V extension whose single attn instruction computes a complete multi-head attention block: Q/K/V projections, masked softmax attention per head and the output projection. It is built end to end on current upstream binutils, GCC, Spike and QEMU, and plain C attention loops compile to it with no flags or headers.',
+    points: [
+      'Adds attn to binutils and GCC 16.2 the way fma is built in: a generic builtin, an internal function, an optab and RTL code.',
+      'Adds a middle-end pass at -O2 that proves plain C attention loops equal the instruction and replaces all five nests with one attn.',
+      'Runs attn on Spike and QEMU with precise traps; both simulators and the host agree bit for bit on one shared definition.',
+      'Scripts any new custom instruction from a short spec: free encoding, four source trees patched, tested on both simulators.',
+    ],
+    claimSources: {
+      1: 'README.md#L47',
+    },
+    story: {
+      problem:
+        'A new instruction is only worth proposing if a compiler can emit it from ordinary code and a simulator can prove what it computes.',
+      approach:
+        'Xattn gets an encoding in binutils, a GCC builtin, optab and RTL code, a middle-end pass that recognises attention written in plain C, and models in Spike and QEMU that share one C definition.',
+      result:
+        'At -O2 with no flags, five attention loop nests in plain C become one attn instruction, and Spike, QEMU and the host agree bit for bit.',
+      source: 'README.md#L44-L52',
+      tradeoff:
+        'Recognising attention in loops only matches the shapes the pass can prove equal, so a rewritten loop falls back to ordinary code behind a runtime guard rather than risking a wrong answer.',
     },
   },
 ];

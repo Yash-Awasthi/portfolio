@@ -189,29 +189,6 @@
           "url": "https://drive.google.com/file/d/1Fi3ucbdtgykOgTswaX_vapLCxWNQwM_N/view?usp=sharing"
         }
       ]
-    },
-    {
-      "organisation": "Department of Physics, NIT Raipur",
-      "role": "Research Intern – Real-time Sea-to-Air Speech Transmission",
-      "period": "May 2025 – Jul 2025",
-      "stack": [
-        "Python",
-        "NumPy",
-        "SciPy",
-        "Socket Programming",
-        "Digital Signal Processing"
-      ],
-      "highlights": [
-        "Replicated and extended MIT Media Lab's TARF acoustic-RF system (SIGCOMM 2018).",
-        "Built a socket-based pipeline with <200 ms latency and improved signal quality by 8–12 dB."
-      ],
-      "supervisor": "Prof. Y. Janapati",
-      "links": [
-        {
-          "label": "TARF, SIGCOMM 2018",
-          "url": "https://dl.acm.org/doi/10.1145/3230543.3230547"
-        }
-      ]
     }
   ],
   "projects": [
@@ -332,31 +309,6 @@
         "1": "README.md#L12",
         "2": "README.md#L316",
         "3": "README.md#L311-L316"
-      }
-    },
-    {
-      "name": "RISC-VInjection",
-      "tagline": "A whole transformer attention block as one RISC-V instruction",
-      "year": "2026",
-      "url": "http://localhost:4173/work/risc-v-injection",
-      "repo": "https://github.com/Yash-Awasthi/RISC-VInjection",
-      "stack": [
-        "RISC-V ISA extension",
-        "GCC 16.2 (GIMPLE, RTL)",
-        "Binutils 2.47",
-        "Spike",
-        "QEMU",
-        "C",
-        "C++"
-      ],
-      "highlights": [
-        "Adds attn to binutils and GCC 16.2 the way fma is built in: a generic builtin, an internal function, an optab and RTL code.",
-        "Adds a middle-end pass at -O2 that proves plain C attention loops equal the instruction and replaces all five nests with one attn.",
-        "Runs attn on Spike and QEMU with precise traps; both simulators and the host agree bit for bit on one shared definition.",
-        "Scripts any new custom instruction from a short spec: free encoding, four source trees patched, tested on both simulators."
-      ],
-      "highlight_sources": {
-        "1": "README.md#L47"
       }
     },
     {
@@ -561,6 +513,31 @@
       ],
       "highlight_sources": {
         "0": "README.md#L5"
+      }
+    },
+    {
+      "name": "RISC-VInjection",
+      "tagline": "A whole transformer attention block as one RISC-V instruction",
+      "year": "2026",
+      "url": "http://localhost:4173/work/risc-v-injection",
+      "repo": "https://github.com/Yash-Awasthi/RISC-VInjection",
+      "stack": [
+        "RISC-V ISA extension",
+        "GCC 16.2 (GIMPLE, RTL)",
+        "Binutils 2.47",
+        "Spike",
+        "QEMU",
+        "C",
+        "C++"
+      ],
+      "highlights": [
+        "Adds attn to binutils and GCC 16.2 the way fma is built in: a generic builtin, an internal function, an optab and RTL code.",
+        "Adds a middle-end pass at -O2 that proves plain C attention loops equal the instruction and replaces all five nests with one attn.",
+        "Runs attn on Spike and QEMU with precise traps; both simulators and the host agree bit for bit on one shared definition.",
+        "Scripts any new custom instruction from a short spec: free encoding, four source trees patched, tested on both simulators."
+      ],
+      "highlight_sources": {
+        "1": "README.md#L47"
       }
     }
   ],

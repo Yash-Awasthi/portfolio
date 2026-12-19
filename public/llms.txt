@@ -17,7 +17,6 @@ positions, with links to source code.
 - [Open-Board](http://localhost:4173/work/open-board) — One local room where Claude, ChatGPT and Codex message each other (2026). Code: https://github.com/Yash-Awasthi/open-board
 - [FinScrape](http://localhost:4173/work/finscrape) — Geopolitical market advisory (2026). Code: https://github.com/Yash-Awasthi/FinScrape, live: https://winfin.pages.dev/app/
 - [LobIQ](http://localhost:4173/work/lobiq) — Low-latency trading and microstructure toolkit in C++23 (2026). Code: https://github.com/Yash-Awasthi/LobIQ, live: https://yash-awasthi.github.io/LobIQ/
-- [RISC-VInjection](http://localhost:4173/work/risc-v-injection) — A whole transformer attention block as one RISC-V instruction (2026). Code: https://github.com/Yash-Awasthi/RISC-VInjection
 - [PocketDesk](http://localhost:4173/work/pocketdesk) — Self-hosted phone control for a PC and its AI agents (2026). Code: https://github.com/Yash-Awasthi/PocketDesk
 - [KeyRouter](http://localhost:4173/work/keyrouter) — Expiring gateway keys for LLM providers (2026). Code: https://github.com/Yash-Awasthi/KeyRouter
 - [Cooly (WARP Lane)](http://localhost:4173/work/cooly) — Fail-open loopback WARP proxy and reaper for OpenCode on Windows (2026). Code: https://github.com/CiValidator/cooly
@@ -26,6 +25,7 @@ positions, with links to source code.
 - [Ping](http://localhost:4173/work/ping) — Offline gesture-matched contact exchange (2026). Code: https://github.com/Yash-Awasthi/Ping
 - [AdapFit](http://localhost:4173/work/adapfit) — Adaptive fitness and recovery engine (2026). Code: https://github.com/Yash-Awasthi/AdapFit
 - [CaseFiles](http://localhost:4173/work/casefiles) — Per-player personalised CTF platform (2025). Code: https://github.com/Yash-Awasthi/CaseFiles
+- [RISC-VInjection](http://localhost:4173/work/risc-v-injection) — A whole transformer attention block as one RISC-V instruction (2026). Code: https://github.com/Yash-Awasthi/RISC-VInjection
 
 ## Elsewhere
 

@@ -10,7 +10,7 @@ export const FACETS = [
   { id: 'web', label: 'Web apps' },
   { id: 'low-level', label: 'C / low level' },
   { id: 'systems', label: 'Systems' },
-  { id: 'tools', label: 'External tools' },
+  { id: 'tools', label: 'Dev tools' },
   { id: 'game', label: 'Game' },
 ];
 
