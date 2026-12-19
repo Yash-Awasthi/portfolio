@@ -30,13 +30,14 @@ export function LiteProvider({ children }) {
     typeof window === 'undefined' ? { lite: false, reason: 'off' } : initial(),
   );
 
-  // Reduced motion is not a suggestion: it forces lite on while it is set, whatever is stored.
-  const lite = reduce || state.lite;
-  const reason = reduce ? 'motion' : state.reason;
+  // Reduced motion turns Lite on by default, unless the reader explicitly chose otherwise with the toggle.
+  const lite = state.reason === 'chosen' ? state.lite : reduce || state.lite;
+  const reason = state.reason === 'chosen' ? 'chosen' : reduce ? 'motion' : state.reason;
 
   const toggle = useCallback(() => {
     setState((now) => {
-      const next = !(now.lite || reduce);
+      const current = now.reason === 'chosen' ? now.lite : reduce || now.lite;
+      const next = !current;
       try {
         window.localStorage.setItem(KEY, next ? 'on' : 'off');
       } catch {
