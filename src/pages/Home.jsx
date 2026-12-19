@@ -182,6 +182,7 @@ function Hero() {
               className="h-full w-full"
               style={{ transform: 'translateX(100vw)' }}
               radius={1.3}
+              pad={1.3}
               bare
             >
               <Suspense fallback={null}>

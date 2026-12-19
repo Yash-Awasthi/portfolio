@@ -7,7 +7,7 @@ import { useLite } from '../lib/lite';
 import { start, subscribe } from '../lib/frames';
 
 // A buffer past the GPU's limits is silently shrunk and every View lands off its box (zooming far
-// out does this), so the pixel ratio drops to keep it under 4096² pixels and 8192 a side.
+// out does this), so the pixel ratio drops to keep it under 4096Â² pixels and 8192 a side.
 const pixelRatio = () => {
   // The prerenderer renders this tree in Node, where a window does not exist; the canvas never mounts there.
   if (typeof window === 'undefined') return 1;
@@ -159,7 +159,7 @@ function measure(o) {
   }
   for (const child of o.children) measure(child);
 }
-function Fit({ radius, target }) {
+function Fit({ radius, target, pad }) {
   const camera = useThree((st) => st.camera);
   const size = useThree((st) => st.size);
   const need = useRef(0);
@@ -194,7 +194,7 @@ function Fit({ radius, target }) {
     const v = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
     const x = Math.max(Math.abs(BOX.min.x), Math.abs(BOX.max.x));
     const y = Math.max(Math.abs(BOX.min.y), Math.abs(BOX.max.y));
-    const want = (Math.max(y / v, x / (v * camera.aspect)) + BOX.max.z) * 1.04;
+    const want = (Math.max(y / v, x / (v * camera.aspect)) + BOX.max.z) * pad;
     if (fresh || want > need.current) need.current = want;
     if (!seen.current) camera.position.set(0, 0, need.current);
     seen.current = true;
@@ -205,7 +205,7 @@ function Fit({ radius, target }) {
 // `bare` drops the default lights for content that brings its own and marks itself ready (Jolly).
 // `data-ready` on the box is what retires the poster beside it, so the still holds until this scene
 // can actually be seen rather than until the shared canvas exists.
-export function Scene({ className, style, children, fov = 35, radius = 1.9, bare = false, ...props }) {
+export function Scene({ className, style, children, fov = 35, radius = 1.9, pad = 1.04, bare = false, ...props }) {
   const content = useRef();
   const [ready, setReady] = useState(false);
   // A View needs the one canvas; in lite mode there is none, and drei's View would throw rather than
@@ -215,7 +215,7 @@ export function Scene({ className, style, children, fov = 35, radius = 1.9, bare
   return (
     <View className={className} style={style} data-ready={ready && !bare ? '' : undefined} {...props}>
       <PerspectiveCamera makeDefault position={[0, 0, 6]} fov={fov} />
-      <Fit radius={radius} target={content} />
+      <Fit radius={radius} target={content} pad={pad} />
       {!bare && <ambientLight intensity={0.4} />}
       {!bare && <directionalLight position={[3, 5, 4]} intensity={1.2} />}
       <Compiled target={content} onReady={() => setReady(true)}>

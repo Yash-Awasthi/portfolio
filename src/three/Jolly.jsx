@@ -13,8 +13,8 @@ const FURRY = ['Body', 'ArmL', 'ArmR', 'LegL', 'LegR'];
 const DRAW_BASE = { LegL: 0, LegR: 0, Body: 100, ArmL: 200, ArmR: 200 };
 
 // Linear values for a warm cream plush; the old tan read as grey-brown dust under the cool studio light.
-const ROOT = new THREE.Color(0.7, 0.48, 0.28);
-const TIP = new THREE.Color(0.97, 0.8, 0.54);
+const ROOT = new THREE.Color(0.64, 0.5, 0.38);
+const TIP = new THREE.Color(0.91, 0.8, 0.65);
 const SKIN = new THREE.Color(0.84, 0.6, 0.42);
 const BLUSH = new THREE.Color(0.8, 0.36, 0.33);
 
