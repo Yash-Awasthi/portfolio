@@ -462,6 +462,25 @@ winner, re-shoot.
 
 ---
 
+## Phase 7 — Content refresh and distinct 3D artefacts
+
+**Why:** every project should read as its own case study and show its own figure and motion.
+**Done when:** each project in `src/data.js` names a shape in `Artifacts.jsx` that no other project uses.
+
+- **m7.1.1 Content refresh**
+  - [x] Add Sign Setu, PokéIO and Cooly to `PROJECTS`; refresh Open-Board's stack (SQLite WAL, Cloudflare R2) and LobIQ's claim lines; keep the deleted MinimalSkills repository off the site.
+  - verified-here: `node tools/data.check.mjs` -> `data ok (13 projects, 54 bullets, 17 sourced numbers, 1 Person schema)`; `src/now.json` regenerated for the 13 live repositories; `npm run build` updates `public/cv.json`, `public/llms.txt`, `public/sitemap.xml` and the font subset from the same data.
+- **m7.1.2 Stack facets and tokens**
+  - [x] Map every new stack label to exactly one facet and add matching accent/tint pairs and `DESIGN.md` rows.
+  - verified-here: `node src/lib/facets.js` imports cleanly; `node tools/tokens.check.mjs` -> `tokens ok (5 stops, 13 project pairs, no raw hex in 8 component files)`; `node tools/design.check.mjs` -> `design ok (...)`.
+- **m7.2 Per-project 3D figures**
+  - [x] Sign Setu gets `bridge` (`SignBridge`), Open-Board gets `board` (`OpenBoard`) instead of reusing Nexus's `council`, PokéIO gets `arena` (`PokeArena`) and Cooly gets `lane` (`WarpLane`); the 13 projects map one-to-one onto the 13 `SHAPES` entries.
+- **m7.3 Per-project animation stories**
+  - [x] Each new shape has its own `useStory` initial state, timeline and `useFrame` motion: Sign Setu signs and arcs caption tiles into a sealed tablet, Open-Board sends @mention packets and snaps its file-lock clamp, PokéIO ripples its 5x5 chunk grid under an orbiting party, Cooly streams packets through its WARP tunnel and closes the strict-mode gate.
+  - verified-here: `npm run check` and `npm run check:browser` pass; `npm run posters` recaptures every still from the built scenes.
+
+---
+
 ## 7. Execution model: waves, effort, exit gates
 
 Effort: **S** ≤ 1 day, **M** 2–3 days.

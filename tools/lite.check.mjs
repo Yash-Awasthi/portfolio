@@ -4,6 +4,7 @@
 // are what get measured here.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
+import { PROJECTS } from '../src/data.js';
 import { serve } from './serve.mjs';
 
 const server = await serve(0);
@@ -83,7 +84,7 @@ const canvasAppears = async (page, timeout = 30_000) => {
   const text = await page.locator('body').innerText();
   for (const wanted of ['Work', 'Journey', 'Contact']) if (!text.includes(wanted)) fail(`lite mode lost "${wanted}"`);
   const rows = await page.locator('a[href^="/work/"]').count();
-  if (rows < 9) fail(`lite mode shows ${rows} project links, expected 9`);
+  if (rows < PROJECTS.length) fail(`lite mode shows ${rows} project links, expected ${PROJECTS.length}`);
 
   // No smooth scroll: the document scrolls natively, which is what the wrapper would have replaced.
   await page.evaluate(() => window.scrollTo(0, 600));

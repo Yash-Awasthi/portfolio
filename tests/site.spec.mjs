@@ -207,7 +207,7 @@ test('the lite switch turns the 3D off and the page still reads', async ({ page 
   await expect(page.getByRole('button', { name: /lite on/i })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('canvas')).toHaveCount(0);
   // the hero sentence and the project rows are the page; they must survive the switch
-  await expect(page.locator('a[href^="/work/"]')).toHaveCount(9);
+  await expect(page.locator('a[href^="/work/"]')).toHaveCount(PROJECTS.length);
   await expect(page.locator('h1')).toBeVisible();
 });
 

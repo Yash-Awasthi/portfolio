@@ -17,6 +17,50 @@ export const SOCIAL = [
 // Each stack leads with what the project experiments with.
 export const PROJECTS = [
   {
+    slug: 'sign-setu',
+    name: 'Sign Setu',
+    line: 'Offline two-way Indian Sign Language communication aid',
+    year: '2026',
+    stack: [
+      'Kotlin / Compose',
+      'three.js / VRM',
+      'MediaPipe',
+      'Gemma 3 1B (llama.cpp)',
+      'iroh (QUIC)',
+      'Go',
+      'Python / FastAPI',
+      'SQLCipher',
+    ],
+    github: 'https://github.com/Yash-Awasthi/sign-setu',
+    live: 'https://signsetu-portal.pages.dev',
+    shape: 'bridge',
+    color: '#2c6eb5',
+    tint: '#dfeaf6',
+    overview:
+      'Sign Setu is an offline-first Android app that helps a police officer communicate with a person who is deaf, non-verbal, traumatised or speaking another language. A 3D VRM avatar signs questions in draft ISL order alongside picture boards, body maps and captions, while MediaPipe reads signed answers on-device and sessions seal into tamper-evident PDFs.',
+    points: [
+      'Signs questions with a 3D VRM character, picture boards, body map and recorded speech across 17 languages.',
+      'Reads 314 ISL words and 250 ASL words on-device from MediaPipe landmarks inside motion-gated sign windows.',
+      'Runs Gemma 3 1B via llama.cpp offline with SHA-256 allow-list checks, plus an optional FastAPI station brain over iroh/QUIC.',
+      'Pairs a second phone over encrypted Bluetooth frames and exports sealed PDFs with a Keystore-signed Merkle root.',
+    ],
+    claimSources: {
+      0: 'README.md#L20',
+      1: 'README.md#L21',
+    },
+    story: {
+      problem:
+        'Frontline officers often meet deaf, non-verbal or distressed people with no interpreter available and no reliable mobile signal.',
+      approach:
+        'An offline-first Kotlin app pairs a 3D VRM signing avatar with on-device MediaPipe sign reading, SQLCipher storage, a local Gemma 3 1B model and an optional station brain over iroh/QUIC.',
+      result:
+        'Supports 314 ISL words, 250 experimental ASL words and 17 caption languages completely offline inside a 95.1 MB app bundle.',
+      source: 'README.md#L6-L21',
+      tradeoff:
+        'It is a communication aid rather than a certified interpreter, so sign guesses are only shown to the officer until confirmed on a picture card.',
+    },
+  },
+  {
     slug: 'nexus',
     name: 'Nexus',
     line: 'Multi-agent LLM orchestration platform',
@@ -302,9 +346,9 @@ export const PROJECTS = [
     name: 'Open-Board',
     line: 'A local board where AI apps talk to each other over MCP',
     year: '2026',
-    stack: ['Go', 'MCP', 'SQLite', 'SSE', 'ngrok', 'Cloudflare Tunnel'],
+    stack: ['Go', 'MCP', 'SQLite WAL', 'SSE', 'ngrok', 'Cloudflare Tunnel', 'Cloudflare R2'],
     github: 'https://github.com/Yash-Awasthi/open-board',
-    shape: 'council',
+    shape: 'board',
     color: '#7a4fc9',
     tint: '#ebe4f5',
     overview:
@@ -334,6 +378,78 @@ export const PROJECTS = [
     },
     image: '/work/open-board',
     imageAlt: 'Open-Board dashboard with rooms, agents and a ChatGPT and Claude debate',
+  },
+  {
+    slug: 'pokeio',
+    name: 'PokéIO',
+    line: 'Procedural 30-player Pokémon battle arena over LAN WebSockets',
+    year: '2026',
+    stack: ['JavaScript', 'Node.js', 'WebSockets', 'HTML5 Canvas', 'PokéAPI', 'Procedural Generation'],
+    github: 'https://github.com/Yash-Awasthi/pokeio',
+    shape: 'arena',
+    color: '#c94a38',
+    tint: '#f6e4e1',
+    overview:
+      'PokéIO is a slither.io-style real-time Pokémon arena running one deterministic simulation across offline play and an authoritative 30-player LAN WebSocket server. A seeded 6000×6000-tile world streams in 64×64 chunks across 25 regions, with 192 implemented abilities, regional gyms, Battle Royale, Teams, and Daily Challenge modes.',
+    points: [
+      'Shares one deterministic battle simulation for offline play and authoritative 30-player LAN WebSocket rooms.',
+      'Generates a 192,000-pixel seeded world in 64×64 chunks across a shuffled 5×5 grid of 25 regions.',
+      'Implements 192 Pokémon abilities covering 94% of forms, 14 held items, day/night cycles and regional weather.',
+      'Enforces 60 messages/s socket rate limits and proves replay determinism via snapshot-hash round-trip tests.',
+    ],
+    claimSources: {
+      0: 'README.md#L39',
+      1: 'README.md#L119-L120',
+      2: 'README.md#L82-L150',
+      3: 'README.md#L48-L49',
+    },
+    story: {
+      problem:
+        'Browser arenas rarely share the exact simulation between solo play and multiplayer, causing desyncs and stale bots.',
+      approach:
+        'One seeded simulation ticks identically on client and Node.js server, streaming 64×64 world chunks on demand while pulling sprites, moves and cries from PokéAPI.',
+      result:
+        '192 abilities cover 94% of forms across a 192,000-pixel world with deterministic JSON replay verified by snapshot hash.',
+      source: 'README.md#L82-L212',
+      tradeoff:
+        'Game assets are never redistributed in the repo, so a first-time host runs a one-time fetch script against PokéAPI before starting.',
+    },
+  },
+  {
+    slug: 'cooly',
+    name: 'Cooly (WARP Lane)',
+    line: 'Fail-open loopback WARP proxy and reaper for OpenCode on Windows',
+    year: '2026',
+    stack: ['Go', 'TypeScript', 'Cloudflare WARP', 'HTTP/CONNECT Proxy', 'OpenCode Plugin', 'PowerShell'],
+    github: 'https://github.com/CiValidator/cooly',
+    shape: 'lane',
+    color: '#d96b27',
+    tint: '#f6e7dc',
+    overview:
+      'Cooly (Proxy) gives OpenCode on Windows a scoped, fail-open Cloudflare WARP lane. A Go launcher owns a loopback HTTP/CONNECT proxy and bearer-authenticated control API, sets proxy variables strictly inside the OpenCode process tree, and uses an out-of-process reaper and crash journal so an unclean exit never leaves the machine or WARP stuck.',
+    points: [
+      'Runs a loopback HTTP/CONNECT proxy on port 41987 and a bearer-authenticated control API on port 41988.',
+      'Keeps provider hosts in NO_PROXY by default and enforces 503 fail-closed blocking when strict mode is toggled.',
+      'Guarantees fail-open cleanup via an out-of-process --reaper binary, mutex lock and atomic journal.json state.',
+      'Rotates edges on a 300 s default schedule and writes an append-only 10-field JSON audit log (changes.md).',
+    ],
+    claimSources: {
+      0: 'README.md#L97-L100',
+      1: 'README.md#L113-L116',
+      2: 'README.md#L164-L179',
+      3: 'README.md#L158-L174',
+    },
+    story: {
+      problem:
+        'Routing a desktop coding agent through a VPN or proxy on Windows easily leaks system-wide settings or strands traffic if the app crashes.',
+      approach:
+        'Proxy variables stay scoped to the OpenCode process tree, a Go launcher pairs with an OpenCode plugin, and a detached reaper finalises WARP state from journal.json after any crash.',
+      result:
+        'A 5-endpoint control API and bounded repair ladder manage edge rotation every 300 s without touching the Windows registry.',
+      source: 'README.md#L106-L158',
+      tradeoff:
+        'Strict mode intentionally refuses provider hosts with 503 while WARP is disconnected, trading availability for zero direct egress.',
+    },
   },
   {
     slug: 'lobiq',
@@ -366,10 +482,10 @@ export const PROJECTS = [
       'Replays any session bit for bit, checked by hash; 348 tests also run under ASan, UBSan and TSan, with five fuzzers.',
     ],
     claimSources: {
-      0: 'README.md#L238-L240',
-      1: 'README.md#L242',
-      2: 'README.md#L243',
-      3: 'README.md#L248',
+      0: 'README.md#L311-L313',
+      1: 'README.md#L12',
+      2: 'README.md#L316',
+      3: 'README.md#L311-L316',
     },
     story: {
       problem:

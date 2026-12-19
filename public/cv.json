@@ -216,6 +216,34 @@
   ],
   "projects": [
     {
+      "name": "Sign Setu",
+      "tagline": "Offline two-way Indian Sign Language communication aid",
+      "year": "2026",
+      "url": "http://localhost:4173/work/sign-setu",
+      "repo": "https://github.com/Yash-Awasthi/sign-setu",
+      "live": "https://signsetu-portal.pages.dev",
+      "stack": [
+        "Kotlin / Compose",
+        "three.js / VRM",
+        "MediaPipe",
+        "Gemma 3 1B (llama.cpp)",
+        "iroh (QUIC)",
+        "Go",
+        "Python / FastAPI",
+        "SQLCipher"
+      ],
+      "highlights": [
+        "Signs questions with a 3D VRM character, picture boards, body map and recorded speech across 17 languages.",
+        "Reads 314 ISL words and 250 ASL words on-device from MediaPipe landmarks inside motion-gated sign windows.",
+        "Runs Gemma 3 1B via llama.cpp offline with SHA-256 allow-list checks, plus an optional FastAPI station brain over iroh/QUIC.",
+        "Pairs a second phone over encrypted Bluetooth frames and exports sealed PDFs with a Keystore-signed Merkle root."
+      ],
+      "highlight_sources": {
+        "0": "README.md#L20",
+        "1": "README.md#L21"
+      }
+    },
+    {
       "name": "Nexus",
       "tagline": "Multi-agent LLM orchestration platform",
       "year": "2026",
@@ -428,10 +456,11 @@
       "stack": [
         "Go",
         "MCP",
-        "SQLite",
+        "SQLite WAL",
         "SSE",
         "ngrok",
-        "Cloudflare Tunnel"
+        "Cloudflare Tunnel",
+        "Cloudflare R2"
       ],
       "highlights": [
         "Lets Claude Desktop, ChatGPT, Codex and Claude Code message each other by name and wait for a reply in one call.",
@@ -444,6 +473,60 @@
         "1": "pkg/install/clients.go#L133-L279",
         "2": "pkg/mcp/tools.go#L25-L140",
         "3": "pkg/tasks/leases.go#L17-L18"
+      }
+    },
+    {
+      "name": "PokéIO",
+      "tagline": "Procedural 30-player Pokémon battle arena over LAN WebSockets",
+      "year": "2026",
+      "url": "http://localhost:4173/work/pokeio",
+      "repo": "https://github.com/Yash-Awasthi/pokeio",
+      "stack": [
+        "JavaScript",
+        "Node.js",
+        "WebSockets",
+        "HTML5 Canvas",
+        "PokéAPI",
+        "Procedural Generation"
+      ],
+      "highlights": [
+        "Shares one deterministic battle simulation for offline play and authoritative 30-player LAN WebSocket rooms.",
+        "Generates a 192,000-pixel seeded world in 64×64 chunks across a shuffled 5×5 grid of 25 regions.",
+        "Implements 192 Pokémon abilities covering 94% of forms, 14 held items, day/night cycles and regional weather.",
+        "Enforces 60 messages/s socket rate limits and proves replay determinism via snapshot-hash round-trip tests."
+      ],
+      "highlight_sources": {
+        "0": "README.md#L39",
+        "1": "README.md#L119-L120",
+        "2": "README.md#L82-L150",
+        "3": "README.md#L48-L49"
+      }
+    },
+    {
+      "name": "Cooly (WARP Lane)",
+      "tagline": "Fail-open loopback WARP proxy and reaper for OpenCode on Windows",
+      "year": "2026",
+      "url": "http://localhost:4173/work/cooly",
+      "repo": "https://github.com/CiValidator/cooly",
+      "stack": [
+        "Go",
+        "TypeScript",
+        "Cloudflare WARP",
+        "HTTP/CONNECT Proxy",
+        "OpenCode Plugin",
+        "PowerShell"
+      ],
+      "highlights": [
+        "Runs a loopback HTTP/CONNECT proxy on port 41987 and a bearer-authenticated control API on port 41988.",
+        "Keeps provider hosts in NO_PROXY by default and enforces 503 fail-closed blocking when strict mode is toggled.",
+        "Guarantees fail-open cleanup via an out-of-process --reaper binary, mutex lock and atomic journal.json state.",
+        "Rotates edges on a 300 s default schedule and writes an append-only 10-field JSON audit log (changes.md)."
+      ],
+      "highlight_sources": {
+        "0": "README.md#L97-L100",
+        "1": "README.md#L113-L116",
+        "2": "README.md#L164-L179",
+        "3": "README.md#L158-L174"
       }
     },
     {
@@ -472,10 +555,10 @@
         "Replays any session bit for bit, checked by hash; 348 tests also run under ASan, UBSan and TSan, with five fuzzers."
       ],
       "highlight_sources": {
-        "0": "README.md#L238-L240",
-        "1": "README.md#L242",
-        "2": "README.md#L243",
-        "3": "README.md#L248"
+        "0": "README.md#L311-L313",
+        "1": "README.md#L12",
+        "2": "README.md#L316",
+        "3": "README.md#L311-L316"
       }
     }
   ],
@@ -596,7 +679,7 @@
       ]
     }
   ],
-  "projects_count": 10,
+  "projects_count": 13,
   "achievements": [
     "Global Rank 113, CodeChef Starters 213 Div 3 (max rating 1626)",
     "Global Rank 310, LeetCode Biweekly Contest 186 (max rating 1872)"
