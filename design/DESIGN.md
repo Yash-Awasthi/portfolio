@@ -135,12 +135,8 @@ loop at one chosen moment.
 On the home page, switching projects is a turntable: the current object turns edge-on and the
 next turns in from the other side, replaying its entrance, all inside the frame.
 
-Reduced motion (for example Windows with "Animation effects" off) keeps each object's own story and the
-colour washes, fades text in without sliding, crossfades pages, and drops pointer tilt, bobbing, parallax,
-the sliding band (it wraps instead), the page wipe and smooth scrolling. Jolly's clips play at half
-strength rather than stopping, and `npm run check:motion` asserts what must be still on a reduced-motion
-browser: no Lenis on `<html>`, the statement's words at full opacity, the band with no transform, and the
-project text present without the canvas.
+Motion is part of the presentation, so every visitor gets the same animated site; the operating system's
+reduced-motion preference is not read.
 
 ## Load budget
 

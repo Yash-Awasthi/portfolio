@@ -2,7 +2,6 @@ import { Suspense, useMemo, useRef, useState } from 'react';
 import { createPortal, useFrame, useThree } from '@react-three/fiber';
 import { Float, RoundedBox, RoundedBoxGeometry, Instances, Instance, useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
-import { useReducedMotion } from 'motion/react';
 import { stagger } from 'animejs';
 import { easeOut, easeInOut, span, lerp } from './ease';
 import { useStory, OUT } from './story';
@@ -1827,85 +1826,200 @@ function PokeArena({ still, color, delay }) {
   );
 }
 
-// Warp Lane: a loopback proxy glass tunnel alongside a direct bypass rail;
-// packets stream through the tunnel, strict-mode gate toggles, and rotation rings spin.
-const laneInit = () => ({
-  enter: 0,
-  flow: 0,
-  strict: 0,
-  rotate: 0,
-});
+// Warp Lane: the laptop reaches the server only through one node of a VPN line, so the server only ever
+// sees the node. Two round trips are accepted; the third is refused, the lane hops to another node in the
+// line, and traffic carries on as if nothing happened.
+const LANE_NODES = [-0.56, -0.28, 0, 0.28, 0.56];
+// shuffled so each hop lands somewhere that looks picked, not the next one down
+const LANE_ORDER = [2, 4, 1, 3, 0];
+const LANE_FROM = [-0.78, 0.02];
+const LANE_TO = [0.86, 0.02];
+const LANE_IN = 0.8;
+const LEG = 0.9;
+const DENY_AT = LEG * 5;
+const HOP_AT = DENY_AT + 0.6;
+const LANE_CYCLE = HOP_AT + 0.9;
+const LANE_OK = new THREE.Color('#3fae6a');
+const LANE_NO = new THREE.Color('#d64545');
+const LANE_IDLE = new THREE.Color('#c3cad3');
+const LANE_OFF = new THREE.Color('#8b96a3');
 
-function laneStory({ intro, loop }, s) {
-  intro.add(s, { enter: [0, 1], duration: 750, ease: OUT });
-  loop
-    .add(s, { flow: [0, 1], duration: 1800, ease: 'linear' })
-    .add(s, { strict: [0, 1], duration: 400, ease: OUT }, 400)
-    .add(s, { rotate: [0, 1], duration: 700, ease: OUT }, 900)
-    .add(s, { strict: 0, duration: 400 }, 1400);
+// Point at fraction `u` of the route laptop -> node -> server.
+function laneRoute(u, nodeY, out) {
+  const ax = -LANE_FROM[0];
+  const ay = nodeY - LANE_FROM[1];
+  const la = Math.hypot(ax, ay);
+  const lb = Math.hypot(LANE_TO[0], LANE_TO[1] - nodeY);
+  const s = u * (la + lb);
+  if (s < la) return out.set(lerp(LANE_FROM[0], 0, s / la), lerp(LANE_FROM[1], nodeY, s / la), 0);
+  const k = (s - la) / lb;
+  return out.set(lerp(0, LANE_TO[0], k), lerp(nodeY, LANE_TO[1], k), 0);
+}
+
+// Lays a unit-height cylinder from a to b in the XY plane.
+function laneAim(m, ax, ay, bx, by) {
+  m.position.set((ax + bx) / 2, (ay + by) / 2, 0);
+  m.scale.set(1, Math.hypot(bx - ax, by - ay), 1);
+  m.rotation.z = Math.atan2(by - ay, bx - ax) - Math.PI / 2;
 }
 
 function WarpLane({ still, color, delay }) {
-  const s = useStory(laneInit, laneStory, { delay, still, at: 0.45 });
-  const rings = useRef([]);
-  const pkts = useRef([]);
-  const gate = useRef();
-  const gateMat = useRef();
+  const clock = useClock(delay);
+  const root = useRef();
+  const nodes = useRef([]);
+  const nodeMats = useRef([]);
+  const ring = useRef();
+  const toNode = useRef();
+  const toServer = useRef();
+  const toServerMat = useRef();
+  const packet = useRef();
+  const packetMat = useRef();
+  const server = useRef();
+  const led = useRef();
   const lit = useMemo(() => new THREE.Color(color), [color]);
-  const dim = useMemo(() => new THREE.Color('#8492a6'), []);
 
-  useFrame(() => {
-    rings.current.forEach((r, i) => {
-      if (!r) return;
-      r.rotation.z = s.rotate * Math.PI * 2 + i * 0.6;
-      r.scale.setScalar(lerp(0.6, 1, s.enter));
+  useFrame((state) => {
+    const t = still ? LANE_IN + LEG * 0.45 : clock(state);
+    const enter = easeOut(span(t, 0, LANE_IN));
+    const c = Math.max(0, t - LANE_IN);
+    const n = Math.floor(c / LANE_CYCLE);
+    const p = c - n * LANE_CYCLE;
+    const cur = LANE_ORDER[n % LANE_ORDER.length];
+    const next = LANE_ORDER[(n + 1) % LANE_ORDER.length];
+    const hop = easeInOut(span(p, HOP_AT, LANE_CYCLE));
+    const nodeY = lerp(LANE_NODES[cur], LANE_NODES[next], hop);
+    const denied = p >= DENY_AT ? 1 - hop : 0;
+
+    if (root.current) root.current.scale.setScalar(0.95 * lerp(0.6, 1, enter));
+    nodes.current.forEach((m, i) => {
+      const on = i === cur ? 1 - hop : i === next ? hop : 0;
+      if (m) m.scale.setScalar(1 + 0.5 * on);
+      const mat = nodeMats.current[i];
+      if (mat) {
+        mat.color.copy(LANE_IDLE).lerp(lit, on);
+        mat.emissive.copy(lit).multiplyScalar(0.35 * on);
+      }
     });
-    pkts.current.forEach((p, i) => {
-      if (!p) return;
-      const k = (s.flow + i * 0.33) % 1;
-      const x = lerp(-0.95, 0.95, k);
-      const onBypass = i === 2 && s.strict < 0.5;
-      p.position.set(x, onBypass ? -0.38 : 0.12, 0);
-      p.visible = s.enter > 0.5;
-    });
-    if (gate.current) {
-      gate.current.rotation.z = lerp(0, Math.PI / 2, s.strict);
+    if (ring.current) {
+      ring.current.position.y = nodeY;
+      ring.current.rotation.y = t * 1.6;
+      ring.current.scale.setScalar(enter);
     }
-    if (gateMat.current) {
-      gateMat.current.color.copy(dim).lerp(lit, s.strict);
+    if (toNode.current) laneAim(toNode.current, LANE_FROM[0], LANE_FROM[1], 0, nodeY);
+    if (toServer.current) laneAim(toServer.current, 0, nodeY, LANE_TO[0], LANE_TO[1]);
+    if (toServerMat.current) toServerMat.current.color.copy(LANE_IDLE).lerp(LANE_NO, denied);
+
+    // even legs go out to the server, odd legs come back; the fifth leg out is the one refused
+    let k = -1;
+    let fade = 1;
+    if (p < DENY_AT) {
+      const leg = Math.floor(p / LEG);
+      const u = easeInOut((p - leg * LEG) / LEG);
+      k = leg % 2 ? 1 - u : u;
+    } else if (p < HOP_AT) {
+      const d = span(p, DENY_AT, HOP_AT);
+      k = 1 - 0.3 * easeOut(d);
+      fade = 1 - d;
+    }
+    if (packet.current) {
+      packet.current.visible = enter > 0.99 && k >= 0;
+      if (k >= 0) laneRoute(k, nodeY, packet.current.position);
+      packet.current.scale.setScalar(Math.max(0.001, fade));
+    }
+    if (packetMat.current) packetMat.current.color.copy(lit).lerp(LANE_NO, p >= DENY_AT ? 1 : 0);
+
+    // a green blink for each request the server accepts, red while it refuses
+    const blink = (from) => (p >= from ? Math.exp(-(p - from) * 4) : 0);
+    const ok = p < DENY_AT ? Math.max(blink(LEG), blink(LEG * 3)) : 0;
+    if (led.current) {
+      led.current.color.copy(LANE_OFF).lerp(LANE_OK, ok).lerp(LANE_NO, denied);
+      led.current.emissive
+        .copy(LANE_OK)
+        .multiplyScalar(ok * 0.8)
+        .lerp(LANE_NO, denied * 0.8);
+    }
+    if (server.current) {
+      const shake = p >= DENY_AT ? 1 - span(p, DENY_AT, DENY_AT + 0.35) : 0;
+      server.current.position.x = 1.05 + Math.sin(p * 70) * 0.018 * shake;
     }
   });
 
   return (
-    <group position={[0, 0.05, 0]} rotation={[0.15, -0.25, 0]} scale={0.95}>
-      {/* Main WARP glass tunnel */}
-      <mesh position={[0, 0.12, 0]} rotation={[0, 0, Math.PI / 2]}>
-        <cylinderGeometry args={[0.26, 0.26, 1.5, 24, 1, true]} />
-        <primitive object={GLASS} attach="material" />
-      </mesh>
-      {[-0.55, 0, 0.55].map((x, i) => (
-        <mesh key={i} ref={(m) => (rings.current[i] = m)} position={[x, 0.12, 0]} rotation={[0, Math.PI / 2, 0]}>
-          <torusGeometry args={[0.28, 0.025, 10, 28]} />
-          <Accent color={color} />
-        </mesh>
-      ))}
+    <group ref={root} position={[0, 0.02, 0]} rotation={[0.18, -0.22, 0]} scale={0.95}>
+      {/* the laptop: where requests start */}
+      <group position={[-1.05, -0.14, 0]} rotation={[0, 0.4, 0]}>
+        <RoundedBox args={[0.46, 0.035, 0.32]} radius={0.012}>
+          <Clay />
+        </RoundedBox>
+        <group position={[0, 0.018, -0.15]} rotation={[-0.22, 0, 0]}>
+          <RoundedBox args={[0.46, 0.32, 0.03]} radius={0.012} position={[0, 0.16, 0]}>
+            <Clay />
+          </RoundedBox>
+          <mesh position={[0, 0.16, 0.017]}>
+            <planeGeometry args={[0.4, 0.26]} />
+            <meshStandardMaterial color={INK} roughness={0.4} />
+          </mesh>
+          {[0.22, 0.17, 0.12].map((y, i) => (
+            <mesh key={i} position={[-0.17 + (0.14 - i * 0.03), y, 0.018]}>
+              <planeGeometry args={[0.28 - i * 0.06, 0.022]} />
+              <meshBasicMaterial color={i ? '#5b6672' : color} toneMapped={false} />
+            </mesh>
+          ))}
+        </group>
+      </group>
 
-      {/* Direct bypass rail + strict-mode gate */}
-      <mesh position={[0, -0.38, 0]} rotation={[0, 0, Math.PI / 2]}>
-        <cylinderGeometry args={[0.04, 0.04, 1.6, 12]} />
+      {/* the VPN line: one node carries the traffic, the rest wait */}
+      <mesh position={[0, 0, -0.06]}>
+        <cylinderGeometry args={[0.012, 0.012, 1.35, 10]} />
         <Chrome />
       </mesh>
-      <RoundedBox ref={gate} args={[0.08, 0.26, 0.14]} radius={0.02} position={[-0.25, -0.38, 0]}>
-        <meshStandardMaterial ref={gateMat} color="#8492a6" roughness={0.3} metalness={0.5} />
-      </RoundedBox>
-
-      {/* Traffic packets */}
-      {[0, 1, 2].map((i) => (
-        <mesh key={i} ref={(m) => (pkts.current[i] = m)}>
-          <sphereGeometry args={[0.075, 14, 14]} />
-          {i === 2 ? <Clay /> : <Accent color={color} />}
+      {LANE_NODES.map((y, i) => (
+        <mesh key={i} ref={(m) => (nodes.current[i] = m)} position={[0, y, 0]}>
+          <sphereGeometry args={[0.07, 24, 16]} />
+          <meshPhysicalMaterial
+            ref={(m) => (nodeMats.current[i] = m)}
+            color="#c3cad3"
+            roughness={0.3}
+            clearcoat={1}
+            clearcoatRoughness={0.2}
+          />
         </mesh>
       ))}
+      <mesh ref={ring}>
+        <torusGeometry args={[0.15, 0.012, 10, 40]} />
+        <Accent color={color} />
+      </mesh>
+
+      {/* the route through the active node */}
+      <mesh ref={toNode}>
+        <cylinderGeometry args={[0.01, 0.01, 1, 8]} />
+        <meshStandardMaterial color={color} roughness={0.4} />
+      </mesh>
+      <mesh ref={toServer}>
+        <cylinderGeometry args={[0.01, 0.01, 1, 8]} />
+        <meshStandardMaterial ref={toServerMat} color="#c3cad3" roughness={0.4} />
+      </mesh>
+      <mesh ref={packet} visible={false}>
+        <sphereGeometry args={[0.055, 20, 14]} />
+        <meshPhysicalMaterial ref={packetMat} color={color} roughness={0.25} clearcoat={1} />
+      </mesh>
+
+      {/* the server: sees only the node's address */}
+      <group ref={server} position={[1.05, 0, 0]} rotation={[0, -0.4, 0]}>
+        <RoundedBox args={[0.36, 0.82, 0.36]} radius={0.03}>
+          <Clay />
+        </RoundedBox>
+        {[0.22, 0.08, -0.06, -0.2].map((y, i) => (
+          <mesh key={i} position={[-0.03, y, 0.182]}>
+            <boxGeometry args={[0.22, 0.035, 0.01]} />
+            <meshStandardMaterial color={INK} roughness={0.5} />
+          </mesh>
+        ))}
+        <mesh position={[0.12, 0.31, 0.18]}>
+          <sphereGeometry args={[0.03, 16, 12]} />
+          <meshStandardMaterial ref={led} color="#8b96a3" roughness={0.3} />
+        </mesh>
+      </group>
     </group>
   );
 }
@@ -1928,7 +2042,7 @@ const SHAPES = {
 
 // Globe-turn swap: the current object and the next sit back to back on one axis and turn together
 // through half a revolution, so the swap is a single continuous motion with no pause between them.
-const TURN = 1;
+const TURN = 0.6;
 export function SwapArtifact({ shape, color, still }) {
   const [cur, setCur] = useState({ shape, color, delay: 0 });
   const [next, setNext] = useState(null);
@@ -1966,8 +2080,7 @@ export function SwapArtifact({ shape, color, still }) {
       setNext(null);
     }
   });
-  const calm = useReducedMotion();
-  if (still || calm) return <Artifact key={shape} shape={shape} color={color} still={still} />;
+  if (still) return <Artifact key={shape} shape={shape} color={color} still />;
   return (
     <>
       {[cur, next].filter(Boolean).map((it) => (
@@ -2000,12 +2113,11 @@ function Warm({ shapes, color }) {
 }
 
 export function Artifact({ shape, color, still, delay = 0, tilt = 0.3 }) {
-  const calm = useReducedMotion();
-  const ref = useTilt(calm ? 0 : tilt, still);
+  const ref = useTilt(tilt, still);
   const Shape = SHAPES[shape];
   return (
     <group ref={ref}>
-      <Float speed={still || calm ? 0 : 1.2} rotationIntensity={0.15} floatIntensity={0.4}>
+      <Float speed={still ? 0 : 1.2} rotationIntensity={0.15} floatIntensity={0.4}>
         <Shape still={still} color={color} delay={delay} />
       </Float>
     </group>

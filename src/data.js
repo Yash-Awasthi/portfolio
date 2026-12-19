@@ -18,6 +18,7 @@ export const SOCIAL = [
 export const PROJECTS = [
   {
     slug: 'nexus',
+    quip: 'My first project!',
     name: 'Nexus',
     line: 'Self-hosted LLM gateway, model council and agent runtime',
     year: '2026',
@@ -65,6 +66,7 @@ export const PROJECTS = [
   },
   {
     slug: 'open-board',
+    quip: 'Needed web search for a local agent, so: an MCP!',
     name: 'Open-Board',
     line: 'One local room where Claude, ChatGPT and Codex message each other',
     year: '2026',
@@ -105,6 +107,7 @@ export const PROJECTS = [
   },
   {
     slug: 'finscrape',
+    quip: 'Deducing from the news!',
     name: 'FinScrape',
     line: 'Geopolitical market advisory',
     year: '2026',
@@ -153,6 +156,7 @@ export const PROJECTS = [
   },
   {
     slug: 'lobiq',
+    quip: 'Some SIMD and C optimisations in here!',
     name: 'LobIQ',
     line: 'Low-latency trading and microstructure toolkit in C++23',
     year: '2026',
@@ -203,6 +207,7 @@ export const PROJECTS = [
   },
   {
     slug: 'pocketdesk',
+    quip: 'Like AnyDesk, but with more control!',
     name: 'PocketDesk',
     line: 'Self-hosted phone control for a PC and its AI agents',
     year: '2026',
@@ -237,6 +242,7 @@ export const PROJECTS = [
   },
   {
     slug: 'keyrouter',
+    quip: 'Sharing API keys with friends!',
     name: 'KeyRouter',
     line: 'Expiring gateway keys for LLM providers',
     year: '2026',
@@ -268,6 +274,7 @@ export const PROJECTS = [
   },
   {
     slug: 'warp-lane',
+    quip: 'Well, free tiers run out fast, y’know!',
     name: 'Warp Lane',
     line: 'Fail-open loopback WARP proxy and reaper for OpenCode on Windows',
     year: '2026',
@@ -306,6 +313,7 @@ export const PROJECTS = [
   },
   {
     slug: 'pokeio',
+    quip: 'An .io game, in a Pokémon theme!',
     name: 'PokéIO',
     line: 'Procedural 30-player Pokémon battle arena over LAN WebSockets',
     year: '2026',
@@ -344,6 +352,7 @@ export const PROJECTS = [
   },
   {
     slug: 'sign-setu',
+    quip: 'Govt funded, at NIT Raipur!',
     name: 'Sign Setu',
     line: 'Offline two-way Indian Sign Language communication aid',
     year: '2026',
@@ -390,6 +399,7 @@ export const PROJECTS = [
   },
   {
     slug: 'ping',
+    quip: 'One of my experiments!',
     name: 'Ping',
     line: 'Offline gesture-matched contact exchange',
     year: '2026',
@@ -425,6 +435,7 @@ export const PROJECTS = [
   },
   {
     slug: 'adapfit',
+    quip: 'Our hackathon winner!',
     name: 'AdapFit',
     line: 'Adaptive fitness and recovery engine',
     year: '2026',
@@ -458,6 +469,7 @@ export const PROJECTS = [
   },
   {
     slug: 'casefiles',
+    quip: 'A CTF I made to run a contest!',
     name: 'CaseFiles',
     line: 'Per-player personalised CTF platform',
     year: '2025',
@@ -502,6 +514,7 @@ export const PROJECTS = [
   },
   {
     slug: 'risc-v-injection',
+    quip: 'I wanted to learn compiler internals!',
     name: 'RISC-VInjection',
     line: 'A whole transformer attention block as one RISC-V instruction',
     year: '2026',
@@ -544,6 +557,7 @@ export const JOURNEY = [
     title: 'Class X',
     place: 'Kendriya Vidyalaya, Damoh',
     body: 'Finished with 98.2%.',
+    quip: 'Top 1% in KVS!',
   },
   {
     when: '2023',
@@ -551,13 +565,15 @@ export const JOURNEY = [
     title: 'Class XII',
     place: 'Kendriya Vidyalaya, Mahasamund',
     body: 'Finished with 90.2%.',
+    quip: 'Focused much more on engineering, hehe.',
   },
   {
     when: '2024 - 2028',
     color: '#3f7f9f',
     title: 'B.Tech, Computer Science',
     place: 'NIT Raipur',
-    body: 'CGPA 9.26. Class representative for 120+ students and convenor of the Association of Computer Engineers.',
+    body: 'CGPA 9.31. Class representative for 120+ students and convenor of the Association of Computer Engineers.',
+    quip: 'Here now, with two research internships!',
   },
   {
     when: 'Jul - Sep 2026',
@@ -565,11 +581,13 @@ export const JOURNEY = [
     title: 'App development intern',
     place: 'Cloord Solutions',
     body: 'Backend, API and React Native work on a multi-tenant school platform used by 1,000+ parents.',
+    quip: 'Here I learned AWS!',
   },
 ];
 
 export const CLOORD = {
   org: 'Cloord Solutions',
+  quip: 'A startup in Raipur!',
   role: 'App development intern',
   when: '23 Jul - 23 Sep 2026',
   verify: 'https://drive.google.com/file/d/1Fi3ucbdtgykOgTswaX_vapLCxWNQwM_N/view?usp=sharing',

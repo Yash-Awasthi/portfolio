@@ -68,9 +68,45 @@ export const CLIPS = {
 };
 export const LOOPS = new Set(['run', 'wave', 'waveL', 'idle', 'think', 'shy', 'clap', 'dance', 'sleepy']);
 
-// Clicks walk through these; reduced motion leaves out the jumps.
+// Clicks walk through these.
 const REACT = ['bounce', 'clap', 'peekaboo', 'heart', 'dance', 'surprised', 'sneeze', 'spin', 'bow', 'laugh'];
-const REACT_CALM = ['clap', 'peekaboo', 'heart', 'sneeze', 'bow', 'laugh'];
+// What he says for each reaction, touch and mood; a line shows for SAY_FOR seconds, then the bubble fades.
+export const LINES = {
+  bounce: 'Wheee!',
+  clap: 'Yay!',
+  peekaboo: 'Peekaboo!',
+  heart: 'Love you!',
+  dance: 'Dance time!',
+  surprised: 'Oh!',
+  sneeze: 'Achoo!',
+  spin: 'Round and round!',
+  bow: 'Thank you!',
+  laugh: 'Hehe!',
+  head: 'Pats! Hehe.',
+  cheek: 'Oh, stop it…',
+  back: 'You came back!',
+  belly: 'That tickles!',
+  tickle: 'Hahaha!',
+  feet: 'My toes!',
+  wave: 'Hello!',
+  hug: 'Aww, a hug!',
+  grab: 'Wheee, up!',
+  viewWork: 'Go on, take a look!',
+  away: 'Come back…',
+  sleep: 'Zzz…',
+  wake: 'Huh? I’m up!',
+  yawn: 'Yawn…',
+  look: 'Psst, scroll down!',
+  dance2: 'La la la!',
+  // nav items, keyed by section id
+  work: 'My favourite bit!',
+  journey: 'Where it all began…',
+  experience: 'Real jobs, real code!',
+  contact: 'Say hi!',
+  // the corner peek
+  top: 'Back to top?',
+};
+const SAY_FOR = 1.6;
 const REACT_FOR = { clap: 1.5, dance: 2.5 };
 // After thinking a while he does one of these, in turn, every IDLE_EVERY seconds.
 const QUIRKS = ['yawn', 'stretch', 'look', 'dance'];
@@ -169,9 +205,8 @@ export function touchFor(name, y) {
 }
 
 // The reaction the n-th click plays (n counts from 1).
-export function reactionFor(n, calm) {
-  const list = calm ? REACT_CALM : REACT;
-  return list[(n - 1) % list.length];
+export function reactionFor(n) {
+  return REACT[(n - 1) % REACT.length];
 }
 export const reactLen = (c) => REACT_FOR[c] ?? CLIPS[c];
 
@@ -203,13 +238,18 @@ export function decide(s, t) {
     out.clip = clip;
     out.clipAt = at;
   };
-  // reduced motion keeps every reaction but halves the oscillations and drops the jumps
-  const amp = s.calm ? 0.5 : 1;
+  const say = (line, on = true) => {
+    if (!on) return;
+    out.say = 1;
+    out.line = line;
+  };
 
-  if (t < RUN_END) {
+  // the first run-in starts at 0; coming back from the corner peek replays it from `runAt`
+  const run = s.runAt == null ? t : t - s.runAt;
+  if (run >= 0 && run < RUN_END) {
     // runs in from the right edge facing left, skids, and turns to the visitor as he stops
-    out.runX = Math.pow(1 - t / RUN_END, 1.6);
-    const gait = 1 - Math.max(0, (t - BRAKE) / (RUN_END - BRAKE));
+    out.runX = Math.pow(1 - run / RUN_END, 1.6);
+    const gait = 1 - Math.max(0, (run - BRAKE) / (RUN_END - BRAKE));
     out.rootYaw = -1.25 * Math.min(1, gait * 1.6);
     out.spinePitch = 0.15 * gait;
     out.eyeX = -0.8 * gait;
@@ -222,12 +262,13 @@ export function decide(s, t) {
     // held up and spun by the visitor: legs dangle, arms out, a happy wriggle
     add(out, POSES.held, 1);
     out.rootYaw = s.grab.yaw;
-    out.legR += Math.sin(t * 7) * 0.1 * amp;
-    out.legL += Math.sin(t * 7 + 2) * 0.1 * amp;
-    out.armR_fwd += Math.sin(t * 8) * 0.12 * amp;
-    out.armL_fwd += Math.sin(t * 8 + 1.5) * 0.12 * amp;
+    out.legR += Math.sin(t * 7) * 0.1;
+    out.legL += Math.sin(t * 7 + 2) * 0.1;
+    out.armR_fwd += Math.sin(t * 8) * 0.12;
+    out.armL_fwd += Math.sin(t * 8 + 1.5) * 0.12;
     out.joy = 1;
     out.ooh = 0.25;
+    say(LINES.grab, since(t, s.grab.at) < SAY_FOR);
     return out;
   }
 
@@ -241,11 +282,31 @@ export function decide(s, t) {
   out.spineYaw += clamp(lx * 0.08, -0.14, 0.14) * lookW;
   out.eyeX = clamp(lx * 0.55, -1, 1);
   out.eyeY = clamp(-ly * 0.55, -1, 1);
-  if (s.turning > 0.15) step(out, t, STEP, 0.055 * Math.min(1, s.turning) * amp);
+  if (s.turning > 0.15) step(out, t, STEP, 0.055 * Math.min(1, s.turning));
+  // a nav item's line, or a hovered link's; any branch below that speaks takes over
+  if (s.look?.nav) say(LINES[s.look.nav], since(t, s.look.at) < SAY_FOR);
+  else if (s.look?.line) say(s.look.line, since(t, s.look.at) < SAY_FOR);
+
+  if (s.quip) say(s.quip.line, since(t, s.quip.at) < SAY_FOR + 1);
+
+  if (s.peek) {
+    // a spy round the right edge of the screen: body hidden behind it, head tipped out sideways; hovering
+    // him (the back-to-top spot) leans him further out, eyes up
+    const top = s.look?.kind === 'top' ? 1 : 0;
+    out.rootRoll = 0.5 + 0.08 * top;
+    out.rootYaw = -0.35;
+    out.headRoll = 0.32 + Math.sin(t * 1.3) * 0.03;
+    out.headYaw = -0.15 + clamp(lx * 0.12, -0.15, 0.15);
+    out.headPitch = clamp(ly * 0.15, -0.2, 0.2) - 0.2 * top;
+    out.eyeY = top ? 0.9 : out.eyeY;
+    out.joy = top ? 1 : 0.3;
+    if (top) say(LINES.top);
+    return out;
+  }
 
   const still = t - s.lastMove;
   const clickFor = since(t, s.clickAt);
-  const clicked = s.clicks ? reactionFor(s.clicks, s.calm) : null;
+  const clicked = s.clicks ? reactionFor(s.clicks) : null;
   const reacting = clicked && clickFor < reactLen(clicked);
   const span = INTRO;
   const intro = t >= span[0] && t < span[1];
@@ -255,21 +316,23 @@ export function decide(s, t) {
   // standing about: weight shifts from foot to foot
   if (!s.touch && !reacting) {
     const sway = Math.sin(t * 0.9);
-    out.rootRoll += sway * 0.02 * amp;
-    out.legR_up += Math.max(0, -sway - 0.6) * 0.04 * amp;
-    out.legL_up += Math.max(0, sway - 0.6) * 0.04 * amp;
+    out.rootRoll += sway * 0.02;
+    out.legR_up += Math.max(0, -sway - 0.6) * 0.04;
+    out.legL_up += Math.max(0, sway - 0.6) * 0.04;
   }
 
   if (s.hug) {
     // a long press on a phone: he hugs himself and glows
     add(out, POSES.hug, 1);
-    out.spineRoll += Math.sin(t * 5) * 0.05 * amp;
+    out.spineRoll += Math.sin(t * 5) * 0.05;
     out.joy = 1;
     out.squint = 1;
     out.blush = 1;
+    say(LINES.hug);
     return out;
   }
   if (reacting) {
+    say(LINES[clicked], clickFor < SAY_FOR && (clicked !== 'sneeze' || clickFor > 0.4));
     play(clicked, s.clickAt);
     out.joy = 1;
     // eyes shut only where it fits: content moments, a sneeze, behind the paws; open and bright otherwise
@@ -291,11 +354,13 @@ export function decide(s, t) {
     out.headYaw = out.rootYaw = out.spineYaw = 0;
     out.lid = Math.max(0, 1 - since(t, s.wakeAt) * 4);
     out.ooh = clamp(1 - Math.abs(since(t, s.wakeAt) - 0.5) * 2.5, 0, 1);
+    say(LINES.wake, since(t, s.wakeAt) > 0.3);
     return out;
   }
   if (since(t, s.backAt) < CLIPS.bounce) {
     play('bounce', s.backAt);
     out.joy = 1;
+    say(LINES.back);
     return out;
   }
   // the hero scrolling away gets a wave goodbye; coming back gets hello again
@@ -310,18 +375,21 @@ export function decide(s, t) {
 
   if (s.tickle) {
     // tickled: he squirms, giggling, eyes squeezed shut
-    out.spineRoll += Math.sin(t * 22) * 0.12 * amp;
-    out.rootRoll += Math.sin(t * 22 + 1) * 0.05 * amp;
-    out.squash += Math.abs(Math.sin(t * 11)) * 0.06 * amp;
+    out.spineRoll += Math.sin(t * 22) * 0.12;
+    out.rootRoll += Math.sin(t * 22 + 1) * 0.05;
+    out.squash += Math.abs(Math.sin(t * 11)) * 0.06;
     add(out, POSES.belly, 0.7);
     out.joy = 1;
     out.squint = 1;
     out.blush = 1;
+    say(LINES.tickle);
     return out;
   }
   if (s.touch) {
+    const fresh = since(t, s.touchAt) < SAY_FOR;
     // a pointer resting on his face makes him shy
     if ((s.touch === 'cheek' || s.touch === 'head') && still > 1.6) {
+      say(LINES.cheek);
       play('shy');
       out.headYaw = out.rootYaw = out.spineYaw = 0;
       out.eyeX = -0.9;
@@ -333,14 +401,15 @@ export function decide(s, t) {
     if (s.touch === 'waveR' || s.touch === 'waveL') play(s.touch === 'waveR' ? 'wave' : 'waveL');
     else add(out, POSES[s.touch + (s.touchSide === 'L' ? 'L' : '')] ?? POSES[s.touch], 1);
     if (s.touch === 'belly') {
-      out.ikR_z += Math.max(0, Math.sin(t * 10)) * 0.1 * amp;
-      out.ikL_z += Math.max(0, Math.sin(t * 10 + Math.PI)) * 0.1 * amp;
-      out.squash += Math.abs(Math.sin(t * 10)) * 0.025 * amp;
+      out.ikR_z += Math.max(0, Math.sin(t * 10)) * 0.1;
+      out.ikL_z += Math.max(0, Math.sin(t * 10 + Math.PI)) * 0.1;
+      out.squash += Math.abs(Math.sin(t * 10)) * 0.025;
     }
-    if (s.touch === 'feet') step(out, t, 7, 0.09 * amp);
+    if (s.touch === 'feet') step(out, t, 7, 0.09);
     if (s.touch === 'head') out.headPitch += Math.sin(t * 4) * 0.05;
     // each touch has its own face: a pat is bliss, a cheek poke is shy, the belly tickles, the feet are a surprise
     const arm = s.touch === 'waveR' || s.touch === 'waveL';
+    say(arm ? LINES.wave : LINES[s.touch], fresh);
     out.eyeX = clamp(lx * 0.6, -1, 1);
     out.eyeY = -clamp(ly * 0.5, -1, 1);
     if (s.touch === 'head') {
@@ -365,6 +434,7 @@ export function decide(s, t) {
     // the "View work" button is the best news he has heard all day
     play('clap');
     out.joy = 1;
+    say(LINES.viewWork);
     return out;
   }
   if (s.away) {
@@ -376,6 +446,7 @@ export function decide(s, t) {
     out.rootYaw = sweep * 0.15;
     out.eyeX = sweep;
     out.eyeY = -0.4;
+    say(LINES.away, since(t, s.awayAt) > 1);
     return out;
   }
   // scrolled partway: he peeks down at the content below
@@ -397,6 +468,7 @@ export function decide(s, t) {
     out.eyeX = out.eyeY = 0;
     out.headYaw *= 0.2;
     out.rootYaw *= 0.2;
+    say(LINES.sleep);
     return out;
   }
   if (idle) {
@@ -407,7 +479,7 @@ export function decide(s, t) {
     const quirk = QUIRKS[slot % QUIRKS.length];
     const qAt = IDLE_EVERY - 3.6;
     const qLen = quirk === 'dance' ? 2.5 : quirk === 'look' ? 3 : CLIPS[quirk];
-    if (at >= qAt && at < qAt + qLen && !(s.calm && quirk === 'dance')) {
+    if (at >= qAt && at < qAt + qLen) {
       out.headYaw = out.rootYaw = out.spineYaw = 0;
       if (quirk === 'look') {
         // glances around the page, as if checking who is there
@@ -418,6 +490,7 @@ export function decide(s, t) {
       } else play(quirk, t - (at - qAt));
       out.lid = quirk === 'yawn' ? 0.8 * Math.sin(Math.PI * clamp((at - qAt) / qLen, 0, 1)) : 0;
       if (quirk === 'yawn') out.ooh = clamp(out.lid * 1.4, 0, 1);
+      say(LINES[quirk === 'dance' ? 'dance2' : quirk], quirk !== 'stretch');
       return out;
     }
     play('think');
@@ -434,7 +507,7 @@ export function decide(s, t) {
     add(out, POSES.closeAbove, 1);
     out.joy = 0.5;
   } else if (where === 'curious') out.headRoll += -Math.sign(lx || 1) * 0.22 * Math.min(1, Math.abs(lx) + 0.3);
-  if (still > 1.5) out.headYaw += Math.sin(t * 0.7) * 0.25 * amp;
+  if (still > 1.5) out.headYaw += Math.sin(t * 0.7) * 0.25;
   return out;
 }
 

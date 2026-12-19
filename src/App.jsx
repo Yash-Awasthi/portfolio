@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { Routes, Route, useLocation } from 'react-router';
-import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from 'motion/react';
+import { AnimatePresence, motion, useScroll, useSpring } from 'motion/react';
 import { ReactLenis } from 'lenis/react';
 import { Nav } from './components/Nav';
 import { useScrollTo } from './lib/lenis';
@@ -19,11 +19,10 @@ const Certifications = lazy(() => import('./pages/Certifications'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
 export default function App() {
-  const reduce = useReducedMotion();
   // The prerenderer renders this tree in Node, where lenis has no window to listen to and no server
   // snapshot to hand React: the markup it writes is the same with or without the smooth scroller.
   const server = typeof window === 'undefined';
-  return reduce || server ? (
+  return server ? (
     <Site />
   ) : (
     <ReactLenis root options={{ lerp: 0.1 }}>

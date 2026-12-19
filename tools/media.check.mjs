@@ -7,7 +7,8 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { serve } from './serve.mjs';
 
-const routes = ['/', '/work/nexus'];
+// The hero has no still: Jolly runs in from off screen instead.
+const routes = ['/work/nexus'];
 const cases = [
   {
     name: 'nothing broken',

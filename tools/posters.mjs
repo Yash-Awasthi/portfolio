@@ -21,7 +21,8 @@ const base = `http://127.0.0.1:${server.address().port}`;
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
 
-const targets = [{ slug: 'hero', path: '/' }, ...PROJECTS.map((p) => ({ slug: p.slug, path: `/work/${p.slug}` }))];
+// The hero has no still: Jolly runs in from off screen, so a standing still of him read as a glitch.
+const targets = PROJECTS.map((p) => ({ slug: p.slug, path: `/work/${p.slug}` }));
 
 mkdirSync('public/poster', { recursive: true });
 let written = 0;

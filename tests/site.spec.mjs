@@ -66,20 +66,6 @@ test('a project page links back to all work and to the next project', async ({ p
   await expect(page.locator('h1')).toContainText('Yash', { timeout: 20_000 });
 });
 
-test('nothing depends on animation to be readable', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/');
-  const statement = page.locator('.max-w-\\[26ch\\] > span');
-  await expect(statement.first()).toBeVisible();
-  const dimmed = () =>
-    statement.evaluateAll((els) => els.map((el) => Number(getComputedStyle(el).opacity)).filter((o) => o < 1));
-  expect(await dimmed()).toEqual([]);
-  // wheel events do not exist on a touch context, so scroll the way the page does
-  await page.evaluate(() => window.scrollTo(0, 900));
-  await page.waitForTimeout(500);
-  expect(await dimmed()).toEqual([]);
-});
-
 // The 3D layer is the only part of the site that can be killed by a response header rather than by code:
 // the compressed model needs WebAssembly, which a `script-src 'self'` policy forbids. This test loads the
 // home page, waits for the canvas, and fails on the exact console error that a too-strict CSP produces.
@@ -216,8 +202,8 @@ test('the work filter narrows the index and the URL remembers it', async ({ page
 });
 
 // A poster is only useful if the file is really there; a broken image would be worse than the blank box.
-test('each 3D page shows a real still of its scene', async ({ page }) => {
-  for (const path of ['/', `/work/${first.slug}`]) {
+test('each project page shows a real still of its scene', async ({ page }) => {
+  for (const path of [`/work/${first.slug}`]) {
     await page.goto(path);
     const poster = page.locator('.poster').first();
     await expect(poster).toHaveCount(1);

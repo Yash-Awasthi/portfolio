@@ -38,9 +38,6 @@ claim('lerp 0.1', 'lerp: 0.1', 'app');
 
 // Structural promises that are not numbers.
 if (!/rounded-full/.test(code.nav)) problems.push('the nav is no longer pills, which the shape rule requires');
-if (!/useReducedMotion/.test(code.home + code.motion + code.jolly)) {
-  problems.push('no component asks for reduced motion, but the document promises it is honoured');
-}
 // The load budget names the commands that produce its numbers, so a reader can re-measure.
 for (const command of ['node tools/size.mjs', 'npm run check:a11y', 'npm run fonts', 'npm run check:route']) {
   if (!md.includes(command)) problems.push(`the load budget table no longer names ${command}`);

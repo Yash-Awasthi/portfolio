@@ -12,9 +12,10 @@ import {
   RUN_END,
   HELLO,
   CLIPS,
+  LINES,
 } from './jollyMind.js';
 
-const base = { nx: 0, ny: 0, touch: null, lastMove: 0, clicks: 0, calm: false };
+const base = { nx: 0, ny: 0, touch: null, lastMove: 0, clicks: 0 };
 const at = (over, t = 20) => decide({ ...base, lastMove: t, ...over }, t);
 
 assert.equal(region(0, 0.8), 'closeBelow');
@@ -41,7 +42,6 @@ assert.equal(
 );
 const hi = decide({ ...base, lastMove: HELLO + 1 }, HELLO + 1);
 assert.ok(hi.clip === 'wave' && hi.say === 1 && hi.joy === 1, 'waves hello with a happy face');
-assert.ok(decide({ ...base, calm: true }, 0.5).runX > 0, 'reduced motion still runs in');
 
 assert.ok(at({ nx: 1 }).headYaw + at({ nx: 1 }).rootYaw > 0.5, 'turns toward a pointer on its right');
 assert.ok(at({ ny: 0.8 }).headPitch > 0.3, 'looks down at a pointer close below');
@@ -80,7 +80,6 @@ assert.equal(new Set(seen).size, 10, 'clicks cycle through different reactions')
 for (const [n, c] of seen.entries())
   assert.equal(at({ clicks: n + 1, clickAt: 19.8 }).clip, c, `click ${n + 1} plays ${c}`);
 assert.ok(at({ clicks: 1, clickAt: 20 - reactLen('bounce') - 0.1 }).clip !== 'bounce', 'a reaction ends');
-assert.ok(!['bounce', 'surprised', 'dance'].includes(reactionFor(1, true)), 'reduced motion skips the jumps');
 
 assert.ok(at({ away: true, awayAt: 18 }).headPitch > 0.2, 'droops when the pointer leaves');
 assert.equal(at({ backAt: 19.8 }).clip, 'bounce', 'happy when it comes back');
@@ -92,11 +91,29 @@ assert.equal(at({ look: { nx: 0.5, ny: 1, kind: 'work' } }).clip, 'clap', 'excit
 assert.ok(at({ look: { nx: -2, ny: -1 } }).headYaw < -0.3, 'looks at a hovered link');
 assert.ok(at({ hug: true }).ikR_w === 1 && at({ hug: true }).ikR_x < 0, 'a long press is a hug');
 
-assert.ok(decide({ ...base, calm: true, touch: 'belly' }, 20).ikR_w === 1, 'reduced motion still reacts');
-assert.ok(
-  decide({ ...base, calm: true, lastMove: 20, nx: 1 }, 20).rootYaw > 0.25,
-  'reduced motion still follows the pointer',
-);
+// speech: each click reaction, a fresh touch, moods and the corner peek have a line; old ones go quiet
+for (const [n, c] of seen.entries()) {
+  if (c === 'sneeze') continue;
+  const said = at({ clicks: n + 1, clickAt: 19.8 });
+  assert.ok(said.say === 1 && said.line === LINES[c], `click ${n + 1} says its line`);
+}
+assert.equal(at({ clicks: 1, clickAt: 17 }).say, 0, 'a reaction line fades after a moment');
+assert.equal(at({ touch: 'belly', touchAt: 19.8 }).line, LINES.belly, 'a fresh touch speaks');
+assert.equal(at({ touch: 'belly', touchAt: 15 }).say, 0, 'a long touch goes quiet');
+assert.equal(at({ away: true, awayAt: 18 }).line, LINES.away, 'calls after a pointer that left');
+assert.equal(decide({ ...base, lastMove: 0 }, SLEEP_AFTER + 5).line, LINES.sleep, 'snores while asleep');
+assert.equal(at({ look: { nx: 0, ny: -3, nav: 'journey', at: 19.5 } }).line, LINES.journey, 'a nav item speaks');
+assert.equal(at({ look: { nx: 0, ny: -3, nav: 'journey', at: 10 } }).say, 0, 'and then goes quiet');
+const peek = at({ peek: true });
+assert.ok(peek.rootRoll > 0.3 && peek.headRoll > 0.2 && peek.clip === 'idle', 'peeks round the edge, head tipped');
+const asks = at({ peek: true, look: { nx: 0, ny: -1, kind: 'top' } });
+assert.ok(asks.line === LINES.top && asks.eyeY > 0.5, 'hovered in the corner: asks to go back up, eyes up');
+assert.equal(at({ peek: true, look: { nx: 0, ny: 0, line: 'Ooh!', at: 19.5 } }).line, 'Ooh!', 'reads a hovered line');
+assert.equal(at({ peek: true, quip: { line: 'Top 1%!', at: 19 } }).line, 'Top 1%!', 'says what a section asks');
+const rerun = decide({ ...base, runAt: 30, lastMove: 30.5 }, 30.5);
+assert.ok(rerun.clip === 'run' && rerun.runX > 0.5, 'back from the corner he runs in again');
+assert.notEqual(decide({ ...base, runAt: 30, lastMove: 33 }, 33).clip, 'run', 'and the run ends');
+
 const held = at({ grab: { yaw: 2 } });
 assert.ok(held.rootYaw === 2 && held.lift > 0.2, 'a grab lifts and spins him');
 const lift = (over) =>

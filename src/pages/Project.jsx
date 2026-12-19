@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { Link, useParams } from 'react-router';
-import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
+import { motion, useScroll, useTransform } from 'motion/react';
 import { PresentationControls } from '@react-three/drei';
 import { ArrowLeft, ArrowRight, ArrowUpRight } from '@phosphor-icons/react';
 import { Page, Reveal, Words } from '../components/Motion';
@@ -13,7 +13,6 @@ import { facetLabel } from '../lib/facets';
 
 export default function Project() {
   const { slug } = useParams();
-  const reduce = useReducedMotion();
   const i = PROJECTS.findIndex((p) => p.slug === slug);
   const p = PROJECTS[i];
   if (!p) return <NotFound />;
@@ -53,16 +52,8 @@ export default function Project() {
             className="poster absolute inset-0 mx-auto my-auto h-full w-full object-contain"
           />
           <Scene className="h-full w-full" radius={1.8}>
-            <PresentationControls
-              global={false}
-              cursor
-              snap
-              speed={1.4}
-              polar={[-0.4, 0.4]}
-              azimuth={[-0.8, 0.8]}
-              enabled={!reduce}
-            >
-              <Artifact shape={p.shape} color={p.color} delay={reduce ? 0.2 : 0.9} tilt={0.15} />
+            <PresentationControls global={false} cursor snap speed={1.4} polar={[-0.4, 0.4]} azimuth={[-0.8, 0.8]}>
+              <Artifact shape={p.shape} color={p.color} delay={0.9} tilt={0.15} />
             </PresentationControls>
           </Scene>
         </div>
@@ -179,7 +170,6 @@ function ExtLink({ href, children }) {
 // widths and the intrinsic size come from `src/work-images.json`, written by `npm run assets:images`.
 function Shot({ src, alt }) {
   const ref = useRef();
-  const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'center center'] });
   const scale = useTransform(scrollYProgress, [0, 1], [0.88, 1]);
   const name = src.split('/').pop();
@@ -195,7 +185,7 @@ function Shot({ src, alt }) {
         alt={alt}
         loading="lazy"
         decoding="async"
-        style={reduce ? undefined : { scale }}
+        style={{ scale }}
         className="w-full border border-ink/10 bg-surface shadow-[0_30px_80px_-40px_rgba(20,26,31,0.35)]"
       />
     </section>

@@ -12,7 +12,8 @@ const pixelRatio = () => {
   if (typeof window === 'undefined') return 1;
   const w = window.innerWidth;
   const h = window.innerHeight;
-  return Math.min(Math.max(window.devicePixelRatio, 2), 2.5, 4096 / Math.sqrt(w * h), 8192 / Math.max(w, h));
+  // a floor of 1.5, not 2: on a 1x 1080p screen a floor of 2 drew the full-window canvas at 4K
+  return Math.min(Math.max(window.devicePixelRatio, 1.5), 2.5, 4096 / Math.sqrt(w * h), 8192 / Math.max(w, h));
 };
 
 // A driver that refuses a context throws while the canvas mounts; without this the whole page (hero

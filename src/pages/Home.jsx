@@ -1,21 +1,10 @@
 import { Suspense, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router';
-import {
-  motion,
-  useReducedMotion,
-  useScroll,
-  useSpring,
-  useTransform,
-  useMotionValueEvent,
-  AnimatePresence,
-} from 'motion/react';
+import { motion, useScroll, useSpring, useTransform, useMotionValueEvent, AnimatePresence } from 'motion/react';
 import { ArrowUpRight, ArrowRight, ArrowUp } from '@phosphor-icons/react';
 import { Page, Reveal, Words } from '../components/Motion';
 import { Scene, SwapArtifact, Artifact, Jolly, JourneyPath } from '../three/lazy';
 import { PERSON, SOCIAL, PROJECTS, JOURNEY, CLOORD, CERTS, COURSES } from '../data';
-// The newest public commit across the nine repositories, written by `npm run now`; `tools/now.check.mjs`
-// fails when the file drifts from its own list or the page stops reading it.
-import now from '../now.json';
 import { useScrollTo } from '../lib/lenis';
 import { FACETS, facetFrom, filterByFacet } from '../lib/facets';
 import { ink, wash } from '../lib/tint';
@@ -23,15 +12,6 @@ import { CopyButton } from '../components/CopyButton';
 import { INK, PROJECT_COLOURS, STOPS } from '../tokens.js';
 
 const EASE = [0.16, 1, 0.3, 1];
-
-// "19 Dec 2026", in UTC so the prerendered markup and the browser agree.
-const when = (iso) =>
-  new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    timeZone: 'UTC',
-  });
 
 // Cool pastel washes the page eases between as each section reaches mid-screen.
 const WASH = {
@@ -78,26 +58,29 @@ function Dock() {
     window.addEventListener('scroll', on, { passive: true });
     return () => window.removeEventListener('scroll', on);
   }, []);
-  const btn =
-    'inline-flex h-10 items-center justify-center gap-2 rounded-full px-3.5 text-[0.875rem] transition-transform active:scale-95';
+  // The button covers Jolly's head as he peeks in from the corner (Jolly.jsx); the arrow inside only shows
+  // when he is not there to be the button, e.g. without WebGL.
   return (
-    <div
-      className={`fixed bottom-4 right-4 z-40 flex items-center gap-1.5 rounded-full border border-ink/10 bg-paper/80 p-1.5 shadow-lg backdrop-blur-md transition duration-500 ${away ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-4 opacity-0'}`}
+    <button
+      type="button"
+      data-jolly-top
+      aria-label="Back to top"
+      onClick={() => {
+        window.dispatchEvent(new window.Event('jolly:top'));
+        scrollTo('top');
+      }}
+      className={`fixed right-0 bottom-0 z-40 flex h-[13rem] w-[7rem] items-end justify-end p-4 ${away ? '' : 'pointer-events-none'}`}
     >
-      <button
-        type="button"
-        onClick={() => scrollTo('top')}
-        aria-label="Back to top"
-        className={`${btn} w-10 bg-ink px-0 text-paper`}
+      <span
+        className={`dock-arrow inline-flex h-12 w-12 items-center justify-center rounded-full border border-ink/10 bg-ink text-paper shadow-lg transition duration-500 active:scale-95 ${away ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'}`}
       >
         <ArrowUp size="1.125rem" />
-      </button>
-    </div>
+      </span>
+    </button>
   );
 }
 
 function Hero() {
-  const reduce = useReducedMotion();
   const scrollTo = useScrollTo();
   const ref = useRef();
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
@@ -112,16 +95,10 @@ function Hero() {
       className="relative mx-auto max-w-[87.5rem] px-4 pt-28 pb-10 md:px-8 md:pt-32"
     >
       <div className="relative grid items-end gap-x-6 gap-y-8 md:grid-cols-12 [--fs:clamp(3.4rem,8.6vw,10.5rem)]">
-        <motion.div
-          className="order-2 md:order-none md:col-span-7 md:row-start-1"
-          style={reduce ? undefined : { y: nameY, opacity: fade }}
-        >
+        <motion.div className="order-2 md:order-none md:col-span-7 md:row-start-1" style={{ y: nameY, opacity: fade }}>
           <Words as="h1" onLoad delay={0.55} text={PERSON.name} className="display text-[length:var(--fs)]" />
         </motion.div>
-        <motion.div
-          className="order-3 md:order-none md:col-span-7 md:row-start-2"
-          style={reduce ? undefined : { y: nameY, opacity: fade }}
-        >
+        <motion.div className="order-3 md:order-none md:col-span-7 md:row-start-2" style={{ y: nameY, opacity: fade }}>
           <Reveal delay={1} className="flex flex-wrap gap-3">
             <a
               href="#work"
@@ -135,37 +112,13 @@ function Hero() {
               <ArrowRight size="1rem" className="transition-transform duration-500 group-hover:translate-x-0.5" />
             </a>
           </Reveal>
-          <Reveal
-            delay={1.1}
-            className="mt-6 max-w-[52ch] font-mono text-[0.75rem] leading-relaxed tracking-wide text-muted"
-          >
-            Now:{' '}
-            <a href={now.latest.url} target="_blank" rel="noopener noreferrer" className="link-underline text-ink">
-              {now.latest.repo} — {now.latest.subject}
-            </a>{' '}
-            <span>/ {when(now.latest.date)}</span>
-          </Reveal>
         </motion.div>
         {/* Jolly spans the name block, framed to a box of his largest pose (arms up, mid-hop, bubble) so
             he is never cropped; the negative top margin gives him that height without taking layout space */}
-        <div
-          data-poster
-          className="pointer-events-none relative order-1 h-[min(38vh,20rem)] md:order-none md:col-span-5 md:col-start-8 md:row-span-2 md:row-start-1 md:-mt-28 md:h-auto md:self-stretch"
-        >
+        <div className="pointer-events-none relative order-1 h-[min(38vh,20rem)] md:top-[20%] md:order-none md:col-span-5 md:col-start-8 md:row-span-2 md:row-start-1 md:-mt-28 md:h-auto md:self-stretch">
           {/* overflow-hidden keeps the shared canvas box, which is parked one viewport to the right, from
               widening the document on a phone: a translated box still counts towards scroll width. */}
           <div className="absolute inset-0 overflow-hidden">
-            {/* The still of this scene, from tools/posters.mjs: it holds the column while three.js compiles,
-                and stays on a browser with no WebGL at all. */}
-            <img
-              src="/poster/hero.webp"
-              alt=""
-              width={480}
-              fetchPriority="high"
-              decoding="sync"
-              height={480}
-              className="poster absolute left-1/2 top-1/2 w-[78%] -translate-x-1/2 -translate-y-1/2"
-            />
             {/* A soft wash holds the column's shape while the canvas waits for idle and on browsers with
                 no WebGL at all, so the hero is never a blank hole. It is background, not a mockup. */}
             <div
@@ -185,18 +138,19 @@ function Hero() {
               bare
             >
               <Suspense fallback={null}>
-                <Jolly calm={reduce} />
+                <Jolly />
               </Suspense>
             </Scene>
-            {/* anchored by its right edge beside his head, so a longer line grows left, away from his face */}
-            <p
-              id="jolly-say"
-              aria-hidden="true"
-              className="absolute right-[62%] bottom-[63%] origin-bottom-right whitespace-nowrap rounded-2xl rounded-br-sm bg-white px-3.5 py-1.5 text-[0.9375rem] font-medium text-ink opacity-0 shadow-sm"
-            >
-              Hi there!
-            </p>
           </div>
+          {/* anchored by its right edge beside his head, so a longer line grows left, away from his face; it
+              sits outside the clipped box above, which cut long lines off on a narrow window */}
+          <p
+            id="jolly-say"
+            aria-hidden="true"
+            className="absolute z-[3] right-[62%] bottom-[63%] w-max max-w-[min(17rem,58vw)] origin-bottom-right rounded-2xl rounded-br-sm bg-white px-3.5 py-1.5 text-[0.9375rem] font-medium text-balance text-ink opacity-0 shadow-sm"
+          >
+            Hi there!
+          </p>
         </div>
       </div>
     </motion.section>
@@ -234,16 +188,12 @@ function Statement() {
 }
 
 function Word({ progress, range, color, children }) {
-  const reduce = useReducedMotion();
   // 0.72 is the lowest opacity at which every statement accent still reaches 3:1 on every wash stop
-  // (the old 0.14 read at 1.32:1). The scroll only takes it from legible to fully inked; reduced motion
-  // skips the scrub entirely.
+  // (the old 0.14 read at 1.32:1). The scroll only takes it from legible to fully inked.
   const opacity = useTransform(progress, range, [0.72, 1]);
   return (
     <>
-      <motion.span style={{ opacity: reduce ? 1 : opacity, color: color ? ink(color) : undefined }}>
-        {children}
-      </motion.span>{' '}
+      <motion.span style={{ opacity, color: color ? ink(color) : undefined }}>{children}</motion.span>{' '}
     </>
   );
 }
@@ -254,11 +204,9 @@ const BAND = [
 ];
 const BAND_COLORS = [PROJECT_COLOURS.nexus.accent, PROJECT_COLOURS.finscrape.accent];
 
-// The page's one marquee: two rows of the stack, pushed sideways by the scroll itself. Scroll-driven,
-// so it stays on under reduced motion; the rows would otherwise wrap and lose the effect.
+// The page's one marquee: two rows of the stack, pushed sideways by the scroll itself.
 function Band() {
   const ref = useRef();
-  const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
   const left = useTransform(scrollYProgress, [0, 1], ['4%', '-38%']);
   const right = useTransform(scrollYProgress, [0, 1], ['-38%', '4%']);
@@ -267,13 +215,10 @@ function Band() {
       {BAND.map((row, r) => (
         <motion.p
           key={r}
-          // reduced motion keeps every word and drops the slide: the row wraps inside the column instead
-          style={reduce ? undefined : { x: r ? right : left }}
-          className={`display flex gap-[0.35em] py-2 text-[clamp(3rem,9vw,8.5rem)] ${
-            reduce ? 'w-full flex-wrap' : 'w-max whitespace-nowrap'
-          }`}
+          style={{ x: r ? right : left }}
+          className="display flex w-max gap-[0.35em] whitespace-nowrap py-2 text-[clamp(3rem,9vw,8.5rem)]"
         >
-          {(reduce ? row : [...row, ...row]).map((w, i) => (
+          {[...row, ...row].map((w, i) => (
             <span
               key={i}
               style={
@@ -316,7 +261,6 @@ function Work() {
   const current = active < visible.length ? active : 0;
   const p = visible[current] ?? PROJECTS[0];
   const wide = useWide();
-  const reduce = useReducedMotion();
   const box = useRef();
   const list = useRef();
   const lift = useSpring(0, { stiffness: 140, damping: 26 });
@@ -335,9 +279,8 @@ function Work() {
     const r = list.current?.children[current]?.getBoundingClientRect();
     if (!b?.height || !r) return;
     const y = Math.min(Math.max(r.top + r.height / 2 - (b.top + b.height / 2), l.top - b.top), l.bottom - b.bottom);
-    if (reduce) lift.jump(y);
-    else lift.set(y);
-  }, [current, reduce, lift]);
+    lift.set(y);
+  }, [current, lift]);
   useMotionValueEvent(scrollY, 'change', place);
   useEffect(() => {
     place();
@@ -392,7 +335,8 @@ function Work() {
                   <motion.li
                     key={item.slug}
                     data-slug={item.slug}
-                    layout={reduce ? false : 'position'}
+                    data-jolly-line={item.quip}
+                    layout="position"
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
@@ -455,11 +399,18 @@ function Work() {
 
 function Journey() {
   const ref = useRef();
-  const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] });
   const [step, setStep] = useState(0);
+  const said = useRef(null);
   useMotionValueEvent(scrollYProgress, 'change', (v) => {
-    setStep(Math.min(JOURNEY.length - 1, Math.max(0, Math.round(v * (JOURNEY.length - 1)))));
+    const next = Math.min(JOURNEY.length - 1, Math.max(0, Math.round(v * (JOURNEY.length - 1))));
+    setStep(next);
+    // Jolly, peeking from the corner, comments on each milestone as it comes up
+    const at = v > 0 && v < 1 ? next : null;
+    if (at !== said.current && at !== null) {
+      window.dispatchEvent(new window.CustomEvent('jolly:say', { detail: JOURNEY[at].quip }));
+    }
+    said.current = at;
   });
   const item = JOURNEY[step];
 
@@ -485,13 +436,9 @@ function Journey() {
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={step}
-                initial={reduce ? { opacity: 0 } : { opacity: 0, y: 24, filter: 'blur(6px)' }}
+                initial={{ opacity: 0, y: 24, filter: 'blur(6px)' }}
                 animate={{ opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 0.6, ease: EASE } }}
-                exit={
-                  reduce
-                    ? { opacity: 0, transition: { duration: 0.2 } }
-                    : { opacity: 0, y: -16, filter: 'blur(6px)', transition: { duration: 0.25 } }
-                }
+                exit={{ opacity: 0, y: -16, filter: 'blur(6px)', transition: { duration: 0.25 } }}
               >
                 <p className="font-mono text-[0.8125rem]" style={{ color: ink(item.color) }}>
                   {item.when}
@@ -527,7 +474,7 @@ function Experience() {
       <div className="grid gap-12 md:grid-cols-12">
         <div className="md:col-span-5">
           <Words text="Where I have shipped" className="display text-[clamp(2.6rem,5.4vw,5rem)]" />
-          <Reveal className="mt-10" delay={0.1}>
+          <Reveal className="mt-10" delay={0.1} data-jolly-line={CLOORD.quip}>
             <p className="text-[1.375rem] font-medium tracking-tight">{CLOORD.org}</p>
             <p className="mt-1 text-[1.0625rem] text-muted">{CLOORD.role}</p>
             <p className="mt-1 font-mono text-[0.8125rem] text-muted">{CLOORD.when}</p>
@@ -653,10 +600,7 @@ function Contact() {
             </li>
           ))}
         </ul>
-        <div className="flex items-center gap-4">
-          <CopyButton text={typeof window === 'undefined' ? '' : window.location.href} label="Copy link" />
-          <p>&copy; 2026 {PERSON.name}</p>
-        </div>
+        <p>&copy; 2026 {PERSON.name}</p>
       </footer>
     </motion.section>
   );

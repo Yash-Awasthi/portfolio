@@ -11,7 +11,7 @@ import { BUDGET, WIDTH } from './posters.config.mjs';
 const problems = [];
 const fail = (message) => problems.push(message);
 
-const expected = ['hero', ...PROJECTS.map((p) => p.slug)];
+const expected = PROJECTS.map((p) => p.slug);
 if (!existsSync('public/poster')) fail('public/poster/ does not exist');
 
 const files = existsSync('public/poster') ? readdirSync('public/poster').filter((f) => f.endsWith('.webp')) : [];
@@ -48,11 +48,9 @@ for (const slug of expected) {
 }
 
 // Wiring: the pages must actually use them, and the fade must be driven by a drawn frame rather than a timer.
-const home = readFileSync('src/pages/Home.jsx', 'utf8');
 const project = readFileSync('src/pages/Project.jsx', 'utf8');
 const stage = readFileSync('src/three/Stage.jsx', 'utf8');
 const css = readFileSync('src/styles.css', 'utf8');
-if (!home.includes('/poster/hero.webp')) fail('the hero does not show its poster');
 if (!/\/poster\/\$\{p\.slug\}\.webp/.test(project)) fail('a project page does not show its poster');
 if (!stage.includes("dataset.stage = 'live'")) fail('nothing retires the posters when the canvas draws');
 if (!/\[data-stage='live'\][^{]*\.poster/.test(css))

@@ -15,7 +15,19 @@ const DRAW_BASE = { LegL: 0, LegR: 0, Body: 100, ArmL: 200, ArmR: 200 };
 const ROOT = new THREE.Color(0.46, 0.34, 0.25);
 const TIP = new THREE.Color(0.7, 0.55, 0.42);
 const SKIN = new THREE.Color(0.84, 0.6, 0.42);
-const BLUSH = new THREE.Color(0.8, 0.36, 0.33);
+const BLUSH = new THREE.Color(0.85, 0.5, 0.46);
+// Colour grade, measured on screen: the lit belly lands on a soft skin beige (about #ddc3ac), the face a
+// little lighter (about #e9cdb8) so it still reads apart from the fur. A soft shoulder above 0.8 rolls
+// highlights off instead of clipping.
+const FUR_GRADE = new THREE.Vector3(2.0, 1.96, 2.05);
+const SKIN_GRADE = new THREE.Vector3(1.68, 1.73, 1.95);
+const GRADE = /* glsl */ `
+uniform vec3 uGrade;
+vec3 gradeShoulder(vec3 y) {
+  return mix(y, 0.8 + 0.2 * (1.0 - exp(-(y - 0.8) / 0.2)), step(0.8, y));
+}
+`;
+const GRADED = 'outgoingLight = gradeShoulder(outgoingLight * uGrade);\n#include <opaque_fragment>';
 
 // Shared by every shell: per-bone fur lag, the paws pressing in, and the clock for wind and breath.
 const FUR_U = {
@@ -170,12 +182,16 @@ function furMaterial(layer) {
       uStretch: { value: 0.45 },
       uRoot: { value: ROOT },
       uTip: { value: TIP },
+      uGrade: { value: FUR_GRADE },
       ...FUR_U,
     });
     s.vertexShader =
       FUR_VERT_HEAD +
       s.vertexShader.replace('#include <skinning_vertex>', '#include <skinning_vertex>\n' + FUR_VERT_BODY);
-    s.fragmentShader = FUR_FRAG_HEAD + s.fragmentShader.replace('#include <map_fragment>', FUR_FRAG_BODY);
+    s.fragmentShader =
+      FUR_FRAG_HEAD +
+      GRADE +
+      s.fragmentShader.replace('#include <map_fragment>', FUR_FRAG_BODY).replace('#include <opaque_fragment>', GRADED);
   };
   m.customProgramCacheKey = () => 'jolly-fur';
   return m;
@@ -197,17 +213,19 @@ function skinMaterial() {
     s.uniforms.uBlush = { value: BLUSH };
     s.uniforms.uJoy = m.userData.joy;
     s.uniforms.uShy = m.userData.blush;
+    s.uniforms.uGrade = { value: SKIN_GRADE };
     s.vertexShader =
       'attribute vec4 color;\nvarying vec3 vLocal;\nvarying float vOcc;\n' +
       s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvLocal = position;\nvOcc = color.b;');
     s.fragmentShader =
       'uniform vec3 uBlush;\nuniform float uJoy;\nuniform float uShy;\nvarying vec3 vLocal;\nvarying float vOcc;\n' +
-      s.fragmentShader.replace(
+      GRADE +
+      s.fragmentShader.replace('#include <opaque_fragment>', GRADED).replace(
         '#include <map_fragment>',
         `float blush = 0.0;
 for (int i = 0; i < 2; i++) {
   vec2 c = vec2(i == 0 ? 0.32 : -0.32, -0.11);
-  blush = max(blush, min(1.0, 0.75 + 0.2 * uJoy + 0.3 * uShy) * smoothstep(0.17 + 0.03 * uJoy + 0.05 * uShy, 0.0, length(vLocal.xy - c)));
+  blush = max(blush, min(1.0, 0.4 + 0.15 * uJoy + 0.35 * uShy) * smoothstep(0.17 + 0.03 * uJoy + 0.05 * uShy, 0.0, length(vLocal.xy - c)));
 }
 diffuseColor.rgb = mix(diffuseColor.rgb, uBlush, blush) * mix(mix(0.55, 0.95, uJoy), 1.0, vOcc);`,
       );
@@ -489,7 +507,31 @@ function proxies(nodes) {
   });
 }
 
-export function Jolly({ calm }) {
+// What he says about a hovered link or button from the corner peek; null keeps him quiet.
+function lineFor(a) {
+  // projects and the internship carry their own line in src/data.js (`quip`)
+  const own = a.closest('[data-jolly-line]')?.dataset.jollyLine;
+  if (own) return own;
+  const href = a.getAttribute('href') ?? '';
+  if (href.startsWith('mailto:')) return 'Write to me!';
+  if (/github\.com/.test(href)) return 'My code lives there!';
+  if (/linkedin\.com/.test(href)) return 'Let’s connect!';
+  if (/discord\.com|t\.me/.test(href)) return 'Let’s chat!';
+  if (href === '/resume') return 'The whole story!';
+  if (a.hasAttribute('aria-pressed')) return 'Filter away!';
+  return null;
+}
+// A nav item may speak again once this many seconds have passed since it last did.
+const NAV_AGAIN = 6;
+
+// The corner peek: the stage box sits mostly past the right edge, so only his tipped head, a paw and a
+// shoulder lean out from behind it. Slides in over PEEK_IN seconds, swishes out over SWISH.
+const PEEK_X = 57;
+const PEEK_Y = 28;
+const PEEK_IN = 0.7;
+const SWISH = 0.3;
+
+export function Jolly() {
   const { scene: source, animations } = useGLTF(URL);
   const group = useRef();
   const bubble = useRef();
@@ -506,15 +548,20 @@ export function Jolly({ calm }) {
   const gl = useThree((st) => st.gl);
   const get = useThree((st) => st.get);
   const stage = useThree((st) => st.scene);
-  const clock = useThree((st) => st.clock);
   const [ready, setReady] = useState(false);
   // compile off the main thread (a synchronous first draw froze the page ~2s), and once: the View swaps
   // its camera in after mount, and a restart queued Jolly behind every other object on the page
   useEffect(() => {
     let on = true;
-    compileLit(gl, model.scene, get().camera, stage).then(() => on && setReady(true));
+    compileLit(gl, model.scene, get().camera, stage).then(() => {
+      if (!on) return;
+      setReady(true);
+      // the back-to-top arrow gives way to his corner peek
+      document.documentElement.dataset.jolly = 'live';
+    });
     return () => {
       on = false;
+      delete document.documentElement.dataset.jolly;
     };
   }, [gl, get, stage, model]);
   const mind = useRef({
@@ -535,11 +582,15 @@ export function Jolly({ calm }) {
     ndc: new THREE.Vector2(),
     cur: null,
     blinkAt: 2,
-    t0: null,
+    time: 0,
     view: 1,
     wave: [],
     hold: null,
     live: new Set(),
+    navSaid: new Map(),
+    // 'hero' in the hero column, 'peek' in the corner, 'swish' leaving the corner after a click
+    mode: 'hero',
+    peek: false,
     fade: 0.3,
   });
   useLayoutEffect(() => {
@@ -549,7 +600,7 @@ export function Jolly({ calm }) {
   // The hero wrapper ignores pointer events, so hits are cast here from window coordinates.
   useEffect(() => {
     const m = mind.current;
-    const now = () => (m.t0 == null ? 0 : clock.elapsedTime - m.t0);
+    const now = () => m.time;
     const stageEl = () => document.getElementById('hero-jolly');
     const toStage = (x, y) => {
       const r = stageEl()?.getBoundingClientRect();
@@ -563,6 +614,8 @@ export function Jolly({ calm }) {
       m.nx = p.nx;
       m.ny = p.ny;
       m.ndc.set(((e.clientX - p.r.left) / p.r.width) * 2 - 1, -((e.clientY - p.r.top) / p.r.height) * 2 + 1);
+      // his box reaches up under the fixed nav: a pointer on the nav or any control is not on him
+      m.ui = !!e.target.closest?.('header, a, button, input');
       m.moved = true;
       return m;
     };
@@ -610,11 +663,40 @@ export function Jolly({ calm }) {
         m.backAt = now();
       }
       // links and buttons draw his eyes; "View work" thrills him
-      const a = e.target.closest?.('a, button');
-      if (!a || stageEl()?.contains(a)) return (m.look = null);
+      const a = e.target.closest?.('a, button, [data-jolly-line]');
+      if (!a || stageEl()?.contains(a)) {
+        m.lookEl = null;
+        return (m.look = null);
+      }
+      // moving between a link's own children is not a new hover
+      if (a === m.lookEl && m.look) return;
+      m.lookEl = a;
       const r = a.getBoundingClientRect();
       const p = toStage(r.left + r.width / 2, r.top + r.height / 2);
-      m.look = p && { nx: p.nx, ny: p.ny, kind: /view work/i.test(a.textContent) ? 'work' : 'link' };
+      const kind = a.hasAttribute('data-jolly-top') ? 'top' : /view work/i.test(a.textContent) ? 'work' : 'link';
+      m.look = p && { nx: p.nx, ny: p.ny, kind };
+      if (!m.look) return;
+      // a nav item speaks on hover, but not again straight away, so sweeping along the nav stays calm
+      const nav = a.closest('header') && a.getAttribute('href')?.match(/^\/#(work|journey|experience|contact)$/)?.[1];
+      if (nav) {
+        if (now() - (m.navSaid.get(nav) ?? -Infinity) > NAV_AGAIN) {
+          m.navSaid.set(nav, now());
+          Object.assign(m.look, { nav, at: now() });
+        }
+      } else if (m.mode === 'peek') {
+        // from the corner he has something to say about most things on the page
+        const line = lineFor(a);
+        if (line) Object.assign(m.look, { line, at: now() });
+      }
+    };
+    // a section asks him to say something (the journey milestones); only from the corner
+    const onSay = (e) => {
+      if (m.mode === 'peek' && e.detail) m.quip = { line: e.detail, at: now() };
+    };
+    const onTop = () => {
+      if (m.mode !== 'peek') return;
+      m.mode = 'swish';
+      m.swishAt = now();
     };
     const onMenu = (e) => {
       if (m.hug) e.preventDefault();
@@ -631,15 +713,19 @@ export function Jolly({ calm }) {
           m.byeAt = now();
         } else if (m.view > 0.6 && m.gone) {
           m.gone = false;
-          m.hiAt = now();
+          // back from the corner he runs in instead; see the mode switch in the frame loop
+          if (m.mode === 'hero') m.hiAt = now();
         }
       },
       { threshold: Array.from({ length: 11 }, (_, i) => i / 10) },
     );
     if (el) {
-      io.observe(el);
+      // the hero column, not the stage: the stage itself moves to the corner while he peeks
+      io.observe(el.parentElement);
       el.style.webkitTouchCallout = 'none';
     }
+    window.addEventListener('jolly:top', onTop);
+    window.addEventListener('jolly:say', onSay);
     window.addEventListener('pointermove', onMove, { passive: true });
     window.addEventListener('pointerdown', onDown);
     window.addEventListener('pointerup', onUp);
@@ -650,6 +736,8 @@ export function Jolly({ calm }) {
     document.addEventListener('pointerover', onOver);
     return () => {
       io.disconnect();
+      window.removeEventListener('jolly:top', onTop);
+      window.removeEventListener('jolly:say', onSay);
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerdown', onDown);
       window.removeEventListener('pointerup', onUp);
@@ -659,36 +747,39 @@ export function Jolly({ calm }) {
       document.removeEventListener('pointerout', onOut);
       document.removeEventListener('pointerover', onOver);
     };
-  }, [clock]);
+  }, []);
 
   useFrame((state, dt) => {
     if (!live.current || !ready) return;
     const { rig, nodes, face, mixer, clips } = live.current;
     const m = mind.current;
-    m.t0 ??= state.clock.elapsedTime;
-    const t = state.clock.elapsedTime - m.t0;
+    // his own clock, capped per frame: a stalled first frame (uploads, other scenes compiling) would
+    // otherwise jump the wall clock past the whole run-in and he would snap into place
+    m.time += Math.min(dt, 1 / 30);
+    const t = m.time;
     if (m.moved || m.clicked || m.hold) {
       RAY.setFromCamera(m.ndc, state.camera);
-      const hit = RAY.intersectObjects(live.current.touchable, false)[0];
+      const hit = m.ui ? null : RAY.intersectObjects(live.current.touchable, false)[0];
       const name = hit?.object.name;
       let found = hit ? touchFor(name, group.current.worldToLocal(P.copy(hit.point)).y) : null;
       // a paw that reached in to touch is not itself a new touch
       if (found?.startsWith('wave') && REACHING.has(m.touch)) found = m.touch;
       // a touch lingers briefly so a quick pass still plays the reaction
       if (found) {
+        if (found !== m.touch) m.touchAt = t;
         m.touch = found;
         m.touchUntil = t + 0.7;
         m.touchSide = group.current.worldToLocal(P.copy(hit.point)).x < 0 ? 'L' : 'R';
       }
       // a resting pointer keeps its touch even if the pose slides the part out from under it
       if (m.moved) m.over = !!hit;
-      if (m.clicked && hit) {
+      if (m.clicked && hit && m.mode === 'hero') {
         m.clicks += 1;
         m.clickAt = t;
       }
       // a press on Jolly picks him up; dragging then spins him
       if (m.press && hit && !m.grab) {
-        m.grab = { x: m.press.x, yaw0: m.press.yaw, yaw: m.press.yaw };
+        m.grab = { x: m.press.x, yaw0: m.press.yaw, yaw: m.press.yaw, at: t };
         document.body.style.userSelect = 'none';
       }
       // a still finger held on him for a moment is a hug
@@ -707,7 +798,21 @@ export function Jolly({ calm }) {
     if (m.touch && !m.over && t > m.touchUntil) m.touch = null;
     m.turning = m.cur ? Math.abs((m.prev?.rootYaw ?? 0) - m.cur.rootYaw) * 6 : 0;
     m.tickle = t < (m.tickleUntil ?? -1);
-    const target = decide({ ...m, calm }, t);
+    // where he lives: the hero column, or the corner once the hero has scrolled away and he has waved bye
+    if (m.mode === 'hero' && m.gone && t - m.byeAt > 2) {
+      m.mode = 'peek';
+      m.peekAt = t;
+    } else if (m.mode === 'peek' && !m.gone) {
+      m.mode = 'swish';
+      m.swishAt = t;
+    } else if (m.mode === 'swish' && t - m.swishAt > SWISH && !m.gone) {
+      // the hero is back on screen: he comes running in again, then says hi
+      m.mode = 'hero';
+      m.runAt = t;
+      m.hiAt = t + RUN_END;
+    }
+    m.peek = m.mode !== 'hero';
+    const target = decide(m, t);
     m.prev = target;
     if (!m.cur) {
       m.cur = { ...target };
@@ -770,7 +875,6 @@ export function Jolly({ calm }) {
       b.mix.copy(b.bone.quaternion);
       b.mixPos.copy(b.bone.position);
       b.mixScale.copy(b.bone.scale);
-      // reduced motion plays every clip at half strength
       b.anim.copy(b.bone.quaternion);
       b.animPos.copy(b.bone.position);
       b.animScale.copy(b.bone.scale);
@@ -795,7 +899,7 @@ export function Jolly({ calm }) {
     J.landV += (-300 * J.land - 14 * J.landV) * jdt;
     J.land += J.landV * jdt;
     FUR_U.uJig.value.y = J.y;
-    const swing = J.y * 2.5 * (calm ? 0.5 : 1);
+    const swing = J.y * 2.5;
     pose(rig, 'arm_R', -p.armR_fwd, 0, p.armR_side + swing, 'XYZ');
     pose(rig, 'arm_L', -p.armL_fwd, 0, -(p.armL_side + swing), 'XYZ');
     pose(rig, 'hand_R', -p.handR_bend, 0, 0);
@@ -877,13 +981,28 @@ export function Jolly({ calm }) {
     nodes.Face.material.userData.joy.value = joy;
     nodes.Face.material.userData.blush.value = THREE.MathUtils.clamp(p.blush, 0, 1);
     const el = document.getElementById('hero-jolly');
-    if (el) {
+    const say = document.getElementById('jolly-say');
+    const corner = m.mode !== 'hero';
+    if (el && corner !== !!m.corner) {
+      el.toggleAttribute('data-peek', corner);
+      say?.toggleAttribute('data-peek', corner);
+      m.corner = corner;
+      m.tx = null;
+    }
+    if (el && corner) {
+      // slides in from past the edge, then swishes back out the way it came
+      const c01t = (v) => THREE.MathUtils.clamp(v, 0, 1);
+      const x =
+        m.mode === 'peek'
+          ? THREE.MathUtils.lerp(115, PEEK_X, 1 - (1 - c01t((t - m.peekAt) / PEEK_IN)) ** 3)
+          : THREE.MathUtils.lerp(PEEK_X, 115, c01t((t - m.swishAt) / SWISH) ** 2);
+      el.style.transform = `translate(${x}%, ${PEEK_Y}%)`;
+    } else if (el) {
       // the run-in slides the stage in from a full window width to the right, so it starts past the edge
       const dx = p.runX > 0.002 ? Math.round(p.runX * 10000) / 100 : 0;
       if (dx !== m.tx) el.style.transform = dx ? `translateX(${dx}vw)` : '';
       m.tx = dx;
     }
-    const say = document.getElementById('jolly-say');
     if (say) {
       const k = THREE.MathUtils.clamp(p.say, 0, 1);
       say.style.opacity = k;

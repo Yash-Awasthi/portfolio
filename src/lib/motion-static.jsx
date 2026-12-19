@@ -55,7 +55,6 @@ export const motion = new Proxy({}, { get: (_target, tag) => plain(tag) });
 
 export const AnimatePresence = ({ children }) => createElement(Fragment, null, children);
 
-export const useReducedMotion = () => false;
 export const useSpring = (value) => value;
 export const useTransform = () => 0;
 export const useMotionValueEvent = () => {};
