@@ -263,7 +263,7 @@ function Globe({ still, color, delay }) {
     });
   });
   return (
-    <group rotation={[0.35, 0, 0.15]}>
+    <group rotation={[0.35, 0, 0]}>
       <group ref={body}>
         <mesh>
           <sphereGeometry args={[1, 64, 64]} />
@@ -388,7 +388,7 @@ function Recovery({ still, color, delay }) {
     });
   });
   return (
-    <group position={[0.15, 0.12, 0]} scale={0.95} rotation={[0.12, -0.2, 0]}>
+    <group position={[0.15, 0.12, 0]} scale={0.95} rotation={[0.12, 0, 0]}>
       <line ref={wave}>
         <bufferGeometry>
           <bufferAttribute attach="attributes-position" args={[positions, 3]} />
@@ -564,7 +564,7 @@ function Desk({ still, color, delay }) {
     screen.current?.color.copy(SCREEN_IDLE_DESK).lerp(SCREEN_STREAM, s.view).lerp(lit, s.ok);
   });
   return (
-    <group rotation={[0.32, -0.55, 0]} position={[-0.45, -0.2, 0]} scale={0.8}>
+    <group rotation={[0.32, 0, 0]} position={[-0.45, -0.2, 0]} scale={0.8}>
       <Laptop lidRef={lid} still={still}>
         {LINES.map((w, i) => (
           <mesh key={i} ref={(m) => (lines.current[i] = m)} position={[-0.95, 1.2 - i * 0.2, 0.036]}>
@@ -692,7 +692,7 @@ function Files({ still, color, delay }) {
     if (seal0.current) seal0.current.position.z = 0.025 + s.pulse * 0.12;
   });
   return (
-    <group rotation={[-0.12, -0.35, 0]} scale={0.95}>
+    <group rotation={[-0.12, 0, 0]} scale={0.95}>
       {FOLDER_X.map((x, i) => (
         <group
           key={i}
@@ -1286,7 +1286,7 @@ function Book({ still, color, delay }) {
     if (tablet.current) tablet.current.position.x = lerp(0.35, 0, s.slide);
   });
   return (
-    <group rotation={[0.42, -0.3, 0]} position={[0.1, 0.45, 0]}>
+    <group rotation={[0.34, 0, 0]} position={[0.1, 0.45, 0]}>
       <RoundedBox args={[3.2, 0.16, 0.66]} radius={0.03} smoothness={4} position={[0, SUNK, 0]}>
         <meshPhysicalMaterial color="#1b2127" roughness={0.45} clearcoat={0.6} />
       </RoundedBox>
@@ -1442,7 +1442,7 @@ function SignHelp({ still, color, delay }) {
   });
 
   return (
-    <group rotation={[0.28, -0.42, 0]} position={[0, -0.05, 0]}>
+    <group rotation={[0.1, 0, 0]} position={[0, -0.05, 0]}>
       {BRACKETS.map(([x, y, sx, sy], i) => (
         <group key={i} ref={(g) => (brackets.current[i] = g)} position={[x + 0.08, y, 0]}>
           <mesh position={[(sx * 0.1) / 2, 0, 0]}>
@@ -1780,7 +1780,7 @@ function PokeArena({ still, color, delay }) {
   });
 
   return (
-    <group position={[0, 0.05, 0]} rotation={[0.5, -0.5, 0]}>
+    <group position={[0, 0.05, 0]} rotation={[0.48, 0, 0]}>
       {TERRAIN.map(({ gx, gz, tone, h, tuft }, idx) => (
         <group key={idx} ref={(g) => (tiles.current[idx] = g)} position={[gx * TILE, -0.5, gz * TILE]}>
           <mesh>
@@ -1945,7 +1945,7 @@ function WarpLane({ still, color, delay }) {
   });
 
   return (
-    <group ref={root} position={[0, 0.02, 0]} rotation={[0.18, -0.22, 0]} scale={0.95}>
+    <group ref={root} position={[0, 0.02, 0]} rotation={[0.18, 0, 0]} scale={0.95}>
       {/* the laptop: where requests start */}
       <group position={[-1.05, -0.14, 0]} rotation={[0, 0.4, 0]}>
         <RoundedBox args={[0.46, 0.035, 0.32]} radius={0.012}>

@@ -60,7 +60,7 @@ export function Reveal({ as = 'div', delay = 0, y = 24, className, children, ...
       className={className}
       initial={painted ? { opacity: 1, y: 0 } : { opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.25 }}
+      viewport={{ once: true, amount: 'some' }}
       transition={{ duration: 0.9, ease: EASE, delay }}
       {...props}
     >

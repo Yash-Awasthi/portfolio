@@ -1,0 +1,682 @@
+{
+  "about_this_file": "Machine-readable master CV of Yash Vaibhav Awasthi, served for bots and automated tools. Same content as the site and the resume PDF. Contact by email.",
+  "updated": "2026-12-20",
+  "person": {
+    "name": "Yash Vaibhav Awasthi",
+    "headline": "Software engineer. I build backends, AI systems and mobile apps that keep working when things fail. B.Tech CSE at NIT Raipur.",
+    "location": "Raipur, Chhattisgarh, India (open to relocate)",
+    "email": "yashvaibhav.job@gmail.com",
+    "website": "http://localhost:4173",
+    "resume_pdf": "http://localhost:4173/Yash-Vaibhav-Awasthi-Resume.pdf",
+    "resume_pdf_bytes": 58916,
+    "profiles": {
+      "github": "https://github.com/Yash-Awasthi",
+      "linkedin": "https://www.linkedin.com/in/yash-vaibhav-awasthi-909a62293",
+      "codeforces": "https://codeforces.com/profile/Names_Yash",
+      "codechef": "https://www.codechef.com/users/yash_1203",
+      "leetcode": "https://leetcode.com/u/mynameisyash/",
+      "geeksforgeeks": "https://www.geeksforgeeks.org/profile/yashvawasthi",
+      "discord": "https://discord.com/users/sour_leymoon",
+      "telegram": "https://t.me/Y1203A"
+    }
+  },
+  "education": [
+    {
+      "degree": "B.Tech, Computer Science and Engineering",
+      "institution": "National Institute of Technology Raipur, Chhattisgarh",
+      "period": "2024 – 2028",
+      "score": "CGPA 9.31 / 10"
+    },
+    {
+      "degree": "AISSCE (Class XII)",
+      "institution": "Kendriya Vidyalaya, Mahasamund, Chhattisgarh",
+      "period": "2023",
+      "score": "90.2%"
+    },
+    {
+      "degree": "AISSCE (Class X)",
+      "institution": "Kendriya Vidyalaya, Damoh, Madhya Pradesh",
+      "period": "2021",
+      "score": "98.2%"
+    }
+  ],
+  "skills": {
+    "Languages": [
+      "C++",
+      "C",
+      "Java",
+      "Python",
+      "TypeScript",
+      "JavaScript",
+      "Kotlin",
+      "SQL",
+      "Bash",
+      "R"
+    ],
+    "Frontend": [
+      "React",
+      "Next.js",
+      "Astro",
+      "Vite",
+      "Tailwind CSS",
+      "Three.js",
+      "globe.gl",
+      "WebCodecs"
+    ],
+    "Backend": [
+      "Node.js",
+      "FastAPI",
+      "Fastify",
+      "REST",
+      "WebSocket",
+      "Server-Sent Events",
+      "BullMQ",
+      "QUIC (iroh)"
+    ],
+    "Databases": [
+      "PostgreSQL",
+      "Supabase",
+      "pgvector",
+      "Redis",
+      "SQLite / D1",
+      "DynamoDB",
+      "Drizzle ORM"
+    ],
+    "Cloud & DevOps": [
+      "AWS (Lambda, S3, DynamoDB, Cognito, AppSync)",
+      "Cloudflare Workers",
+      "Docker",
+      "GitHub Actions"
+    ],
+    "Infrastructure": [
+      "Kubernetes",
+      "Helm",
+      "Terraform",
+      "OpenTelemetry",
+      "Prometheus",
+      "Grafana",
+      "gVisor / Kata"
+    ],
+    "AI / ML": [
+      "PyTorch",
+      "Transformers",
+      "LoRA / PEFT",
+      "ModernBERT",
+      "probability calibration",
+      "MediaPipe"
+    ],
+    "LLM Systems": [
+      "multi-agent orchestration",
+      "hybrid RAG",
+      "MCP",
+      "prompt-injection defence",
+      "provider failover"
+    ],
+    "Mobile": [
+      "Android (Kotlin, Jetpack Compose, Room)",
+      "React Native / Expo",
+      "BLE",
+      "Wi-Fi Direct"
+    ],
+    "Security": [
+      "JWT",
+      "AES-256-GCM",
+      "ECDH + HKDF",
+      "TLS pinning",
+      "TOTP",
+      "HMAC audit chains",
+      "SSRF guards"
+    ],
+    "Testing": [
+      "pytest",
+      "Vitest",
+      "Playwright",
+      "JUnit",
+      "Maestro",
+      "k6"
+    ],
+    "Systems & Compilers": [
+      "GCC internals (GIMPLE, RTL)",
+      "Binutils",
+      "RISC-V ISA extension",
+      "H.264 / NVENC",
+      "PTY",
+      "Lock-free SPSC rings",
+      "SIMD (AVX2)",
+      "SystemVerilog / Verilator"
+    ],
+    "Statistics & Research": [
+      "SEM",
+      "CFA",
+      "MICOM",
+      "Monte Carlo simulation",
+      "backtesting",
+      "market microstructure",
+      "lavaan",
+      "NumPy",
+      "SciPy",
+      "pandas"
+    ],
+    "Core CS": [
+      "Data Structures & Algorithms",
+      "OOP",
+      "Operating Systems",
+      "DBMS",
+      "Computer Networks"
+    ]
+  },
+  "experience": [
+    {
+      "organisation": "Cloord Solutions Pvt. Ltd.",
+      "role": "App Development Intern – School Management Platform",
+      "period": "Jul 2026 – Sept 2026",
+      "stack": [
+        "TypeScript",
+        "React Native/Expo",
+        "Next.js",
+        "AWS (Cognito, DynamoDB, AppSync, Lambda, S3)"
+      ],
+      "highlights": [
+        "Built a multi-tenant school platform (Next.js API on Amplify, web portal, 4 Expo apps) for 1,000+ parents.",
+        "Hardened 300+ API routes on DynamoDB with org isolation, conditional writes, transactions, and rate limits.",
+        "Rebuilt fee payments with once-only settlement, an EventBridge sweeper, refunds, and receipt cancel windows.",
+        "Secured 5 roles on Cognito and S3 presigned access; replaced public Lambda URLs with authenticated routes.",
+        "Built live bus tracking on AppSync with driver bus claim, offline retry, TTL expiry; built a GPS staff app from scratch."
+      ],
+      "links": [
+        {
+          "label": "Verify",
+          "url": "https://drive.google.com/file/d/1Fi3ucbdtgykOgTswaX_vapLCxWNQwM_N/view?usp=sharing"
+        }
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "name": "Nexus",
+      "tagline": "Self-hosted LLM gateway, model council and agent runtime",
+      "year": "2026",
+      "url": "http://localhost:4173/work/nexus",
+      "repo": "https://github.com/Yash-Awasthi/Nexus",
+      "live": "https://nexus-iosc.onrender.com",
+      "stack": [
+        "gVisor / Kata",
+        "pgvector + BM25",
+        "MCP",
+        "TypeScript",
+        "Fastify",
+        "React",
+        "PostgreSQL",
+        "Redis",
+        "BullMQ",
+        "Docker"
+      ],
+      "highlights": [
+        "Serves 40 LLM providers behind one streaming, OpenAI-compatible API with health-aware failover.",
+        "Runs council deliberation: parallel model dispatch, blind review and debate rounds merged into one verdict.",
+        "Coordinates agent teams with task boards, approvals, budget hard stops and a breaker for loops and cost spikes.",
+        "Isolates agent code in gVisor or Kata microVMs and recalls memory through pgvector and BM25 hybrid search."
+      ],
+      "highlight_sources": {
+        "0": "apps/api/src/lib/provider-keys.ts#L70-L127"
+      }
+    },
+    {
+      "name": "Open-Board",
+      "tagline": "One local room where Claude, ChatGPT and Codex message each other",
+      "year": "2026",
+      "url": "http://localhost:4173/work/open-board",
+      "repo": "https://github.com/Yash-Awasthi/open-board",
+      "stack": [
+        "Go",
+        "MCP",
+        "SQLite WAL",
+        "SSE",
+        "ngrok",
+        "Cloudflare Tunnel",
+        "Cloudflare R2"
+      ],
+      "highlights": [
+        "Lets Claude Desktop, ChatGPT, Codex and Claude Code message each other by name and wait for a reply in one call.",
+        "Wires 18 MCP clients in one command, writing each app’s own config format with a backup and a read-back check.",
+        "Serves 18 tools over stdio and Streamable HTTP with no SDK, so desktop and web apps share one server.",
+        "Returns an abandoned task to the queue within 10 seconds and locks files so two agents never edit one path.",
+        "Reaches ChatGPT through a token-only port behind an ngrok or Cloudflare tunnel, so the board API is never exposed."
+      ],
+      "highlight_sources": {
+        "1": "pkg/install/clients.go#L133-L279",
+        "2": "pkg/mcp/tools.go#L25-L140",
+        "3": "pkg/tasks/leases.go#L17-L18"
+      }
+    },
+    {
+      "name": "FinScrape",
+      "tagline": "Geopolitical market advisory",
+      "year": "2026",
+      "url": "http://localhost:4173/work/finscrape",
+      "repo": "https://github.com/Yash-Awasthi/FinScrape",
+      "live": "https://winfin.pages.dev/app/",
+      "stack": [
+        "Laya (ModernBERT-large)",
+        "trafilatura",
+        "GDELT",
+        "spaCy",
+        "Python",
+        "FastAPI",
+        "PostgreSQL",
+        "Cloudflare Workers"
+      ],
+      "highlights": [
+        "Crawls 37 world RSS feeds, GDELT, USGS and ReliefWeb with trafilatura full-text extraction and cross-source deduplication.",
+        "Classifies sectors at 96.0% accuracy via S&P 500 entity resolution and frozen Laya (ModernBERT-large), backed by calibrated LLM/26-rule calls.",
+        "Scores every call against SPY; the four-day hit rate holds at 59.0% over 846 calls (Wilson 56-62%).",
+        "Backtests on 25.9M GDELT events across 503 S&P 500 tickers, and runs at $0 a month on free tiers."
+      ],
+      "highlight_sources": {
+        "0": "README.md#L41",
+        "1": "docs/BACKFILL.md#L79",
+        "2": "notes.md#L89",
+        "3": "docs/BACKFILL.md#L52"
+      }
+    },
+    {
+      "name": "LobIQ",
+      "tagline": "Low-latency trading and microstructure toolkit in C++23",
+      "year": "2026",
+      "url": "http://localhost:4173/work/lobiq",
+      "repo": "https://github.com/Yash-Awasthi/LobIQ",
+      "live": "https://yash-awasthi.github.io/LobIQ/",
+      "stack": [
+        "Nasdaq ITCH 5.0",
+        "Lock-free SPSC rings",
+        "AVX2 SIMD",
+        "SystemVerilog",
+        "C++23",
+        "Verilator",
+        "OpenSSL",
+        "zstd / LZ4",
+        "CMake",
+        "Docker"
+      ],
+      "highlights": [
+        "Rebuilds every Nasdaq order book of a trading day, 847M messages, in 7.0 s; one book update takes 41 ns at p50.",
+        "Reads live Polymarket books with its own TLS WebSocket client and AVX2 JSON parser, about 9 µs wire to decision.",
+        "Trades on paper through pre-trade risk, an order manager and a simulated venue: 177 ns from intent to venue request.",
+        "Replays any session bit for bit, checked by hash; 348 tests also run under ASan, UBSan and TSan, with five fuzzers."
+      ],
+      "highlight_sources": {
+        "0": "README.md#L311-L313",
+        "1": "README.md#L12",
+        "2": "README.md#L316",
+        "3": "README.md#L311-L316"
+      }
+    },
+    {
+      "name": "PocketDesk",
+      "tagline": "Self-hosted phone control for a PC and its AI agents",
+      "year": "2026",
+      "url": "http://localhost:4173/work/pocketdesk",
+      "repo": "https://github.com/Yash-Awasthi/PocketDesk",
+      "stack": [
+        "iroh (QUIC)",
+        "NVENC H.264",
+        "WebCodecs",
+        "Node.js",
+        "node-pty",
+        "Kotlin",
+        "Android",
+        "SSH"
+      ],
+      "highlights": [
+        "Drives Claude Code, Codex, Gemini CLI and any other CLI agent on a PC, from an Android app through a Node daemon.",
+        "Reaches the PC from any network over QUIC with hole punching and an encrypted relay, with no VPN or port forward.",
+        "Streams the desktop at up to 60 fps, one QUIC stream per GOP, cutting lag on a capped link from 5-7 s to under 1 s.",
+        "Sends agent permission prompts to the phone as diff cards, and pairs devices with pinned TLS and TOTP."
+      ],
+      "highlight_sources": {
+        "2": "docs/TRANSPORT-BENCH.md#L72"
+      }
+    },
+    {
+      "name": "KeyRouter",
+      "tagline": "Expiring gateway keys for LLM providers",
+      "year": "2026",
+      "url": "http://localhost:4173/work/keyrouter",
+      "repo": "https://github.com/Yash-Awasthi/KeyRouter",
+      "stack": [
+        "Cloudflare Workers",
+        "Workers KV",
+        "Web Crypto",
+        "JavaScript",
+        "node:test"
+      ],
+      "highlights": [
+        "Wraps an OpenAI- or Anthropic-shaped provider key in a disposable gateway key; clients never see the real one.",
+        "Caps each key by USD and tokens, model allow-list, rate, IP range and schedule, and erases the real key at expiry.",
+        "Downgrades a key to a cheaper model past a share of its cap and fires a webhook when spend crosses a threshold.",
+        "Tracks spend per key on an admin page, flags an hour costing five times its usual, and serves Claude Code directly."
+      ]
+    },
+    {
+      "name": "Warp Lane",
+      "tagline": "Fail-open loopback WARP proxy and reaper for OpenCode on Windows",
+      "year": "2026",
+      "url": "http://localhost:4173/work/warp-lane",
+      "repo": "https://github.com/Yash-Awasthi/WarpLane",
+      "stack": [
+        "Go",
+        "TypeScript",
+        "Cloudflare WARP",
+        "HTTP/CONNECT Proxy",
+        "OpenCode Plugin",
+        "PowerShell"
+      ],
+      "highlights": [
+        "Runs a loopback HTTP/CONNECT proxy on port 41987 and a bearer-authenticated control API on port 41988.",
+        "Keeps provider hosts in NO_PROXY by default and enforces 503 fail-closed blocking when strict mode is toggled.",
+        "Guarantees fail-open cleanup via an out-of-process --reaper binary, mutex lock and atomic journal.json state.",
+        "Rotates edges on a 300 s default schedule and writes an append-only 10-field JSON audit log (changes.md)."
+      ],
+      "highlight_sources": {
+        "0": "README.md#L97-L100",
+        "1": "README.md#L113-L116",
+        "2": "README.md#L164-L179",
+        "3": "README.md#L158-L174"
+      }
+    },
+    {
+      "name": "PokéIO",
+      "tagline": "Procedural 30-player Pokémon battle arena over LAN WebSockets",
+      "year": "2026",
+      "url": "http://localhost:4173/work/pokeio",
+      "repo": "https://github.com/Yash-Awasthi/pokeio",
+      "stack": [
+        "JavaScript",
+        "Node.js",
+        "WebSockets",
+        "HTML5 Canvas",
+        "PokéAPI",
+        "Procedural Generation"
+      ],
+      "highlights": [
+        "Shares one deterministic battle simulation for offline play and authoritative 30-player LAN WebSocket rooms.",
+        "Generates a 192,000-pixel seeded world in 64×64 chunks across a shuffled 5×5 grid of 25 regions.",
+        "Implements 192 Pokémon abilities covering 94% of forms, 14 held items, day/night cycles and regional weather.",
+        "Enforces 60 messages/s socket rate limits and proves replay determinism via snapshot-hash round-trip tests."
+      ],
+      "highlight_sources": {
+        "0": "README.md#L39",
+        "1": "README.md#L119-L120",
+        "2": "README.md#L82-L150",
+        "3": "README.md#L48-L49"
+      }
+    },
+    {
+      "name": "Sign Setu",
+      "tagline": "Offline two-way Indian Sign Language communication aid",
+      "year": "2026",
+      "url": "http://localhost:4173/work/sign-setu",
+      "repo": "https://github.com/Yash-Awasthi/sign-setu",
+      "live": "https://signsetu-portal.pages.dev",
+      "stack": [
+        "Kotlin / Compose",
+        "three.js / VRM",
+        "MediaPipe",
+        "Gemma 3 1B (llama.cpp)",
+        "iroh (QUIC)",
+        "Go",
+        "Python / FastAPI",
+        "SQLCipher"
+      ],
+      "highlights": [
+        "Signs questions with a 3D VRM character, picture boards, body map and recorded speech across 17 languages.",
+        "Reads 314 ISL words and 250 ASL words on-device from MediaPipe landmarks inside motion-gated sign windows.",
+        "Runs Gemma 3 1B via llama.cpp offline with SHA-256 allow-list checks, plus an optional FastAPI station brain over iroh/QUIC.",
+        "Pairs a second phone over encrypted Bluetooth frames and exports sealed PDFs with a Keystore-signed Merkle root."
+      ],
+      "highlight_sources": {
+        "0": "README.md#L20",
+        "1": "README.md#L21"
+      }
+    },
+    {
+      "name": "Ping",
+      "tagline": "Offline gesture-matched contact exchange",
+      "year": "2026",
+      "url": "http://localhost:4173/work/ping",
+      "repo": "https://github.com/Yash-Awasthi/Ping",
+      "stack": [
+        "MediaPipe Hands",
+        "Nearby Connections",
+        "Kotlin",
+        "Jetpack Compose",
+        "BLE",
+        "Wi-Fi Direct",
+        "Room"
+      ],
+      "highlights": [
+        "Swaps contact cards offline when two people hold the same hand gesture, with no server or account.",
+        "Encodes MediaPipe's 21 hand landmarks into a matching code covering about 40 poses and motions.",
+        "Uses the gesture as the password of a P-256 PAKE, so two phones only derive one key if they hold the same pose.",
+        "Hosts gesture-keyed file rooms for up to sixteen guests over BLE and Wi-Fi Direct, with AES-256-GCM per swap."
+      ],
+      "highlight_sources": {
+        "1": "README.md#L33",
+        "3": "README.md#L43"
+      }
+    },
+    {
+      "name": "AdapFit",
+      "tagline": "Adaptive fitness and recovery engine",
+      "year": "2026",
+      "url": "http://localhost:4173/work/adapfit",
+      "repo": "https://github.com/Yash-Awasthi/AdapFit",
+      "stack": [
+        "Health Connect",
+        "Python",
+        "FastAPI",
+        "PostgreSQL",
+        "React Native",
+        "Expo",
+        "TypeScript",
+        "Docker"
+      ],
+      "highlights": [
+        "Turns daily check-ins and Health Connect data into train, reduce, recover or rest advice in an offline-first Expo app.",
+        "Scores recovery against each user's own baseline from HRV, sleep, training load, nutrition and self-report.",
+        "Limits the LLM to rewording decisions, behind a safety policy that screens English, Hindi and Hinglish.",
+        "Implements per-purpose consent, session revocation, encryption at rest and erasure for India's DPDP Act.",
+        "Gates every change on tests, coverage and mutation checks; releases ship signed images and SBOMs."
+      ]
+    },
+    {
+      "name": "CaseFiles",
+      "tagline": "Per-player personalised CTF platform",
+      "year": "2025",
+      "url": "http://localhost:4173/work/casefiles",
+      "repo": "https://github.com/Yash-Awasthi/CaseFiles",
+      "stack": [
+        "Cloudflare Workers",
+        "Durable Objects",
+        "D1",
+        "Astro",
+        "TypeScript",
+        "Drizzle ORM",
+        "Playwright",
+        "Vitest"
+      ],
+      "highlights": [
+        "Runs a 30-challenge investigation CTF on Cloudflare Workers and D1 with unique evidence per player.",
+        "Derives each player's names, files, audio and images from HMAC seeds, so a copied answer traces to its source.",
+        "Scores with time decay and hint penalties, rate-limits submissions and pushes live standings from a Durable Object, falling back to SSE.",
+        "Proves every challenge solvable end to end with Playwright playthroughs and automated puzzle solvers."
+      ],
+      "highlight_sources": {
+        "0": "README.md#L5"
+      }
+    },
+    {
+      "name": "RISC-VInjection",
+      "tagline": "A whole transformer attention block as one RISC-V instruction",
+      "year": "2026",
+      "url": "http://localhost:4173/work/risc-v-injection",
+      "repo": "https://github.com/Yash-Awasthi/RISC-VInjection",
+      "stack": [
+        "RISC-V ISA extension",
+        "GCC 16.2 (GIMPLE, RTL)",
+        "Binutils 2.47",
+        "Spike",
+        "QEMU",
+        "C",
+        "C++"
+      ],
+      "highlights": [
+        "Adds attn to binutils and GCC 16.2 the way fma is built in: a generic builtin, an internal function, an optab and RTL code.",
+        "Adds a middle-end pass at -O2 that proves plain C attention loops equal the instruction and replaces all five nests with one attn.",
+        "Runs attn on Spike and QEMU with precise traps; both simulators and the host agree bit for bit on one shared definition.",
+        "Scripts any new custom instruction from a short spec: free encoding, four source trees patched, tested on both simulators."
+      ],
+      "highlight_sources": {
+        "1": "README.md#L47"
+      }
+    }
+  ],
+  "certifications": [
+    {
+      "name": "Agentic AI Foundations Associate",
+      "issuer": "Oracle",
+      "date": "Aug 2026",
+      "verify": "https://brm-certview.oracle.com/ords/certview/ScoreReport?ssn=OC8096940&registrationID=asx-d04c983d-78db-4c34-b80d-0201d4bd4ba4"
+    },
+    {
+      "name": "Certified Associate Software Operator",
+      "issuer": "Redis",
+      "date": "Jul 2026",
+      "verify": "https://university.redis.io/certificate/tareelgvzdb6ug"
+    },
+    {
+      "name": "Hedera Certified Foundation",
+      "issuer": "The Hashgraph Association",
+      "date": "Aug 2026"
+    }
+  ],
+  "courses": [
+    {
+      "provider": "Mastercard via Forage",
+      "date": "Sept 2026",
+      "items": [
+        {
+          "name": "Cybersecurity Job Simulation",
+          "verify": "https://forage-uploads-prod.s3.amazonaws.com/completion-certificates/mfxGwGDp6WkQmtmTf/vcKAB5yYAgvemepGQ_mfxGwGDp6WkQmtmTf_6a9e4f7b6eea872820b3b0d0_1788769923004_completion_certificate.pdf"
+        }
+      ]
+    },
+    {
+      "provider": "Anthropic Academy",
+      "date": "Jul 2026",
+      "items": [
+        {
+          "name": "Building with the Claude API",
+          "verify": "https://verify.skilljar.com/c/o4x6n69rietm"
+        },
+        {
+          "name": "Claude Code in Action",
+          "verify": "https://verify.skilljar.com/c/chhj3umb82i6"
+        },
+        {
+          "name": "MCP: Advanced Topics",
+          "verify": "https://verify.skilljar.com/c/fkc7c9mh3exj"
+        },
+        {
+          "name": "Introduction to MCP",
+          "verify": "https://verify.skilljar.com/c/dsut5nipc2ps"
+        },
+        {
+          "name": "Introduction to Subagents",
+          "verify": "https://verify.skilljar.com/c/vv7k2d7co667"
+        },
+        {
+          "name": "Introduction to Agent Skills",
+          "verify": "https://verify.skilljar.com/c/bjhipduwc57f"
+        },
+        {
+          "name": "Claude with Amazon Bedrock",
+          "verify": "https://verify.skilljar.com/c/mwxyfw3skoax"
+        },
+        {
+          "name": "Claude on Google Cloud",
+          "verify": "https://verify.skilljar.com/c/k4iyzcgxzuq7"
+        },
+        {
+          "name": "Claude Platform 101",
+          "verify": "https://verify.skilljar.com/c/4cfngdzkzay7"
+        },
+        {
+          "name": "Claude Code 101",
+          "verify": "https://verify.skilljar.com/c/odz56vrgrkou"
+        },
+        {
+          "name": "Claude 101",
+          "verify": "https://verify.skilljar.com/c/9kn55sgpe52n"
+        },
+        {
+          "name": "Introduction to Claude Cowork",
+          "verify": "https://verify.skilljar.com/c/b2qrufdk8pkh"
+        },
+        {
+          "name": "AI Fluency: Framework & Foundations",
+          "verify": "https://verify.skilljar.com/c/dd2eqr6sv8jk"
+        },
+        {
+          "name": "AI Capabilities and Limitations",
+          "verify": "https://verify.skilljar.com/c/xv5vir5ch4gm"
+        },
+        {
+          "name": "AI Fluency for Builders",
+          "verify": "https://verify.skilljar.com/c/8ogcx8vji5b2"
+        },
+        {
+          "name": "AI Fluency for Students",
+          "verify": "https://verify.skilljar.com/c/rkhoeugbxy8t"
+        },
+        {
+          "name": "AI Fluency for Educators",
+          "verify": "https://verify.skilljar.com/c/bkkue8ez8939"
+        },
+        {
+          "name": "AI Fluency for Nonprofits",
+          "verify": "https://verify.skilljar.com/c/txb3kwfdktqw"
+        },
+        {
+          "name": "AI Fluency for Small Businesses",
+          "verify": "https://verify.skilljar.com/c/kqfnic34uuco"
+        },
+        {
+          "name": "Teaching AI Fluency",
+          "verify": "https://verify.skilljar.com/c/ijp5s9dnfzzk"
+        }
+      ]
+    }
+  ],
+  "projects_count": 13,
+  "achievements": [
+    "Global Rank 113, CodeChef Starters 213 Div 3 (max rating 1626)",
+    "Global Rank 310, LeetCode Biweekly Contest 186 (max rating 1872)"
+  ],
+  "positions_of_responsibility": [
+    {
+      "role": "Student Representative, Central Library Committee, NIT Raipur",
+      "period": "Oct 2026 – Present"
+    },
+    {
+      "role": "Class Representative, CSE Branch, NIT Raipur",
+      "period": "Aug 2024 – Present",
+      "summary": "Represented 120+ students; resolved academic and administrative issues by coordinating with the department."
+    },
+    {
+      "role": "Convenor, Association of Computer Engineers, NIT Raipur",
+      "period": "Oct 2024 – Present",
+      "summary": "Led the planning and execution of 2 cultural events and 2 hackathons with 50+ participants each."
+    }
+  ]
+}

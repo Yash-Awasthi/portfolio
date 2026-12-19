@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
 import { Page, Reveal, Words } from '../components/Motion';
 import { CopyButton } from '../components/CopyButton';
-import CV from '../../public/cv.json';
+import CV from '../cv.json';
 import { STOPS } from '../tokens';
 
 const when = (iso) =>

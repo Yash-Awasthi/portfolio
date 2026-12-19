@@ -16,9 +16,9 @@
 }
 
 /* Sizes are in rem, so past 1600px wide (big screens, zoomed out) the whole page grows in proportion. */
-// A shared WebGL canvas parks a hidden View one viewport to the right (translateX(100vw)), and that
-// pushed the document to 764px on a 390px phone, so mobile browsers shrank the whole page to fit.
-// `clip` contains it without creating a scroll container the way `hidden` would.
+/* A shared WebGL canvas parks a hidden View one viewport to the right (translateX(100vw)), and that
+   pushed the document to 764px on a 390px phone, so mobile browsers shrank the whole page to fit.
+   `clip` contains it without creating a scroll container the way `hidden` would. */
 html,
 body {
   overflow-x: clip;

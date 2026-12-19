@@ -522,7 +522,7 @@ function lineFor(a) {
   return null;
 }
 // A nav item may speak again once this many seconds have passed since it last did.
-const NAV_AGAIN = 6;
+const NAV_AGAIN = 0;
 
 // The corner peek: the stage box sits mostly past the right edge, so only his tipped head, a paw and a
 // shoulder lean out from behind it. Slides in over PEEK_IN seconds, swishes out over SWISH.
@@ -689,6 +689,14 @@ export function Jolly() {
         if (line) Object.assign(m.look, { line, at: now() });
       }
     };
+    const onLinkOut = (e) => {
+      if (!m.lookEl) return;
+      const next = e.relatedTarget?.closest?.('a, button, [data-jolly-line]');
+      if (next !== m.lookEl) {
+        m.lookEl = null;
+        m.look = null;
+      }
+    };
     // a section asks him to say something (the journey milestones); only from the corner
     const onSay = (e) => {
       if (m.mode === 'peek' && e.detail) m.quip = { line: e.detail, at: now() };
@@ -734,6 +742,7 @@ export function Jolly() {
     window.addEventListener('contextmenu', onMenu);
     document.addEventListener('pointerout', onOut);
     document.addEventListener('pointerover', onOver);
+    document.addEventListener('pointerout', onLinkOut);
     return () => {
       io.disconnect();
       window.removeEventListener('jolly:top', onTop);
@@ -746,6 +755,7 @@ export function Jolly() {
       window.removeEventListener('contextmenu', onMenu);
       document.removeEventListener('pointerout', onOut);
       document.removeEventListener('pointerover', onOver);
+      document.removeEventListener('pointerout', onLinkOut);
     };
   }, []);
 
