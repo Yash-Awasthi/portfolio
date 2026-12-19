@@ -367,8 +367,8 @@ export function decide(s, t) {
   if (since(t, s.byeAt) < 2 || since(t, s.hiAt) < 2.4) {
     const bye = since(t, s.byeAt) < 2;
     play('wave', bye ? s.byeAt : s.hiAt);
-    out.say = 1;
-    out.line = bye ? 'Bye for now!' : 'Hi again!';
+    // the goodbye is a silent wave; only the hello speaks
+    say('Hi again!', !bye);
     out.joy = 1;
     return out;
   }

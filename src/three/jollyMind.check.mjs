@@ -85,7 +85,7 @@ assert.ok(at({ away: true, awayAt: 18 }).headPitch > 0.2, 'droops when the point
 assert.equal(at({ backAt: 19.8 }).clip, 'bounce', 'happy when it comes back');
 assert.ok(at({ view: 0.6 }).headPitch > 0.2, 'peeks down as the page scrolls');
 const bye = at({ byeAt: 19.5 });
-assert.ok(bye.clip === 'wave' && bye.line.startsWith('Bye'), 'waves goodbye as the hero leaves');
+assert.ok(bye.clip === 'wave' && bye.say === 0, 'waves goodbye, silently, as the hero leaves');
 assert.ok(at({ hiAt: 19.5 }).line.startsWith('Hi again'), 'says hi again on return');
 assert.equal(at({ look: { nx: 0.5, ny: 1, kind: 'work' } }).clip, 'clap', 'excited by View work');
 assert.ok(at({ look: { nx: -2, ny: -1 } }).headYaw < -0.3, 'looks at a hovered link');
