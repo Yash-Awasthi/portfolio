@@ -9,7 +9,7 @@ export const PERSON = {
 export const SOCIAL = [
   { label: 'GitHub', href: 'https://github.com/Yash-Awasthi' },
   { label: 'LinkedIn', href: 'https://www.linkedin.com/in/yash-vaibhav-awasthi-909a62293' },
-  { label: 'Discord', href: 'https://discord.com/users/yashawasthi_' },
+  { label: 'Discord', href: 'https://discord.com/users/sour_leymoon' },
   { label: 'Telegram', href: 'https://t.me/Y1203A' },
 ];
 

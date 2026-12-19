@@ -46,7 +46,7 @@ export function Nav() {
               href={`/#${a.id}`}
               onClick={(e) => go(e, a.id)}
               aria-current={pathname === '/' && active === a.id ? 'true' : undefined}
-              className={`hidden hover:text-ink sm:inline ${pathname === '/' && active === a.id ? 'text-ink underline decoration-1 underline-offset-4' : 'link-underline text-muted'}`}
+              className={`link-underline hidden pb-0.5 hover:text-ink sm:inline ${pathname === '/' && active === a.id ? 'link-underline-active text-ink' : 'text-muted'}`}
             >
               {a.label}
             </a>
