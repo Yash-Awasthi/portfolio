@@ -3,7 +3,6 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { View, PerspectiveCamera } from '@react-three/drei';
 import { canRender3D } from './support';
-import { useLite } from '../lib/lite';
 import { start, subscribe } from '../lib/frames';
 
 // A buffer past the GPU's limits is silently shrunk and every View lands off its box (zooming far
@@ -180,10 +179,6 @@ function Fit({ radius, target }) {
 // `bare` drops the default lights for content that brings its own.
 export function Scene({ className, style, children, fov = 35, radius = 1.9, bare = false, ...props }) {
   const content = useRef();
-  // A View needs the one canvas; in lite mode there is none, and drei's View would throw rather than
-  // shrug. Every page mounts its 3D through this function, so the guard belongs here and once.
-  const { lite } = useLite();
-  if (lite) return null;
   return (
     <View className={className} style={style} {...props}>
       <PerspectiveCamera makeDefault position={[0, 0, 6]} fov={fov} />

@@ -17,14 +17,14 @@ import { PERSON, SOCIAL, PROJECTS, JOURNEY, CLOORD, CERTS, COURSES } from '../da
 // fails when the file drifts from its own list or the page stops reading it.
 import now from '../now.json';
 import { useScrollTo } from '../lib/lenis';
-import { FACETS, SORTS, facetFrom, filterByFacet, sortByYear } from '../lib/facets';
+import { FACETS, facetFrom, filterByFacet } from '../lib/facets';
 import { ink, wash } from '../lib/tint';
 import { CopyButton } from '../components/CopyButton';
 import { INK, PROJECT_COLOURS, STOPS } from '../tokens.js';
 
 const EASE = [0.16, 1, 0.3, 1];
 
-// Same shape as the dates on /notes, so a commit and a note read alike.
+// "19 Dec 2026", in UTC so the prerendered markup and the browser agree.
 const when = (iso) =>
   new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', {
     day: 'numeric',
@@ -146,8 +146,8 @@ function Hero() {
             <span>/ {when(now.latest.date)}</span>
           </Reveal>
         </motion.div>
-        {/* Jolly spans the name block: top 20px above it, feet on the baseline of its second line; the canvas
-            is taller than that box (room to hop and wave) but takes no layout space */}
+        {/* Jolly spans the name block, framed to a box of his largest pose (arms up, mid-hop, bubble) so
+            he is never cropped; the negative top margin gives him that height without taking layout space */}
         <div
           data-poster
           className="pointer-events-none relative order-1 h-[min(38vh,20rem)] md:order-none md:col-span-5 md:col-start-8 md:row-span-2 md:row-start-1 md:-mt-28 md:h-auto md:self-stretch"
@@ -156,7 +156,7 @@ function Hero() {
               widening the document on a phone: a translated box still counts towards scroll width. */}
           <div className="absolute inset-0 overflow-hidden">
             {/* The still of this scene, from tools/posters.mjs: it holds the column while three.js compiles,
-                and stays in lite mode and on a browser with no WebGL at all. */}
+                and stays on a browser with no WebGL at all. */}
             <img
               src="/poster/hero.webp"
               alt=""
@@ -188,10 +188,11 @@ function Hero() {
                 <Jolly calm={reduce} />
               </Suspense>
             </Scene>
+            {/* anchored by its right edge beside his head, so a longer line grows left, away from his face */}
             <p
               id="jolly-say"
               aria-hidden="true"
-              className="absolute left-[14%] top-[27%] origin-bottom-right rounded-2xl rounded-br-sm bg-white px-3.5 py-1.5 text-[0.9375rem] font-medium text-ink opacity-0 shadow-sm"
+              className="absolute right-[62%] bottom-[63%] origin-bottom-right whitespace-nowrap rounded-2xl rounded-br-sm bg-white px-3.5 py-1.5 text-[0.9375rem] font-medium text-ink opacity-0 shadow-sm"
             >
               Hi there!
             </p>
@@ -309,9 +310,8 @@ const useWide = () =>
 
 function Work() {
   const [params, setParams] = useSearchParams();
-  const facet = facetFrom(params.get('stack'));
-  const sort = params.get('sort') === 'oldest' ? 'oldest' : 'newest';
-  const visible = sortByYear(filterByFacet(PROJECTS, facet), sort);
+  const facet = facetFrom(params.get('filter'));
+  const visible = filterByFacet(PROJECTS, facet);
   const [active, activate] = useState(0);
   const current = active < visible.length ? active : 0;
   const p = visible[current] ?? PROJECTS[0];
@@ -322,11 +322,9 @@ function Work() {
   const lift = useSpring(0, { stiffness: 140, damping: 26 });
   const { scrollY } = useScroll();
   const update = useCallback(
-    (nextFacet, nextSort) => {
-      const next = {};
-      if (nextFacet) next.stack = nextFacet;
-      if (nextSort === 'oldest') next.sort = 'oldest';
-      setParams(next, { replace: true });
+    (nextFacet) => {
+      activate(0);
+      setParams(nextFacet ? { filter: nextFacet } : {}, { replace: true, preventScrollReset: true });
     },
     [setParams],
   );
@@ -361,100 +359,93 @@ function Work() {
           </motion.div>
         </div>
         <div className="md:col-span-7">
-          <div className="mb-8 flex flex-col gap-3 md:mb-10">
-            <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter projects by stack">
-              <span className="font-mono text-[0.75rem] uppercase tracking-widest text-muted">Filter</span>
-              {FACETS.map((entry) => {
-                const on = facet === entry.id;
-                return (
-                  <button
-                    key={entry.id}
-                    type="button"
-                    aria-pressed={on}
-                    onClick={() => update(on ? '' : entry.id, sort)}
-                    className={`rounded-full border px-3 py-1 font-mono text-[0.75rem] leading-relaxed tracking-wide transition-colors ${
-                      on
-                        ? 'border-ink bg-ink text-paper'
-                        : 'border-ink/15 text-muted hover:border-ink/40 hover:text-ink'
-                    }`}
-                  >
-                    {entry.label}
-                  </button>
-                );
-              })}
-            </div>
-            <div className="flex flex-wrap items-center gap-3">
-              <label htmlFor="work-sort" className="font-mono text-[0.75rem] uppercase tracking-widest text-muted">
-                Sort
-              </label>
-              <select
-                id="work-sort"
-                value={sort}
-                onChange={(event) => update(facet, event.target.value)}
-                className="rounded-full border border-ink/15 bg-transparent py-1 pl-3 pr-8 font-mono text-[0.75rem] leading-relaxed tracking-wide text-ink"
-              >
-                {SORTS.map((entry) => (
-                  <option key={entry.id} value={entry.id}>
-                    {entry.label}
-                  </option>
-                ))}
-              </select>
-              <p aria-live="polite" className="font-mono text-[0.75rem] tracking-wide text-muted">
-                {visible.length} {visible.length === 1 ? 'project' : 'projects'}
-              </p>
-            </div>
-          </div>
-          <ol ref={list}>
-            {visible.map((item, i) => {
-              const on = current === i;
+          <div className="mb-8 flex flex-wrap items-center gap-2 md:mb-10" role="group" aria-label="Filter projects">
+            {[{ id: '', label: 'All' }, ...FACETS].map((entry) => {
+              const on = facet === entry.id;
+              const count = filterByFacet(PROJECTS, entry.id).length;
               return (
-                <motion.li
-                  key={item.slug}
-                  data-slug={item.slug}
-                  data-year={item.year}
-                  onViewportEnter={() => activate(i)}
-                  viewport={{ margin: '-45% 0px -45% 0px' }}
-                  data-wash={item.tint}
-                  className="border-t border-ink/15 last:border-b"
+                <button
+                  key={entry.id || 'all'}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => update(on ? '' : entry.id)}
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[0.75rem] leading-relaxed tracking-wide transition-colors duration-300 ${
+                    on ? 'border-ink bg-ink text-paper' : 'border-ink/15 text-muted hover:border-ink/40 hover:text-ink'
+                  }`}
                 >
-                  <Link
-                    to={`/work/${item.slug}`}
-                    onMouseEnter={() => activate(i)}
-                    onFocus={() => activate(i)}
-                    className="group relative grid grid-cols-[1fr_auto] items-start gap-x-6 gap-y-3 py-8 md:py-10"
-                  >
-                    {!wide && (
-                      <Scene className="col-span-2 -mx-4 h-60 md:hidden" radius={1.65}>
-                        <Artifact shape={item.shape} color={item.color} />
-                      </Scene>
-                    )}
-                    <h3
-                      className={`display text-[clamp(2.2rem,4.6vw,4.4rem)] transition-colors duration-500 ${
-                        on ? 'text-ink' : 'text-ink/60'
-                      }`}
-                    >
-                      {item.name}
-                    </h3>
-                    <ArrowUpRight
-                      size="1.75rem"
-                      weight="light"
-                      style={{ color: item.color }}
-                      className={`mt-2 transition-all duration-500 ${on ? 'opacity-100' : 'opacity-0'} group-hover:translate-x-1 group-hover:-translate-y-1`}
-                      aria-hidden
-                    />
-                    <p className="col-span-2 max-w-[48ch] text-[1rem] leading-relaxed text-muted">{item.line}</p>
-                    <p className="col-span-2 font-mono text-[0.75rem] tracking-wide text-muted">
-                      {item.year} &nbsp;/&nbsp; {item.stack.slice(0, 4).join(', ')}
-                    </p>
-                    <span
-                      aria-hidden
-                      className="absolute inset-x-0 -top-px h-[0.1875rem] origin-left transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]"
-                      style={{ backgroundColor: item.color, transform: `scaleX(${on ? 1 : 0})` }}
-                    />
-                  </Link>
-                </motion.li>
+                  {entry.label}
+                  <span aria-hidden className={on ? 'text-paper/60' : 'text-ink/35'}>
+                    {count}
+                  </span>
+                </button>
               );
             })}
+            <p aria-live="polite" className="sr-only">
+              {visible.length} {visible.length === 1 ? 'project' : 'projects'}
+            </p>
+          </div>
+          <ol ref={list}>
+            <AnimatePresence initial={false} mode="popLayout">
+              {visible.map((item, i) => {
+                const on = current === i;
+                return (
+                  <motion.li
+                    key={item.slug}
+                    data-slug={item.slug}
+                    layout={reduce ? false : 'position'}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.45, ease: EASE }}
+                    onViewportEnter={() => activate(i)}
+                    viewport={{ margin: '-45% 0px -45% 0px' }}
+                    data-wash={item.tint}
+                    className="border-t border-ink/15 last:border-b"
+                  >
+                    <Link
+                      to={`/work/${item.slug}`}
+                      onMouseEnter={() => activate(i)}
+                      onFocus={() => activate(i)}
+                      className="group relative grid grid-cols-[1fr_auto] items-start gap-x-6 gap-y-3 py-8 md:py-10"
+                    >
+                      {!wide && (
+                        <Scene className="col-span-2 -mx-4 h-60 md:hidden" radius={1.65}>
+                          <Artifact shape={item.shape} color={item.color} />
+                        </Scene>
+                      )}
+                      <h3
+                        className={`display text-[clamp(2.2rem,4.6vw,4.4rem)] transition-colors duration-500 ${
+                          on ? 'text-ink' : 'text-ink/60'
+                        }`}
+                      >
+                        {item.name}
+                      </h3>
+                      <ArrowUpRight
+                        size="1.75rem"
+                        weight="light"
+                        style={{ color: item.color }}
+                        className={`mt-2 transition-all duration-500 ${on ? 'opacity-100' : 'opacity-0'} group-hover:translate-x-1 group-hover:-translate-y-1`}
+                        aria-hidden
+                      />
+                      <p className="col-span-2 max-w-[48ch] text-[1rem] leading-relaxed text-muted">{item.line}</p>
+                      <p className="col-span-2 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[0.9375rem]">
+                        <span className="font-medium" style={{ color: ink(item.color) }}>
+                          {item.stat}
+                        </span>
+                        <span className="font-mono text-[0.75rem] tracking-wide text-muted">
+                          {item.stack.slice(0, 4).join(', ')}
+                        </span>
+                      </p>
+                      <span
+                        aria-hidden
+                        className="absolute inset-x-0 -top-px h-[0.1875rem] origin-left transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                        style={{ backgroundColor: item.color, transform: `scaleX(${on ? 1 : 0})` }}
+                      />
+                    </Link>
+                  </motion.li>
+                );
+              })}
+            </AnimatePresence>
           </ol>
         </div>
       </div>

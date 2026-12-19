@@ -16,6 +16,7 @@ export const STOPS = {
 
 // Project accents and tints, by slug, as the design document lists them.
 export const PROJECT_COLOURS = {
+  'sign-setu': { accent: '#2c6eb5', tint: '#dfeaf6' },
   'nexus': { accent: '#3d5bd9', tint: '#e1e7f6' },
   'finscrape': { accent: '#2a8f8a', tint: '#dcecea' },
   'adapfit': { accent: '#4a7fc1', tint: '#e0e9f3' },
@@ -24,5 +25,8 @@ export const PROJECT_COLOURS = {
   'ping': { accent: '#6a78d1', tint: '#e5e8f6' },
   'risc-v-injection': { accent: '#237a94', tint: '#d9eaee' },
   'keyrouter': { accent: '#3367a8', tint: '#dfe6f1' },
+  'open-board': { accent: '#7a4fc9', tint: '#ebe4f5' },
+  'pokeio': { accent: '#c94a38', tint: '#f6e4e1' },
+  'warp-lane': { accent: '#d96b27', tint: '#f6e7dc' },
   'lobiq': { accent: '#2a8a64', tint: '#dcede4' },
 };

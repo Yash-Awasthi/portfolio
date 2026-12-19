@@ -1,11 +1,17 @@
 // Run with `node tools/facets.check.mjs` after `npm run build`. The work index promises a shareable
-// filter: the chips narrow the list, the URL carries the choice, a reload restores it, and the sort
-// control orders the same rows by year. A missing query param must fail here, not silently pass.
+// filter: the chips narrow the list, the URL carries the choice, a reload restores it, and the list keeps
+// the curated order of PROJECTS. A missing query param must fail here, not silently pass.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { serve } from './serve.mjs';
 import { PROJECTS } from '../src/data.js';
-import { FACETS, RAW_LABELS, facetOf, filterByFacet, sortByYear } from '../src/lib/facets.js';
+import { FACETS, facetFrom, filterByFacet } from '../src/lib/facets.js';
+
+for (const facet of FACETS) {
+  assert.ok(filterByFacet(PROJECTS, facet.id).length > 0, `facet "${facet.id}" matches no project`);
+}
+assert.equal(facetFrom('nonsense'), '', 'an unknown filter value is not ignored');
+assert.deepEqual(filterByFacet(PROJECTS, ''), PROJECTS, 'no filter does not return every project in order');
 
 const server = await serve(0);
 const base = `http://127.0.0.1:${server.address().port}`;
@@ -14,86 +20,52 @@ const context = await browser.newContext({ viewport: { width: 1440, height: 900 
 const page = await context.newPage();
 const rows = page.locator('#work li[data-slug]');
 const chips = page.locator('#work button[aria-pressed]');
-
+const slugs = () => rows.evaluateAll((els) => els.map((el) => el.getAttribute('data-slug')));
 const ready = () => page.waitForSelector('html[data-hydrated="true"]');
 
 try {
   await page.goto(`${base}/`, { waitUntil: 'load' });
   await ready();
-  assert.equal(await rows.count(), PROJECTS.length, `the unfiltered index shows ${await rows.count()} of 9 projects`);
+  assert.deepEqual(
+    await slugs(),
+    PROJECTS.map((p) => p.slug),
+    'the unfiltered index is not in PROJECTS order',
+  );
   const pressed = await chips.evaluateAll((els) => els.map((el) => el.getAttribute('aria-pressed')));
   assert.equal(
     pressed.length,
-    FACETS.length,
-    `the index renders ${pressed.length} facet chips, expected ${FACETS.length}`,
+    FACETS.length + 1,
+    `the index renders ${pressed.length} chips, expected All + ${FACETS.length}`,
   );
-  assert.equal(pressed.filter((value) => value === 'true').length, 0, 'a facet chip is pressed with no filter chosen');
+  assert.equal(pressed.filter((value) => value === 'true').length, 1, 'with no filter only "All" is pressed');
+  assert.equal(await page.locator('#work-sort').count(), 0, 'the sort control is back');
 
-  assert.equal(RAW_LABELS.length, new Set(PROJECTS.flatMap((project) => project.stack)).size);
-  for (const label of RAW_LABELS) assert.ok(facetOf(label), `stack label "${label}" has no facet`);
-  for (const facet of FACETS) {
-    assert.ok(filterByFacet(PROJECTS, facet.id).length > 0, `facet "${facet.id}" matches no project`);
-  }
-
-  const backend = filterByFacet(PROJECTS, 'backend');
-  const backendChip = page.locator('#work').getByRole('button', { name: 'Backend', exact: true });
-  assert.equal(await backendChip.getAttribute('aria-pressed'), 'false');
-  await backendChip.click();
-  await page.waitForURL(/[?&]stack=backend(?:&|$)/);
-  await page.waitForFunction(() =>
-    [...document.querySelectorAll('#work button[aria-pressed="true"]')].some(
-      (el) => el.textContent.trim() === 'Backend',
-    ),
+  const mobile = filterByFacet(PROJECTS, 'mobile');
+  const chip = page.locator('#work').getByRole('button', { name: 'Mobile apps', exact: true });
+  await chip.click();
+  await page.waitForURL(/[?&]filter=mobile(?:&|$)/);
+  await page.waitForFunction((n) => document.querySelectorAll('#work li[data-slug]').length === n, mobile.length);
+  assert.equal(await chip.getAttribute('aria-pressed'), 'true', 'the clicked chip is not pressed');
+  assert.deepEqual(
+    await slugs(),
+    mobile.map((p) => p.slug),
   );
-  assert.equal(await backendChip.getAttribute('aria-pressed'), 'true', 'the clicked chip is not pressed');
-  assert.equal(new URL(page.url()).searchParams.get('stack'), 'backend', 'the URL dropped stack=backend');
-  const expected = sortByYear(backend, 'newest').map((project) => project.slug);
-  assert.deepEqual(await rows.evaluateAll((els) => els.map((el) => el.getAttribute('data-slug'))), expected);
 
   await page.reload({ waitUntil: 'load' });
-  await page.waitForFunction(
-    (count) => document.querySelectorAll('#work li[data-slug]').length === count,
-    backend.length,
-  );
+  await page.waitForFunction((n) => document.querySelectorAll('#work li[data-slug]').length === n, mobile.length);
+  assert.equal(new URL(page.url()).searchParams.get('filter'), 'mobile', 'reloading lost filter=mobile');
   assert.equal(
-    new URL(page.url()).searchParams.get('stack'),
-    'backend',
-    'reloading lost stack=backend; the filter is not in the URL',
-  );
-  assert.equal(
-    await page.locator('#work').getByRole('button', { name: 'Backend', exact: true }).getAttribute('aria-pressed'),
+    await page.locator('#work').getByRole('button', { name: 'Mobile apps', exact: true }).getAttribute('aria-pressed'),
     'true',
     'the reloaded filter is not shown as pressed',
   );
-  assert.deepEqual(await rows.evaluateAll((els) => els.map((el) => el.getAttribute('data-slug'))), expected);
 
-  await page.goto(`${base}/?sort=oldest`, { waitUntil: 'load' });
-  await page.waitForFunction(() => document.querySelector('#work-sort')?.value === 'oldest');
-  const years = await rows.evaluateAll((els) => els.map((el) => Number(el.getAttribute('data-year'))));
-  assert.equal(years.length, PROJECTS.length, `sort=oldest shows ${years.length} projects`);
-  for (let i = 1; i < years.length; i += 1) {
-    assert.ok(years[i] >= years[i - 1], `sort=oldest puts ${years[i]} after ${years[i - 1]}`);
-  }
-  assert.equal(new URL(page.url()).searchParams.get('sort'), 'oldest', 'the URL dropped sort=oldest');
-
-  await page.goto(`${base}/?stack=backend&sort=oldest`, { waitUntil: 'load' });
-  await page.waitForFunction(
-    (count) => document.querySelectorAll('#work li[data-slug]').length === count,
-    backend.length,
-  );
-  const backendYears = await rows.evaluateAll((els) => els.map((el) => Number(el.getAttribute('data-year'))));
-  assert.deepEqual(
-    backendYears,
-    [...backendYears].sort((a, b) => a - b),
-  );
-  assert.deepEqual(
-    await rows.evaluateAll((els) => els.map((el) => el.getAttribute('data-slug'))),
-    sortByYear(backend, 'oldest').map((project) => project.slug),
-  );
+  await page.locator('#work').getByRole('button', { name: 'All', exact: true }).click();
+  await page.waitForFunction((n) => document.querySelectorAll('#work li[data-slug]').length === n, PROJECTS.length);
+  assert.equal(new URL(page.url()).searchParams.get('filter'), null, '"All" left a filter in the URL');
 
   console.log(
-    `facets ok (${PROJECTS.length} projects, ${RAW_LABELS.length} labels mapped to ${FACETS.length} facets, ` +
-      `backend ${backend.length}, oldest ${years[0]}-${years.at(-1)}, reload restored stack=backend and sort=oldest)`,
+    `facets ok (${PROJECTS.length} projects, ${FACETS.length} filters, mobile ${mobile.length}, reload kept it)`,
   );
 } finally {
   await context.close();

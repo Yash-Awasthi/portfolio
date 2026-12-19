@@ -764,8 +764,8 @@ function Files({ still, color, delay }) {
   );
 }
 
-// Ping: above each phone a hand closes from open into the same sign. Both lock, the same six-digit
-// check lights on both screens, the phones turn to each other and the sealed card crosses.
+// Ping: above each phone a hand holds the same sign. Both lock, the key the gesture derives lights cell
+// by cell on both screens, the phones turn to each other and the sealed card crosses.
 const SCREEN_IDLE = new THREE.Color('#eef3f3');
 const DIGIT_DIM = new THREE.Color('#cfd8db');
 // "HAND Victory sign" by Abdelmoneim on Sketchfab (CC BY 4.0), drawn in glass. The model faces +x.
@@ -1368,7 +1368,553 @@ function Book({ still, color, delay }) {
   );
 }
 
+// Sign Setu: the ASL sign for HELP. A thumbs-up fist rests on a flat open palm and both hands lift
+// together; corner brackets mark the motion-gated sign window, and the caption card spells the reading.
+const SKIN = '#f0e2d4';
+const HELP = [
+  ['101', '101', '111', '101', '101'],
+  ['111', '100', '110', '100', '111'],
+  ['100', '100', '100', '100', '111'],
+  ['110', '101', '110', '100', '100'],
+];
+const CELL = 0.052;
+const HELP_CELLS = HELP.flatMap((rows, l) =>
+  rows.flatMap((row, r) =>
+    [...row].flatMap((bit, c) => (bit === '1' ? [[l, (l * 4 + c - 7) * CELL, (2 - r) * CELL]] : [])),
+  ),
+);
+const PALM_FINGERS = [
+  [0.15, 0.3],
+  [0.05, 0.34],
+  [-0.05, 0.32],
+  [-0.15, 0.26],
+];
+const BRACKETS = [
+  [-0.78, 0.5, 1, -1],
+  [0.62, 0.5, -1, -1],
+  [-0.78, -0.42, 1, 1],
+  [0.62, -0.42, -1, 1],
+];
+const helpInit = () => ({ raise: 0, window: 0, lift: 0, read: 0 });
+
+function helpStory({ intro, loop }, s) {
+  intro.add(s, { raise: [0, 1], duration: 800, ease: OUT });
+  loop
+    .add(s, { window: [0, 1], duration: 450, ease: OUT }, 300)
+    .add(s, { lift: [0, 1], duration: 900 })
+    .add(s, { read: [0, 1], duration: 900, ease: 'linear' }, '-=200')
+    .add(s, { lift: 0, duration: 700 }, '+=500')
+    .add(s, { read: 0, window: 0, duration: 500 }, '+=300');
+}
+
+function Skin(props) {
+  return <meshPhysicalMaterial color={SKIN} roughness={0.5} clearcoat={0.25} sheen={0.4} {...props} />;
+}
+
+function SignHelp({ still, color, delay }) {
+  const s = useStory(helpInit, helpStory, { delay, still, at: 0.62 });
+  const hands = useRef();
+  const fist = useRef();
+  const brackets = useRef([]);
+  const bracketMats = useRef([]);
+  const card = useRef();
+  const letters = useRef([]);
+  const lit = useMemo(() => new THREE.Color(color), [color]);
+  const dim = useMemo(() => new THREE.Color('#9aa8b8'), []);
+  const off = useMemo(() => new THREE.Color('#d9e1e8'), []);
+
+  useFrame(() => {
+    if (hands.current) {
+      hands.current.position.y = lerp(-0.5, -0.28, s.raise) + easeInOut(s.lift) * 0.22;
+      hands.current.rotation.z = easeInOut(s.lift) * 0.06;
+    }
+    if (fist.current) fist.current.position.y = 0.21 + Math.sin(s.lift * Math.PI) * 0.025;
+    brackets.current.forEach((b) => b?.scale.setScalar(lerp(1.12, 1, s.window)));
+    bracketMats.current.forEach((m) => m?.color.copy(dim).lerp(lit, s.window));
+    if (card.current) {
+      const k = span(s.read, 0, 0.3);
+      card.current.scale.setScalar(lerp(0.001, 1, easeOut(k)));
+      card.current.position.y = lerp(0.45, 0.72, easeOut(k));
+    }
+    letters.current.forEach((m, i) => {
+      const l = HELP_CELLS[i][0];
+      m?.color.copy(off).lerp(lit, span(s.read, 0.25 + l * 0.15, 0.4 + l * 0.15));
+    });
+  });
+
+  return (
+    <group rotation={[0.28, -0.42, 0]} position={[0, -0.05, 0]}>
+      {BRACKETS.map(([x, y, sx, sy], i) => (
+        <group key={i} ref={(g) => (brackets.current[i] = g)} position={[x + 0.08, y, 0]}>
+          <mesh position={[(sx * 0.1) / 2, 0, 0]}>
+            <boxGeometry args={[0.13, 0.022, 0.022]} />
+            <meshBasicMaterial ref={(m) => (bracketMats.current[i * 2] = m)} color="#9aa8b8" toneMapped={false} />
+          </mesh>
+          <mesh position={[0, (sy * 0.1) / 2, 0]}>
+            <boxGeometry args={[0.022, 0.13, 0.022]} />
+            <meshBasicMaterial ref={(m) => (bracketMats.current[i * 2 + 1] = m)} color="#9aa8b8" toneMapped={false} />
+          </mesh>
+        </group>
+      ))}
+
+      <group ref={hands}>
+        {/* Base hand: flat B-hand, palm up, fingers pointing right, thumb toward the viewer */}
+        <RoundedBox args={[0.46, 0.1, 0.44]} radius={0.045} smoothness={3} position={[-0.12, 0, 0]}>
+          <Skin />
+        </RoundedBox>
+        {PALM_FINGERS.map(([z, len], i) => (
+          <RoundedBox
+            key={i}
+            args={[len, 0.075, 0.088]}
+            radius={0.035}
+            smoothness={3}
+            position={[0.1 + len / 2, -0.005, z]}
+          >
+            <Skin />
+          </RoundedBox>
+        ))}
+        <RoundedBox
+          args={[0.24, 0.08, 0.09]}
+          radius={0.036}
+          smoothness={3}
+          position={[-0.02, 0, 0.27]}
+          rotation={[0, -0.55, 0]}
+        >
+          <Skin />
+        </RoundedBox>
+        <RoundedBox args={[0.34, 0.15, 0.3]} radius={0.06} smoothness={3} position={[-0.5, -0.02, 0]}>
+          <Skin />
+        </RoundedBox>
+        <RoundedBox args={[0.24, 0.2, 0.36]} radius={0.07} smoothness={3} position={[-0.76, -0.02, 0]}>
+          <Accent color={color} />
+        </RoundedBox>
+
+        {/* Top hand: A-hand, a fist with the thumb up, resting on the palm */}
+        {/* turned so the curled fingers and the raised thumb face the viewer; the forearm runs back */}
+        <group ref={fist} position={[-0.08, 0.21, 0]} rotation={[0, 1.2, 0]}>
+          <RoundedBox args={[0.24, 0.3, 0.22]} radius={0.07} smoothness={3}>
+            <Skin />
+          </RoundedBox>
+          {[-0.1, -0.035, 0.03, 0.095].map((y, i) => (
+            <RoundedBox key={i} args={[0.07, 0.066, 0.2]} radius={0.03} smoothness={3} position={[-0.12, y, 0]}>
+              <Skin />
+            </RoundedBox>
+          ))}
+          <RoundedBox args={[0.095, 0.24, 0.1]} radius={0.045} smoothness={3} position={[-0.075, 0.23, 0.05]}>
+            <Skin />
+          </RoundedBox>
+          <RoundedBox
+            args={[0.34, 0.15, 0.17]}
+            radius={0.06}
+            smoothness={3}
+            position={[0.25, -0.02, 0]}
+            rotation={[0, 0, -0.35]}
+          >
+            <Skin />
+          </RoundedBox>
+          <RoundedBox
+            args={[0.2, 0.21, 0.23]}
+            radius={0.07}
+            smoothness={3}
+            position={[0.47, -0.1, 0]}
+            rotation={[0, 0, -0.35]}
+          >
+            <Accent color={color} />
+          </RoundedBox>
+        </group>
+      </group>
+
+      {/* Caption card: the reading, spelled in a 3x5 pixel face */}
+      <group ref={card} position={[-0.08, 0.72, 0.05]}>
+        <RoundedBox args={[0.98, 0.4, 0.05]} radius={0.04}>
+          <primitive object={GLASS} attach="material" />
+        </RoundedBox>
+        {HELP_CELLS.map(([, x, y], i) => (
+          <mesh key={i} position={[x, y, 0.03]}>
+            <boxGeometry args={[CELL * 0.86, CELL * 0.86, 0.02]} />
+            <meshBasicMaterial ref={(m) => (letters.current[i] = m)} color="#d9e1e8" toneMapped={false} />
+          </mesh>
+        ))}
+      </group>
+    </group>
+  );
+}
+
+// Open-Board: a central local MCP board with 4 AI client nodes messaging each other,
+// claiming a leased task and snapping a file lock onto the active path.
+const BOARD_NODES = [
+  [-0.95, 0.42, 0.15],
+  [-0.95, -0.35, -0.1],
+  [0.95, 0.42, -0.1],
+  [0.95, -0.35, 0.15],
+];
+const boardInit = () => ({
+  up: 0,
+  sendA: 0,
+  sendB: 0,
+  lock: 0,
+  lease: 0,
+});
+
+function boardStory({ intro, loop }, s) {
+  intro.add(s, { up: [0, 1], duration: 750, ease: OUT });
+  loop
+    .add(s, { sendA: [0, 1], duration: 850, ease: 'linear' })
+    .add(s, { lock: [0, 1], duration: 400, ease: OUT }, '-=200')
+    .add(s, { lease: [0, 1], duration: 1200, ease: 'linear' })
+    .add(s, { sendB: [0, 1], duration: 850, ease: 'linear' }, '-=600')
+    .add(s, { lock: 0, lease: 0, duration: 450 }, '+=500')
+    .add(s, { sendA: 0, sendB: 0, duration: 1 });
+}
+
+function OpenBoard({ still, color, delay }) {
+  const s = useStory(boardInit, boardStory, { delay, still, at: 0.48 });
+  const nodes = useRef([]);
+  const pktA = useRef();
+  const pktB = useRef();
+  const bars = useRef([]);
+  const lockRing = useRef();
+  const lockMat = useRef();
+  const lit = useMemo(() => new THREE.Color(color), [color]);
+  const dim = useMemo(() => new THREE.Color('#7f8da3'), []);
+
+  useFrame((state) => {
+    const t = state.clock.elapsedTime;
+    nodes.current.forEach((n, i) => {
+      if (!n) return;
+      n.position.y = lerp(-0.8, BOARD_NODES[i][1], s.up) + (still ? 0 : Math.sin(t * 1.3 + i * 1.7) * 0.02);
+      n.rotation.y = (BOARD_NODES[i][0] < 0 ? 0.35 : -0.35) + (i === 0 ? Math.sin(s.lease * Math.PI) * 0.25 : 0);
+    });
+    if (pktA.current) {
+      const k = easeInOut(s.sendA);
+      pktA.current.position.set(
+        lerp(BOARD_NODES[0][0], 0, k),
+        lerp(BOARD_NODES[0][1], 0.14, k),
+        lerp(BOARD_NODES[0][2], 0.08, k),
+      );
+      pktA.current.visible = s.sendA > 0.02 && s.sendA < 0.98;
+    }
+    if (pktB.current) {
+      const k = easeInOut(s.sendB);
+      pktB.current.position.set(
+        lerp(BOARD_NODES[2][0], 0, k),
+        lerp(BOARD_NODES[2][1], -0.1, k),
+        lerp(BOARD_NODES[2][2], 0.08, k),
+      );
+      pktB.current.visible = s.sendB > 0.02 && s.sendB < 0.98;
+    }
+    bars.current.forEach((b, i) => {
+      if (!b) return;
+      const active = i === 0 ? s.sendA > 0.7 : i === 1 ? s.lease > 0.1 : s.sendB > 0.7;
+      b.color.copy(dim).lerp(lit, active ? 1 : 0.15);
+    });
+    if (lockRing.current) {
+      lockRing.current.position.y = lerp(0.1, 0.055, s.lock);
+    }
+    if (lockMat.current) {
+      lockMat.current.color.copy(dim).lerp(lit, s.lock);
+    }
+  });
+
+  return (
+    <group position={[0, -0.05, 0]} scale={0.92}>
+      {/* Central glass board */}
+      <RoundedBox args={[0.92, 1.12, 0.08]} radius={0.04}>
+        <primitive object={GLASS} attach="material" />
+      </RoundedBox>
+      <RoundedBox args={[0.98, 0.06, 0.12]} radius={0.02} position={[0, -0.58, 0]}>
+        <Chrome />
+      </RoundedBox>
+
+      {/* Three message rows inside the board */}
+      {[0.24, 0.0, -0.24].map((y, i) => (
+        <RoundedBox key={i} args={[0.66, 0.12, 0.03]} radius={0.015} position={[0, y, 0.04]}>
+          <meshStandardMaterial ref={(m) => (bars.current[i] = m)} color="#7f8da3" roughness={0.35} />
+        </RoundedBox>
+      ))}
+
+      {/* Padlock on the leased row: the shackle drops shut while an agent holds the file */}
+      <group position={[0.42, 0.27, 0.09]} scale={0.8}>
+        <mesh ref={lockRing}>
+          <torusGeometry args={[0.065, 0.018, 10, 24, Math.PI]} />
+          <Chrome />
+        </mesh>
+        <RoundedBox args={[0.17, 0.14, 0.07]} radius={0.025}>
+          <meshStandardMaterial ref={lockMat} color="#7f8da3" metalness={0.4} roughness={0.3} />
+        </RoundedBox>
+      </group>
+
+      {/* Four AI apps as small windows around the board, each with its own title bar */}
+      {BOARD_NODES.map(([x, y, z], i) => (
+        <group key={i} ref={(g) => (nodes.current[i] = g)} position={[x, y, z]}>
+          <RoundedBox args={[0.42, 0.32, 0.05]} radius={0.03}>
+            <Clay />
+          </RoundedBox>
+          <mesh position={[0, 0.115, 0.027]}>
+            <planeGeometry args={[0.4, 0.07]} />
+            <meshBasicMaterial color={i === 0 ? color : '#c5cfd8'} toneMapped={false} />
+          </mesh>
+          {[0, 1].map((r) => (
+            <mesh key={r} position={[-0.04 + r * 0.03, -0.0 - r * 0.07, 0.027]}>
+              <planeGeometry args={[0.26 - r * 0.08, 0.03]} />
+              <meshBasicMaterial color="#c5cfd8" toneMapped={false} />
+            </mesh>
+          ))}
+        </group>
+      ))}
+
+      {/* Flying @mention packets */}
+      <mesh ref={pktA} visible={false}>
+        <sphereGeometry args={[0.065, 12, 12]} />
+        <Accent color={color} />
+      </mesh>
+      <mesh ref={pktB} visible={false}>
+        <sphereGeometry args={[0.065, 12, 12]} />
+        <Chrome />
+      </mesh>
+    </group>
+  );
+}
+
+// PokéIO: a voxel overworld chunk streams in tile by tile around a path and a pond, a capture ball
+// bobs at the crossroads, and three original voxel critters hop a lap round it with HP bars overhead.
+const GRID_N = 7;
+const TILE = 0.24;
+const GRASS = ['#78c060', '#6ab056', '#86cc6c'];
+const PATH = '#e2cf92';
+const POND = '#5fb0dc';
+const TERRAIN = Array.from({ length: GRID_N * GRID_N }, (_, idx) => {
+  const gx = (idx % GRID_N) - 3;
+  const gz = Math.floor(idx / GRID_N) - 3;
+  const pond = gx >= 2 && gz <= -2;
+  const path = !pond && (gx === 0 || gz === 0);
+  const hash = (gx * 73 + gz * 151 + 1000) % 7;
+  return {
+    gx,
+    gz,
+    tone: pond ? POND : path ? PATH : GRASS[hash % 3],
+    h: pond ? 0.07 : path ? 0.1 : 0.12 + (hash % 3) * 0.025,
+    tuft: !pond && !path && hash === 2,
+    dist: Math.hypot(gx, gz),
+  };
+});
+const CRITTERS = [
+  { body: '#f2b84b', ear: '#d9962c', hp: 0.8 },
+  { body: '#5cc0b0', ear: '#3f9e8f', hp: 0.45 },
+  { body: '#b08cdc', ear: '#8e6bc0', hp: 0.65 },
+];
+const arenaInit = () => ({ spawn: 0, orbit: 0, bob: 0 });
+
+function arenaStory({ intro, loop }, s) {
+  intro.add(s, { spawn: [0, 1], duration: 1100, ease: 'linear' });
+  loop.add(s, { orbit: [0, 1], bob: [0, 6], duration: 6000, ease: 'linear' });
+}
+
+function Critter({ body, ear, hp }) {
+  return (
+    <group>
+      <RoundedBox args={[0.17, 0.15, 0.15]} radius={0.04} smoothness={2} position={[0, 0.075, 0]}>
+        <Accent color={body} />
+      </RoundedBox>
+      {[-1, 1].map((side) => (
+        <RoundedBox key={side} args={[0.05, 0.07, 0.04]} radius={0.015} position={[side * 0.055, 0.17, -0.01]}>
+          <Accent color={ear} />
+        </RoundedBox>
+      ))}
+      {[-1, 1].map((side) => (
+        <mesh key={side} position={[side * 0.04, 0.095, 0.077]}>
+          <boxGeometry args={[0.025, 0.035, 0.01]} />
+          <meshBasicMaterial color={INK} />
+        </mesh>
+      ))}
+      <group position={[0, 0.3, 0]}>
+        <mesh>
+          <boxGeometry args={[0.2, 0.035, 0.01]} />
+          <meshBasicMaterial color="#2b3440" toneMapped={false} />
+        </mesh>
+        <mesh position={[(-0.18 * (1 - hp)) / 2, 0, 0.006]}>
+          <boxGeometry args={[0.18 * hp, 0.02, 0.01]} />
+          <meshBasicMaterial color={hp > 0.5 ? '#5ad16a' : '#f0b429'} toneMapped={false} />
+        </mesh>
+      </group>
+    </group>
+  );
+}
+
+function PokeArena({ still, color, delay }) {
+  const s = useStory(arenaInit, arenaStory, { delay, still, at: 0.15 });
+  const tiles = useRef([]);
+  const ball = useRef();
+  const party = useRef([]);
+  const { camera } = useThree();
+  const look = useMemo(() => new THREE.Quaternion(), []);
+
+  useFrame(() => {
+    tiles.current.forEach((t, idx) => {
+      if (!t) return;
+      const { h, dist } = TERRAIN[idx];
+      // chunks stream outward from the crossroads, each dropping into place
+      const k = easeOut(span(s.spawn, dist * 0.09, dist * 0.09 + 0.45));
+      t.position.y = lerp(0.6, h / 2 - 0.5, k);
+      t.scale.setScalar(lerp(0.4, 1, k));
+      t.visible = k > 0.001;
+    });
+    if (ball.current) {
+      ball.current.position.y =
+        lerp(0.9, -0.22, easeOut(span(s.spawn, 0.3, 1))) + Math.abs(Math.sin(s.bob * Math.PI)) * 0.06;
+      ball.current.rotation.y = s.orbit * Math.PI * 2;
+    }
+    party.current.forEach((p, i) => {
+      if (!p) return;
+      const a = -s.orbit * Math.PI * 2 + (i / 3) * Math.PI * 2;
+      const r = 0.52;
+      const hop = Math.abs(Math.sin((s.bob * 2 + i * 0.33) * Math.PI)) * 0.07;
+      p.position.set(Math.cos(a) * r, -0.37 + hop, Math.sin(a) * r);
+      p.rotation.y = -a + Math.PI;
+      p.scale.setScalar(easeOut(span(s.spawn, 0.6, 1)));
+      // the HP bar always faces the camera
+      const bar = p.children[0].children[5];
+      if (bar) {
+        bar.quaternion.copy(p.getWorldQuaternion(look).invert()).multiply(camera.quaternion);
+      }
+    });
+  });
+
+  return (
+    <group position={[0, 0.05, 0]} rotation={[0.5, -0.5, 0]}>
+      {TERRAIN.map(({ gx, gz, tone, h, tuft }, idx) => (
+        <group key={idx} ref={(g) => (tiles.current[idx] = g)} position={[gx * TILE, -0.5, gz * TILE]}>
+          <mesh>
+            <boxGeometry args={[TILE * 0.98, h, TILE * 0.98]} />
+            <meshStandardMaterial color={tone} roughness={0.75} />
+          </mesh>
+          {tuft &&
+            [-0.05, 0.02, 0.06].map((x, k) => (
+              <mesh key={k} position={[x, h / 2 + 0.05, (k - 1) * 0.04]}>
+                <coneGeometry args={[0.025, 0.11, 4]} />
+                <meshStandardMaterial color="#4f9a45" roughness={0.8} />
+              </mesh>
+            ))}
+        </group>
+      ))}
+
+      {/* Capture ball at the crossroads */}
+      <group ref={ball} position={[0, -0.22, 0]} scale={0.62}>
+        <mesh>
+          <sphereGeometry args={[0.34, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2]} />
+          <Accent color={color} />
+        </mesh>
+        <mesh>
+          <sphereGeometry args={[0.34, 32, 16, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2]} />
+          <Clay />
+        </mesh>
+        <mesh rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[0.34, 0.025, 10, 40]} />
+          <meshStandardMaterial color="#2b3440" roughness={0.4} />
+        </mesh>
+        <mesh position={[0, 0, 0.33]} rotation={[Math.PI / 2, 0, 0]}>
+          <cylinderGeometry args={[0.08, 0.08, 0.05, 20]} />
+          <Clay />
+        </mesh>
+      </group>
+
+      {CRITTERS.map((c, i) => (
+        <group key={i} ref={(g) => (party.current[i] = g)}>
+          <Critter {...c} />
+        </group>
+      ))}
+    </group>
+  );
+}
+
+// Warp Lane: a loopback proxy glass tunnel alongside a direct bypass rail;
+// packets stream through the tunnel, strict-mode gate toggles, and rotation rings spin.
+const laneInit = () => ({
+  enter: 0,
+  flow: 0,
+  strict: 0,
+  rotate: 0,
+});
+
+function laneStory({ intro, loop }, s) {
+  intro.add(s, { enter: [0, 1], duration: 750, ease: OUT });
+  loop
+    .add(s, { flow: [0, 1], duration: 1800, ease: 'linear' })
+    .add(s, { strict: [0, 1], duration: 400, ease: OUT }, 400)
+    .add(s, { rotate: [0, 1], duration: 700, ease: OUT }, 900)
+    .add(s, { strict: 0, duration: 400 }, 1400);
+}
+
+function WarpLane({ still, color, delay }) {
+  const s = useStory(laneInit, laneStory, { delay, still, at: 0.45 });
+  const rings = useRef([]);
+  const pkts = useRef([]);
+  const gate = useRef();
+  const gateMat = useRef();
+  const lit = useMemo(() => new THREE.Color(color), [color]);
+  const dim = useMemo(() => new THREE.Color('#8492a6'), []);
+
+  useFrame(() => {
+    rings.current.forEach((r, i) => {
+      if (!r) return;
+      r.rotation.z = s.rotate * Math.PI * 2 + i * 0.6;
+      r.scale.setScalar(lerp(0.6, 1, s.enter));
+    });
+    pkts.current.forEach((p, i) => {
+      if (!p) return;
+      const k = (s.flow + i * 0.33) % 1;
+      const x = lerp(-0.95, 0.95, k);
+      const onBypass = i === 2 && s.strict < 0.5;
+      p.position.set(x, onBypass ? -0.38 : 0.12, 0);
+      p.visible = s.enter > 0.5;
+    });
+    if (gate.current) {
+      gate.current.rotation.z = lerp(0, Math.PI / 2, s.strict);
+    }
+    if (gateMat.current) {
+      gateMat.current.color.copy(dim).lerp(lit, s.strict);
+    }
+  });
+
+  return (
+    <group position={[0, 0.05, 0]} rotation={[0.15, -0.25, 0]} scale={0.95}>
+      {/* Main WARP glass tunnel */}
+      <mesh position={[0, 0.12, 0]} rotation={[0, 0, Math.PI / 2]}>
+        <cylinderGeometry args={[0.26, 0.26, 1.5, 24, 1, true]} />
+        <primitive object={GLASS} attach="material" />
+      </mesh>
+      {[-0.55, 0, 0.55].map((x, i) => (
+        <mesh key={i} ref={(m) => (rings.current[i] = m)} position={[x, 0.12, 0]} rotation={[0, Math.PI / 2, 0]}>
+          <torusGeometry args={[0.28, 0.025, 10, 28]} />
+          <Accent color={color} />
+        </mesh>
+      ))}
+
+      {/* Direct bypass rail + strict-mode gate */}
+      <mesh position={[0, -0.38, 0]} rotation={[0, 0, Math.PI / 2]}>
+        <cylinderGeometry args={[0.04, 0.04, 1.6, 12]} />
+        <Chrome />
+      </mesh>
+      <RoundedBox ref={gate} args={[0.08, 0.26, 0.14]} radius={0.02} position={[-0.25, -0.38, 0]}>
+        <meshStandardMaterial ref={gateMat} color="#8492a6" roughness={0.3} metalness={0.5} />
+      </RoundedBox>
+
+      {/* Traffic packets */}
+      {[0, 1, 2].map((i) => (
+        <mesh key={i} ref={(m) => (pkts.current[i] = m)}>
+          <sphereGeometry args={[0.075, 14, 14]} />
+          {i === 2 ? <Clay /> : <Accent color={color} />}
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
 const SHAPES = {
+  bridge: SignHelp,
+  board: OpenBoard,
+  arena: PokeArena,
+  lane: WarpLane,
   council: Council,
   globe: Globe,
   rings: Recovery,

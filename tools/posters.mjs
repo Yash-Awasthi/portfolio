@@ -36,8 +36,15 @@ for (const target of targets) {
     .waitForFunction(() => document.documentElement.dataset.stage === 'live', null, { timeout: 15_000 })
     .catch(() => {});
   await page.waitForTimeout(1800);
-  // The poster being replaced must not end up inside its own replacement: hide it for the capture.
-  await page.evaluate(() => document.querySelectorAll('.poster').forEach((img) => (img.style.opacity = '0')));
+  // The poster being replaced must not end up inside its own replacement, and the hero box reaches up
+  // under the fixed nav: hide both for the capture.
+  await page.evaluate(() => {
+    document.querySelectorAll('.poster').forEach((img) => (img.style.opacity = '0'));
+    const header = document.querySelector('header');
+    if (header) header.style.visibility = 'hidden';
+    const say = document.getElementById('jolly-say');
+    if (say) say.style.visibility = 'hidden';
+  });
   await page.waitForTimeout(700);
   // The element itself keeps moving (the character idles), so the capture is of the viewport box it
   // occupies rather than a stable-element screenshot Playwright would wait forever for.

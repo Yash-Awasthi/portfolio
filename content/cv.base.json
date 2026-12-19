@@ -182,29 +182,6 @@
           "url": "https://drive.google.com/file/d/1Fi3ucbdtgykOgTswaX_vapLCxWNQwM_N/view?usp=sharing"
         }
       ]
-    },
-    {
-      "organisation": "Department of Physics, NIT Raipur",
-      "role": "Research Intern – Real-time Sea-to-Air Speech Transmission",
-      "period": "May 2025 – Jul 2025",
-      "stack": [
-        "Python",
-        "NumPy",
-        "SciPy",
-        "Socket Programming",
-        "Digital Signal Processing"
-      ],
-      "highlights": [
-        "Replicated and extended MIT Media Lab's TARF acoustic-RF system (SIGCOMM 2018).",
-        "Built a socket-based pipeline with <200 ms latency and improved signal quality by 8–12 dB."
-      ],
-      "supervisor": "Prof. Y. Janapati",
-      "links": [
-        {
-          "label": "TARF, SIGCOMM 2018",
-          "url": "https://dl.acm.org/doi/10.1145/3230543.3230547"
-        }
-      ]
     }
   ],
   "achievements": [

@@ -14,7 +14,6 @@ import { PROJECTS } from '../src/data.js';
 const routes = [
   '/',
   ...PROJECTS.slice(0, 3).map((p) => `/work/${p.slug}`),
-  '/notes',
   '/resume',
   '/experience',
   '/certifications',

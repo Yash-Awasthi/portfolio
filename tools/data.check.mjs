@@ -43,6 +43,8 @@ for (const p of PROJECTS) {
   assert.ok(isText(p.line, 12), `${where}: line is the one-line claim`);
   assert.ok(p.line.length <= 80, `${where}: line is ${p.line.length} chars, too long for the list`);
   assert.match(p.year, /^\d{4}$/, `${where}: year`);
+  assert.ok(Array.isArray(p.tags) && p.tags.length >= 1, `${where}: at least one tag for the work filter`);
+  assert.ok(isText(p.stat, 12) && p.stat.length <= 50, `${where}: stat is the one headline result, 12-50 chars`);
 
   assert.ok(Array.isArray(p.stack) && p.stack.length >= 4, `${where}: at least four stack entries`);
   for (const s of p.stack) assert.ok(isText(s, 1), `${where}: empty stack entry`);

@@ -10,7 +10,7 @@ const browser = await chromium.launch();
 const problems = [];
 const fail = (message) => problems.push(message);
 
-const routes = ['/', '/notes', '/resume', '/work/nexus', '/not-a-route'];
+const routes = ['/', '/resume', '/work/nexus', '/not-a-route'];
 const widths = [320, 640, 1280];
 
 for (const route of routes) {

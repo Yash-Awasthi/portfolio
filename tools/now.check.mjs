@@ -35,7 +35,10 @@ for (const repo of repos ?? []) {
 
 // The line on the page must be the newest of the list it came from, not an entry someone liked better.
 const top = (repos ?? []).reduce((best, repo) => (repo.date > best.date ? repo : best), repos?.[0] ?? {});
-if (!latest || latest.url !== top.url) fail(`latest is ${latest?.repo}, but ${top.repo} is the newest commit`);
+// Dates carry no time, so two repositories can share the newest day; now.mjs breaks that tie by the clock.
+if (!latest || latest.date !== top.date || !(repos ?? []).some((repo) => repo.url === latest.url)) {
+  fail(`latest is ${latest?.repo}, but ${top.repo} is the newest commit`);
+}
 if (latest && Date.parse(latest.date) > Date.now()) fail(`latest commit is dated ${latest.date}, in the future`);
 
 // The home page reads the file, and the built page carries the line without JavaScript.

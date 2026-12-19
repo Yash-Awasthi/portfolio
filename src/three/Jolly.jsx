@@ -915,7 +915,4 @@ export function Jolly({ calm }) {
   );
 }
 
-// 1.4 MB of decoration: fetch it only once the browser is idle, never ahead of the first paint.
-const idle = (fn) =>
-  window.requestIdleCallback ? window.requestIdleCallback(fn, { timeout: 2500 }) : setTimeout(fn, 1500);
-idle(() => useGLTF.preload(URL));
+useGLTF.preload(URL);

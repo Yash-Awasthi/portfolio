@@ -1,5 +1,5 @@
 // Run with `node tools/media.check.mjs` after `npm run build`. Every 3D scene on this site is drawn over a
-// still (`.poster`) that stands in while the webgl context compiles, in lite mode, and on browsers without
+// still (`.poster`) that stands in while the webgl context compiles and on browsers without
 // WebGL. The still only fades once a frame has drawn - but the marker that hides it was set when the
 // context was created, so a scene whose model failed to load left the reader with an empty box and no
 // picture at all. Each case below breaks one request and reads what the reader is left looking at.

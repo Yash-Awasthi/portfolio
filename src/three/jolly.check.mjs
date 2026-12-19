@@ -9,7 +9,8 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import { CLIPS } from './jollyMind.js';
 
 const FILE = new URL('../../public/jolly.glb', import.meta.url);
-const BUDGET = 1024 * 1024;
+// The uncompressed export ships: the quantized one darkened the fur, so the budget is the Blender size.
+const BUDGET = 1.5 * 1024 * 1024;
 
 // `pose()` in Jolly.jsx and the fur rig read these bone names.
 const BONES = ['root', 'spine', 'head', 'arm_R', 'hand_R', 'arm_L', 'hand_L', 'leg_R', 'leg_L'];

@@ -15,9 +15,9 @@ const browser = await chromium.launch();
 const problems = [];
 const fail = (message) => problems.push(message);
 
-// The resume is the page that has to print well; the notes and the project pages must at least not print
+// The resume is the page that has to print well; the project pages must at least not print
 // a fixed header, a 3D canvas or grey-on-grey text.
-for (const route of ['/resume', '/notes', '/work/nexus']) {
+for (const route of ['/resume', '/work/nexus']) {
   const page = await browser.newPage({ viewport: { width: 794, height: 1123 } }); // A4 at 96 dpi
   await page.emulateMedia({ media: 'print' });
   await page.goto(`${base}${route}`, { waitUntil: 'load' });

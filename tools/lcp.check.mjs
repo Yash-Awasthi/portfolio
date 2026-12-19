@@ -10,7 +10,7 @@ import { readFileSync } from 'node:fs';
 import { PROJECTS } from '../src/data.js';
 
 const BUDGET = 2500; // ms, p75 target from design/DESIGN.md, measured per route rather than as a p75
-const ROUTES = ['/', `/work/${PROJECTS[0].slug}`, '/notes', '/resume'];
+const ROUTES = ['/', `/work/${PROJECTS[0].slug}`, '/resume'];
 
 const problems = [];
 const fail = (message) => problems.push(message);

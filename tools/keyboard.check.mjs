@@ -5,6 +5,7 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { serve } from './serve.mjs';
+import { PROJECTS } from '../src/data.js';
 
 const server = await serve(0);
 const base = `http://127.0.0.1:${server.address().port}`;
@@ -87,7 +88,9 @@ assert.ok(
   'the back link on a project page is not reachable',
 );
 assert.ok(
-  project.some((el) => el.href === '/work/risc-v-injection'),
+  project.some(
+    (el) => el.href === `/work/${PROJECTS[(PROJECTS.findIndex((p) => p.slug === 'ping') + 1) % PROJECTS.length].slug}`,
+  ),
   'the next-project link is not reachable',
 );
 await page.keyboard.press('Enter');

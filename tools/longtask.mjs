@@ -6,7 +6,7 @@ import { existsSync } from 'node:fs';
 import { PROJECTS } from '../src/data.js';
 import { serve } from './serve.mjs';
 
-const EXTRA = ['/notes', '/resume', '/experience', '/certifications', '/not-a-route'];
+const EXTRA = ['/resume', '/experience', '/certifications', '/not-a-route'];
 const ROUTES = ['/', ...PROJECTS.map((p) => `/work/${p.slug}`), ...EXTRA].filter((route) => {
   if (route === '/not-a-route') return true;
   const file = route === '/' ? 'dist/index.html' : `dist${route}/index.html`;
