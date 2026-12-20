@@ -124,7 +124,7 @@ for (const p of PROJECTS) {
 // The resume as a page: the same facts as the PDF, in text a crawler and a phone reader can use.
 await page(join('dist', 'resume', 'index.html'), {
   title: `Resume | ${HOME_TITLE}`,
-  description: PERSON.headline,
+  description: `${PERSON.role}. ${PERSON.intro}`,
   path: '/resume',
   image: '/og.png',
   markup: await markup('/resume'),

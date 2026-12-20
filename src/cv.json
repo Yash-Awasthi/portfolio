@@ -6,8 +6,8 @@
     "headline": "Software engineer. I build backends, AI systems and mobile apps that keep working when things fail. B.Tech CSE at NIT Raipur.",
     "location": "Raipur, Chhattisgarh, India (open to relocate)",
     "email": "yashvaibhav.job@gmail.com",
-    "website": "http://localhost:4173",
-    "resume_pdf": "http://localhost:4173/Yash-Vaibhav-Awasthi-Resume.pdf",
+    "website": "https://yash-portfolio-nine-navy.vercel.app",
+    "resume_pdf": "https://yash-portfolio-nine-navy.vercel.app/Yash-Vaibhav-Awasthi-Resume.pdf",
     "resume_pdf_bytes": 58916,
     "profiles": {
       "github": "https://github.com/Yash-Awasthi",
@@ -194,9 +194,10 @@
   "projects": [
     {
       "name": "Nexus",
+      "slug": "nexus",
       "tagline": "Self-hosted LLM gateway, model council and agent runtime",
       "year": "2026",
-      "url": "http://localhost:4173/work/nexus",
+      "url": "https://yash-portfolio-nine-navy.vercel.app/work/nexus",
       "repo": "https://github.com/Yash-Awasthi/Nexus",
       "live": "https://nexus-iosc.onrender.com",
       "stack": [
@@ -223,9 +224,10 @@
     },
     {
       "name": "Open-Board",
+      "slug": "open-board",
       "tagline": "One local room where Claude, ChatGPT and Codex message each other",
       "year": "2026",
-      "url": "http://localhost:4173/work/open-board",
+      "url": "https://yash-portfolio-nine-navy.vercel.app/work/open-board",
       "repo": "https://github.com/Yash-Awasthi/open-board",
       "stack": [
         "Go",
@@ -251,9 +253,10 @@
     },
     {
       "name": "FinScrape",
+      "slug": "finscrape",
       "tagline": "Geopolitical market advisory",
       "year": "2026",
-      "url": "http://localhost:4173/work/finscrape",
+      "url": "https://yash-portfolio-nine-navy.vercel.app/work/finscrape",
       "repo": "https://github.com/Yash-Awasthi/FinScrape",
       "live": "https://winfin.pages.dev/app/",
       "stack": [
@@ -281,9 +284,10 @@
     },
     {
       "name": "LobIQ",
+      "slug": "lobiq",
       "tagline": "Low-latency trading and microstructure toolkit in C++23",
       "year": "2026",
-      "url": "http://localhost:4173/work/lobiq",
+      "url": "https://yash-portfolio-nine-navy.vercel.app/work/lobiq",
       "repo": "https://github.com/Yash-Awasthi/LobIQ",
       "live": "https://yash-awasthi.github.io/LobIQ/",
       "stack": [
@@ -313,9 +317,10 @@
     },
     {
       "name": "PocketDesk",
+      "slug": "pocketdesk",
       "tagline": "Self-hosted phone control for a PC and its AI agents",
       "year": "2026",
-      "url": "http://localhost:4173/work/pocketdesk",
+      "url": "https://yash-portfolio-nine-navy.vercel.app/work/pocketdesk",
       "repo": "https://github.com/Yash-Awasthi/PocketDesk",
       "stack": [
         "iroh (QUIC)",
@@ -339,9 +344,10 @@
     },
     {
       "name": "KeyRouter",
+      "slug": "keyrouter",
       "tagline": "Expiring gateway keys for LLM providers",
       "year": "2026",
-      "url": "http://localhost:4173/work/keyrouter",
+      "url": "https://yash-portfolio-nine-navy.vercel.app/work/keyrouter",
       "repo": "https://github.com/Yash-Awasthi/KeyRouter",
       "stack": [
         "Cloudflare Workers",
@@ -359,9 +365,10 @@
     },
     {
       "name": "Warp Lane",
+      "slug": "warp-lane",
       "tagline": "Fail-open loopback WARP proxy and reaper for OpenCode on Windows",
       "year": "2026",
-      "url": "http://localhost:4173/work/warp-lane",
+      "url": "https://yash-portfolio-nine-navy.vercel.app/work/warp-lane",
       "repo": "https://github.com/Yash-Awasthi/WarpLane",
       "stack": [
         "Go",
@@ -386,9 +393,10 @@
     },
     {
       "name": "PokéIO",
+      "slug": "pokeio",
       "tagline": "Procedural 30-player Pokémon battle arena over LAN WebSockets",
       "year": "2026",
-      "url": "http://localhost:4173/work/pokeio",
+      "url": "https://yash-portfolio-nine-navy.vercel.app/work/pokeio",
       "repo": "https://github.com/Yash-Awasthi/pokeio",
       "stack": [
         "JavaScript",
@@ -413,9 +421,10 @@
     },
     {
       "name": "Sign Setu",
+      "slug": "sign-setu",
       "tagline": "Offline two-way Indian Sign Language communication aid",
       "year": "2026",
-      "url": "http://localhost:4173/work/sign-setu",
+      "url": "https://yash-portfolio-nine-navy.vercel.app/work/sign-setu",
       "repo": "https://github.com/Yash-Awasthi/sign-setu",
       "live": "https://signsetu-portal.pages.dev",
       "stack": [
@@ -441,9 +450,10 @@
     },
     {
       "name": "Ping",
+      "slug": "ping",
       "tagline": "Offline gesture-matched contact exchange",
       "year": "2026",
-      "url": "http://localhost:4173/work/ping",
+      "url": "https://yash-portfolio-nine-navy.vercel.app/work/ping",
       "repo": "https://github.com/Yash-Awasthi/Ping",
       "stack": [
         "MediaPipe Hands",
@@ -467,9 +477,10 @@
     },
     {
       "name": "AdapFit",
+      "slug": "adapfit",
       "tagline": "Adaptive fitness and recovery engine",
       "year": "2026",
-      "url": "http://localhost:4173/work/adapfit",
+      "url": "https://yash-portfolio-nine-navy.vercel.app/work/adapfit",
       "repo": "https://github.com/Yash-Awasthi/AdapFit",
       "stack": [
         "Health Connect",
@@ -491,9 +502,10 @@
     },
     {
       "name": "CaseFiles",
+      "slug": "casefiles",
       "tagline": "Per-player personalised CTF platform",
       "year": "2025",
-      "url": "http://localhost:4173/work/casefiles",
+      "url": "https://yash-portfolio-nine-navy.vercel.app/work/casefiles",
       "repo": "https://github.com/Yash-Awasthi/CaseFiles",
       "stack": [
         "Cloudflare Workers",
@@ -517,9 +529,10 @@
     },
     {
       "name": "RISC-VInjection",
+      "slug": "risc-v-injection",
       "tagline": "A whole transformer attention block as one RISC-V instruction",
       "year": "2026",
-      "url": "http://localhost:4173/work/risc-v-injection",
+      "url": "https://yash-portfolio-nine-navy.vercel.app/work/risc-v-injection",
       "repo": "https://github.com/Yash-Awasthi/RISC-VInjection",
       "stack": [
         "RISC-V ISA extension",

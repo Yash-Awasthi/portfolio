@@ -1,87 +1,87 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>http://localhost:4173/</loc>
+    <loc>https://yash-portfolio-nine-navy.vercel.app/</loc>
     <lastmod>2026-12-20</lastmod>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>http://localhost:4173/experience</loc>
+    <loc>https://yash-portfolio-nine-navy.vercel.app/experience</loc>
     <lastmod>2026-12-20</lastmod>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>http://localhost:4173/certifications</loc>
+    <loc>https://yash-portfolio-nine-navy.vercel.app/certifications</loc>
     <lastmod>2026-12-20</lastmod>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>http://localhost:4173/resume</loc>
+    <loc>https://yash-portfolio-nine-navy.vercel.app/resume</loc>
     <lastmod>2026-12-20</lastmod>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>http://localhost:4173/work/nexus</loc>
+    <loc>https://yash-portfolio-nine-navy.vercel.app/work/nexus</loc>
     <lastmod>2026-12-20</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>http://localhost:4173/work/open-board</loc>
+    <loc>https://yash-portfolio-nine-navy.vercel.app/work/open-board</loc>
     <lastmod>2026-12-20</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>http://localhost:4173/work/finscrape</loc>
+    <loc>https://yash-portfolio-nine-navy.vercel.app/work/finscrape</loc>
     <lastmod>2026-12-20</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>http://localhost:4173/work/lobiq</loc>
+    <loc>https://yash-portfolio-nine-navy.vercel.app/work/lobiq</loc>
     <lastmod>2026-12-20</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>http://localhost:4173/work/pocketdesk</loc>
+    <loc>https://yash-portfolio-nine-navy.vercel.app/work/pocketdesk</loc>
     <lastmod>2026-12-20</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>http://localhost:4173/work/keyrouter</loc>
+    <loc>https://yash-portfolio-nine-navy.vercel.app/work/keyrouter</loc>
     <lastmod>2026-12-20</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>http://localhost:4173/work/warp-lane</loc>
+    <loc>https://yash-portfolio-nine-navy.vercel.app/work/warp-lane</loc>
     <lastmod>2026-12-20</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>http://localhost:4173/work/pokeio</loc>
+    <loc>https://yash-portfolio-nine-navy.vercel.app/work/pokeio</loc>
     <lastmod>2026-12-20</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>http://localhost:4173/work/sign-setu</loc>
+    <loc>https://yash-portfolio-nine-navy.vercel.app/work/sign-setu</loc>
     <lastmod>2026-12-20</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>http://localhost:4173/work/ping</loc>
+    <loc>https://yash-portfolio-nine-navy.vercel.app/work/ping</loc>
     <lastmod>2026-12-20</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>http://localhost:4173/work/adapfit</loc>
+    <loc>https://yash-portfolio-nine-navy.vercel.app/work/adapfit</loc>
     <lastmod>2026-12-20</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>http://localhost:4173/work/casefiles</loc>
+    <loc>https://yash-portfolio-nine-navy.vercel.app/work/casefiles</loc>
     <lastmod>2026-12-20</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>http://localhost:4173/work/risc-v-injection</loc>
+    <loc>https://yash-portfolio-nine-navy.vercel.app/work/risc-v-injection</loc>
     <lastmod>2026-12-20</lastmod>
     <priority>0.8</priority>
   </url>

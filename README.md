@@ -31,10 +31,10 @@ node tools/images.check.mjs      # screenshots: two widths, WebP only, under 250
 node src/three/jolly.check.mjs   # the shipped model still has its rig, morphs and clips
 ```
 
-The one value the absolute URLs use — `og:url`, `og:image`, canonical, `sitemap.xml` — comes from
-`tools/site.config.mjs`, read from `SITE_URL` at build time. Without it the site describes itself at the
-local preview origin (`http://localhost:4173`), which is honest but not what a share card needs: set it
-for a deploy, e.g. `SITE_URL=https://example.com npm run build`.
+The one value the absolute URLs use — `og:url`, `og:image`, canonical, `sitemap.xml`, `robots.txt`,
+`cv.json`, `llms.txt` — comes from `tools/site.config.mjs`, read from `SITE_URL` at build time. It
+defaults to the deployed origin, `https://yash-portfolio-nine-navy.vercel.app`; override it for a
+different host or a local preview, e.g. `SITE_URL=http://localhost:4173 npm run build`.
 
 ## Content
 

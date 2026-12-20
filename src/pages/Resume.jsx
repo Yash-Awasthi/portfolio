@@ -203,8 +203,8 @@ export default function Resume() {
               </a>
             </dt>
             <dd className="mt-2 text-muted">
-              A plain-text summary for language models: who this is, what the nine projects are, and where each case
-              study lives. Small enough to read in one request.
+              A plain-text summary for language models: who this is, what the {CV.projects_count} projects are, and
+              where each case study lives. Small enough to read in one request.
             </dd>
           </div>
           <div>

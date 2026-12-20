@@ -1,7 +1,8 @@
-// Run with `npm run sitemap` (or `node tools/sitemap.mjs`). Writes `public/sitemap.xml` from the same two
-// sources the router uses: the static routes in `src/App.jsx` and the project list in `src/data.js`.
-// `lastmod` is the last commit that touched the site's source, not "today", so the file only changes when
-// the site does.
+// Run with `npm run sitemap` (or `node tools/sitemap.mjs`). Writes `public/sitemap.xml` and
+// `public/robots.txt` from the same two sources the router uses: the static routes in `src/App.jsx` and
+// the project list in `src/data.js`. `lastmod` is the last commit that touched the site's source, not
+// "today", so the file only changes when the site does. The robots `Sitemap:` line is absolute because
+// some crawlers reject a relative one.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { PROJECTS } from '../src/data.js';
 import { SITE_URL } from './site.config.mjs';
@@ -35,4 +36,14 @@ ${urls
 `;
 
 writeFileSync('public/sitemap.xml', xml);
+writeFileSync(
+  'public/robots.txt',
+  `User-agent: *
+Allow: /
+
+Sitemap: ${SITE_URL}/sitemap.xml
+
+# Machine-readable CV: /cv.json  (summary for LLMs: /llms.txt)
+`,
+);
 console.log(`public/sitemap.xml: ${urls.length} urls, lastmod ${lastmod}, origin ${SITE_URL}`);

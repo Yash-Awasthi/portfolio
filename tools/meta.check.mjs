@@ -7,8 +7,8 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { PERSON, PROJECTS } from '../src/data.js';
+import { SITE_URL } from './site.config.mjs';
 
-const SITE_URL = (process.env.SITE_URL || 'http://localhost:4173').replace(/\/+$/, '');
 const pages = [
   { file: 'dist/index.html', path: '/' },
   ...PROJECTS.map((project) => ({

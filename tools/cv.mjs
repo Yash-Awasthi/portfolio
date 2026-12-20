@@ -4,10 +4,10 @@
 // differs from what this writes.
 import { readFileSync, statSync, writeFileSync } from 'node:fs';
 import { sourceDate } from './content-date.mjs';
+import { SITE_URL } from './site.config.mjs';
 
 const { CERTS, COURSES, PERSON, PROJECTS, SOCIAL } = await import('../src/data.js');
 
-export const SITE_URL = (process.env.SITE_URL || 'http://localhost:4173').replace(/\/+$/, '');
 const base = JSON.parse(readFileSync('content/cv.base.json', 'utf8'));
 
 // The date the CV content last changed, not the date of the build: a deploy should not rewrite it.
@@ -39,6 +39,7 @@ export const cv = {
   experience: base.experience,
   projects: PROJECTS.map((p) => ({
     name: p.name,
+    slug: p.slug,
     tagline: p.line,
     year: p.year,
     url: `${SITE_URL}/work/${p.slug}`,
@@ -87,7 +88,10 @@ ${SOCIAL.map((s) => `- ${s.label}: ${s.href}`).join('\n')}
 `;
 
 if (process.argv[1]?.replace(/\\/g, '/').endsWith('tools/cv.mjs')) {
-  writeFileSync('public/cv.json', `${JSON.stringify(cv, null, 2)}\n`);
+  const json = `${JSON.stringify(cv, null, 2)}\n`;
+  writeFileSync('public/cv.json', json);
+  // The resume page imports the same document from src/, so it cannot be a hand-kept copy that drifts.
+  writeFileSync('src/cv.json', json);
   writeFileSync('public/llms.txt', llms);
   console.log(
     `public/cv.json ${(JSON.stringify(cv).length / 1024).toFixed(0)} KB, public/llms.txt ${llms.length} chars, updated ${updated}`,

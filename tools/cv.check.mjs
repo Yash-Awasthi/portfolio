@@ -6,7 +6,8 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { cv, llms } from './cv.mjs';
 
 const onDisk = (file) => readFileSync(file, 'utf8');
-const expected = { 'public/cv.json': `${JSON.stringify(cv, null, 2)}\n`, 'public/llms.txt': llms };
+const json = `${JSON.stringify(cv, null, 2)}\n`;
+const expected = { 'public/cv.json': json, 'src/cv.json': json, 'public/llms.txt': llms };
 
 for (const [file, want] of Object.entries(expected)) {
   const have = onDisk(file);
