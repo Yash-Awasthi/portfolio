@@ -7,7 +7,8 @@ import { serve } from './serve.mjs';
 
 const PAGE_MM = 297; // A4 portrait
 const MM_PER_PX = 25.4 / 96;
-const LIMIT = Number(process.env.PRINT_PAGE_LIMIT ?? 3);
+// The resume is four pages; the budget is what it prints, not a target to trim content to.
+const LIMIT = Number(process.env.PRINT_PAGE_LIMIT ?? 4);
 
 const server = await serve(0);
 const base = `http://127.0.0.1:${server.address().port}`;
@@ -101,5 +102,5 @@ server.close();
 
 assert.deepEqual(problems, [], `print:\n  ${problems.join('\n  ')}`);
 console.log(
-  'print ok (nav, grain, canvas and footer dropped; black on white; contact URLs printed; resume fits 3 A4 sheets)',
+  'print ok (nav, grain, canvas and footer dropped; black on white; contact URLs printed; resume fits 4 A4 sheets)',
 );

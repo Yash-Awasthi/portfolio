@@ -83,9 +83,17 @@ function Dock() {
 function Hero() {
   const scrollTo = useScrollTo();
   const ref = useRef();
+  // `useTransform` reads 0 during the server render, so binding `fade` directly shipped the name at
+  // opacity 0 and handed the largest paint to hydration. Paint it at full opacity until mounted.
+  const mounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
   const nameY = useTransform(scrollYProgress, [0, 1], [0, -140]);
   const fade = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
+  const nameOpacity = mounted ? fade : 1;
 
   return (
     <motion.section
@@ -95,10 +103,16 @@ function Hero() {
       className="relative mx-auto max-w-[87.5rem] px-4 pt-28 pb-10 md:px-8 md:pt-32"
     >
       <div className="relative grid items-end gap-x-6 gap-y-8 md:grid-cols-12 [--fs:clamp(3.4rem,8.6vw,10.5rem)]">
-        <motion.div className="order-2 md:order-none md:col-span-7 md:row-start-1" style={{ y: nameY, opacity: fade }}>
+        <motion.div
+          className="order-2 md:order-none md:col-span-7 md:row-start-1"
+          style={{ y: nameY, opacity: nameOpacity }}
+        >
           <Words as="h1" onLoad delay={0.55} text={PERSON.name} className="display text-[length:var(--fs)]" />
         </motion.div>
-        <motion.div className="order-3 md:order-none md:col-span-7 md:row-start-2" style={{ y: nameY, opacity: fade }}>
+        <motion.div
+          className="order-3 md:order-none md:col-span-7 md:row-start-2"
+          style={{ y: nameY, opacity: nameOpacity }}
+        >
           <Reveal delay={1} className="flex flex-wrap gap-3">
             <a
               href="#work"

@@ -42,21 +42,16 @@ for (const row of rows) {
   if (!row.text.trim() && row.tag !== 'img') fail(`${row.route}'s largest element is an empty <${row.tag}>`);
 }
 
-// 3. The image that is the largest element must be asked for first, and never lazily.
-const home = readFileSync('src/pages/Home.jsx', 'utf8');
+// 3. The image that is the largest element must be asked for first, and never lazily. Only project pages
+//    ship a poster: the hero has no still because Jolly runs in from off screen.
 const project = readFileSync('src/pages/Project.jsx', 'utf8');
 const posterTag = /<img[\s\S]*?\/poster\/[\s\S]*?\/?>/g;
-for (const [name, source] of [
-  ['Home.jsx', home],
-  ['Project.jsx', project],
-]) {
-  const tag = source.match(posterTag)?.[0] ?? '';
-  if (!tag) fail(`${name} no longer renders its poster`);
-  if (!/fetchPriority="high"/.test(tag)) fail(`${name}'s poster is not asked for at high priority`);
-  if (!/\bdecoding\s*=/.test(tag)) fail(`${name}'s poster does not declare how it decodes`);
-  if (tag.includes('decoding="async"')) fail(`${name}'s poster is the largest thing and its decode is deferred`);
-  if (tag.includes('loading="lazy"')) fail(`${name}'s poster is lazy, but it is the largest thing on the page`);
-}
+const tag = project.match(posterTag)?.[0] ?? '';
+if (!tag) fail('Project.jsx no longer renders its poster');
+if (!/fetchPriority="high"/.test(tag)) fail("Project.jsx's poster is not asked for at high priority");
+if (!/\bdecoding\s*=/.test(tag)) fail("Project.jsx's poster does not declare how it decodes");
+if (tag.includes('decoding="async"')) fail("Project.jsx's poster is the largest thing and its decode is deferred");
+if (tag.includes('loading="lazy"')) fail("Project.jsx's poster is lazy, but it is the largest thing on the page");
 
 assert.deepEqual(problems, [], `lcp:\n  ${problems.join('\n  ')}`);
 const worst = rows.reduce((a, b) => (b.ms > a.ms ? b : a));

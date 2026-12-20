@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 import { Page, Reveal, Words } from '../components/Motion';
 import { CopyButton } from '../components/CopyButton';
 import CV from '../cv.json';
+import { PERSON } from '../data';
 import { STOPS } from '../tokens';
 
 const when = (iso) =>
@@ -31,7 +32,8 @@ export default function Resume() {
               megabyte of mobile data deserves to know it is 58 KB and not from last year. Both numbers come
               from public/cv.json, which measures the file. */}
           <a
-            href="https://drive.usercontent.google.com/download?id=1WczcwO3k2gQTrPOt2K9StvRf8kLISQ-I&export=download&authuser=1&confirm=t&uuid=f4bfaa24-9c21-44da-a46f-68c5062bd593&at=AHZVoIM5hmQNWFwkPI2RvFfS0D6S:1797721577259"
+            href={PERSON.resume}
+            download
             className="group inline-flex items-baseline gap-2 rounded-full border border-ink px-4 py-2 hover:bg-ink hover:text-paper"
           >
             Download the PDF
@@ -39,12 +41,7 @@ export default function Resume() {
               {Math.round(CV.person.resume_pdf_bytes / 1024)} KB
             </span>
           </a>
-          <a
-            href="https://drive.google.com/file/d/1WczcwO3k2gQTrPOt2K9StvRf8kLISQ-I/view?usp=sharing"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="link-underline"
-          >
+          <a href={PERSON.resume} target="_blank" rel="noopener noreferrer" className="link-underline">
             View PDF
           </a>
           <span className="font-mono text-[0.75rem] text-muted">

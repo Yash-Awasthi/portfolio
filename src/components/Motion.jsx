@@ -75,6 +75,16 @@ export function Words({ text, as = 'h2', className, delay = 0, onLoad = false })
   const M = motion[as];
   const words = text.split(' ');
   const trigger = onLoad ? { animate: 'show' } : { whileInView: 'show', viewport: { once: true, amount: 0.4 } };
+  // An on-load heading is usually the largest thing on the page. A masked word rise keeps it clipped and
+  // invisible until hydration, which handed LCP to the JS bundle (measured 4.1 s on Slow 4G). Paint it in
+  // place and rise a few pixels instead: visible at first paint, still moving.
+  if (onLoad) {
+    return (
+      <M className={className} initial={{ y: 10 }} animate={{ y: 0 }} transition={{ duration: 0.9, ease: EASE, delay }}>
+        {text}
+      </M>
+    );
+  }
   // A masked word rise starts at opacity 0, so on an already-painted route it would hide the headline it
   // is supposed to introduce. Read it as written instead.
   if (painted) {

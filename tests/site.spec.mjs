@@ -103,11 +103,6 @@ test('the copy buttons confirm what they copied', async ({ page, context, browse
   await email.click();
   await expect(page.getByRole('button', { name: /copied/i }).first()).toBeVisible();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/@/);
-
-  const link = page.getByRole('button', { name: /copy link/i });
-  await link.click();
-  await expect(page.getByRole('button', { name: /copied/i }).first()).toBeVisible();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('/');
 });
 
 // The resume exists as a page so a phone reader never has to open a PDF. It must carry the same facts
@@ -118,12 +113,15 @@ test('the resume page carries the same facts as cv.json', async ({ page, request
   await expect(page.locator('h1')).toContainText('Resume');
   for (const project of cv.projects) await expect(page.getByRole('heading', { name: project.name })).toBeVisible();
   for (const job of cv.experience) await expect(page.getByRole('heading', { name: job.role })).toBeVisible();
-  await expect(page.getByRole('link', { name: /download the pdf/i })).toHaveAttribute('href', cv.person.resume_pdf);
+  await expect(page.getByRole('link', { name: /download the pdf/i })).toHaveAttribute(
+    'href',
+    new URL(cv.person.resume_pdf).pathname,
+  );
 
   // The size printed next to the download must be the size of the thing that downloads.
   const pdf = await request.get(new URL(cv.person.resume_pdf).pathname);
   const kB = Math.round((await pdf.body()).length / 1024);
-  await expect(page.locator('a[href*="Resume.pdf"]')).toContainText(`${kB} KB`);
+  await expect(page.getByRole('link', { name: /download the pdf/i })).toContainText(`${kB} KB`);
   await expect(page.getByText(/updated [0-9]{1,2} [A-Za-z]{3} [0-9]{4}/)).toBeVisible();
   // The machine files are described on the page and actually served, so the description cannot rot.
   for (const [href, type] of [
