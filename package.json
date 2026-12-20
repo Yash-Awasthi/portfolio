@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "node tools/tokens.mjs && node tools/fonts.mjs && node tools/cv.mjs && vite build && vite build --ssr src/entry-server.jsx --outDir .prerender --logLevel error && node tools/prerender.mjs && node tools/sitemap.mjs",
+    "build": "node tools/tokens.mjs && node tools/fonts.mjs && node tools/cv.mjs && node tools/sitemap.mjs && vite build && vite build --ssr src/entry-server.jsx --outDir .prerender --logLevel error && node tools/prerender.mjs",
     "preview": "vite preview",
     "lint": "eslint src tools tests --max-warnings=0",
     "assets:jolly": "node tools/jolly/compress.mjs",
