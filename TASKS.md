@@ -20,7 +20,11 @@
         he comes running back into the hero. While peeking he has a line for projects, links, the
         internship and each journey milestone.
 14. [x] Positions: Student Representative, Central Library Committee, NIT Raipur (Oct 2026 – present).
-15. [ ] Header hover: the nav lines still misbehave on hover; look again.
+15. [x] Header hover: the nav lines still misbehave on hover; look again.
+        Cause: `useActiveSection` ran while the lazy route was still loading, the one-viewport document tripped
+        the "at the bottom" rule, and Contact was marked current on the hero, so hovering any link showed two
+        underlines. The hook now ignores "at bottom" with no sections on the page and re-checks when the
+        document resizes.
 
 ## Drafts
 

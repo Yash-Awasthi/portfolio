@@ -7,7 +7,7 @@ on:
 # Actions are pinned by commit SHA with the tag they came from, so a moved tag cannot change what a
 # build runs. Resolved with `git ls-remote https://github.com/<repo> refs/tags/v4`.
 env:
-  NODE_VERSION: "22"
+  NODE_VERSION: '22'
 
 jobs:
   build:
@@ -91,3 +91,40 @@ jobs:
       # lint, the asset/model/contract checks, the build, and the prerender + meta check on what it wrote.
       - name: Check
         run: npm run check
+
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout@v7.0.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # actions/setup-node@v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Build
+        run: npm run build
+
+      # The layout, contrast, motion, print and slow-network promises are measured in a real browser, so
+      # they only hold if the same walk runs here as on a laptop.
+      - name: Browser checks
+        run: npm run check:browser
+
+      - name: End-to-end tests
+        run: npm run test:e2e
+
+      - name: Upload the Playwright report
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # actions/upload-artifact@v7.0.2
+        with:
+          name: playwright-report
+          path: reports/playwright
+          retention-days: 14

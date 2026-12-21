@@ -170,6 +170,22 @@ test('a section deep link lands on its section', async ({ page }) => {
   await expect(page.locator('#experience')).toBeInViewport();
 });
 
+// The header underline marks the section the reader is in: at the top of the hero nothing is underlined,
+// and on another route no home section link stays current.
+test('the nav highlight follows the section, not the previous route', async ({ page }) => {
+  await page.goto('/');
+  await page.waitForSelector('html[data-hydrated="true"]');
+  const current = page.locator('header nav a[aria-current="true"]');
+  await expect(current).toHaveCount(0);
+  await page.evaluate(() => window.scrollTo(0, document.getElementById('work').offsetTop + 200));
+  await expect(current).toHaveCount(1);
+  await expect(current).toHaveText('Work');
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await expect(current).toHaveText('Contact');
+  await page.goto('/resume');
+  await expect(current).toHaveCount(0);
+});
+
 // The work index filter is shareable state, not a local toggle: the chip, the URL and a reload all have
 // to agree, and project rows must stay ordinary links while the list narrows.
 test('the work filter narrows the index and the URL remembers it', async ({ page }) => {
