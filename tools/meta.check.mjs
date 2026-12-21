@@ -103,6 +103,12 @@ for (const loc of locs) {
 }
 assert.ok(readdirSync('public').includes('sitemap.xml'), 'sitemap.xml is not in public/');
 
+// A mistyped URL must land on the site's own 404 page, kept out of the index and without a canonical.
+const notFound = readFileSync('dist/404.html', 'utf8');
+assert.ok(notFound.includes('<meta name="robots" content="noindex" />'), 'dist/404.html is not marked noindex');
+assert.ok(!/rel="canonical"/.test(notFound), 'dist/404.html must not declare a canonical URL');
+assert.ok(!/__SITE_URL__|__SITE_NAME__/.test(notFound), 'dist/404.html still holds a placeholder');
+
 console.log(
   `meta ok (${pages.length} pages, ${locs.length} sitemap urls, canonical matches every route, origin ${SITE_URL})`,
 );

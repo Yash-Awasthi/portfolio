@@ -27,6 +27,6 @@ export const PROJECT_COLOURS = {
   'keyrouter': { accent: '#3367a8', tint: '#dfe6f1' },
   'open-board': { accent: '#7a4fc9', tint: '#ebe4f5' },
   'pokeio': { accent: '#c94a38', tint: '#f6e4e1' },
-  'warp-lane': { accent: '#d96b27', tint: '#f6e7dc' },
+  'warp-lane': { accent: '#d26520', tint: '#f6e7dc' },
   'lobiq': { accent: '#2a8a64', tint: '#dcede4' },
 };

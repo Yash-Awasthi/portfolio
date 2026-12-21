@@ -283,7 +283,7 @@ export const PROJECTS = [
     stack: ['Go', 'TypeScript', 'Cloudflare WARP', 'HTTP/CONNECT Proxy', 'OpenCode Plugin', 'PowerShell'],
     github: 'https://github.com/Yash-Awasthi/WarpLane',
     shape: 'lane',
-    color: '#d96b27',
+    color: '#d26520',
     tint: '#f6e7dc',
     overview:
       'Warp Lane gives OpenCode on Windows a scoped, fail-open Cloudflare WARP lane. A Go launcher owns a loopback HTTP/CONNECT proxy and bearer-authenticated control API, sets proxy variables strictly inside the OpenCode process tree, and uses an out-of-process reaper and crash journal so an unclean exit never leaves the machine or WARP stuck.',

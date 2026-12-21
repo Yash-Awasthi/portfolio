@@ -83,8 +83,10 @@ function structured(html, blocks) {
 // Every page is the same shell with its own meta tags, its own rendered markup and its own JSON-LD.
 const paths = [];
 async function page(file, meta) {
-  const root = '<div id="root">' + meta.markup + '</div>';
-  const html = structured(fill(shell, meta).replace(ROOT, root), meta.jsonld);
+  const html = structured(
+    fill(shell, meta).replace(ROOT, () => '<div id="root">' + meta.markup + '</div>'),
+    meta.jsonld,
+  );
   // Read back what was assembled: the Person block must survive and every block must parse.
   const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) =>
     JSON.parse(m[1]),
@@ -147,6 +149,22 @@ await page(join('dist', 'certifications', 'index.html'), {
   image: '/og.png',
   markup: await markup('/certifications'),
 });
+
+// Unknown URLs: Vercel serves dist/404.html with a 404 status instead of an empty body. It is the app's
+// NotFound page, marked noindex and with no canonical because it is not a destination.
+await page(join('dist', '404.html'), {
+  title: `Page not found | ${HOME_TITLE}`,
+  description: 'That page does not exist. Head back to the home page.',
+  path: '/404',
+  image: '/og.png',
+  markup: await markup('/404'),
+});
+const notFoundFile = 'dist/404.html';
+const notFoundHtml = readFileSync(notFoundFile, 'utf8')
+  .replace(/<link rel="canonical" href="[^"]*" \/>/, '<meta name="robots" content="noindex" />')
+  .replace(/<meta property="og:url" content="[^"]*" \/>/, '<meta property="og:url" content="' + SITE_URL + '/" />');
+writeFileSync(notFoundFile, notFoundHtml);
+paths.pop();
 
 // The home copy lives in index.html itself; only make sure it names this origin.
 await page('dist/index.html', {

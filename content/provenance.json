@@ -99,6 +99,46 @@
     "public/work/worldfin-640.webp": {
       "source": "Screenshot of the author's own project interface, captured by the author",
       "licence": "Own work, Yash Vaibhav Awasthi"
+    },
+    "public/og/open-board.png": {
+      "source": "Drawn from src/data.js by tools/og.mjs",
+      "licence": "Own work, Yash Vaibhav Awasthi"
+    },
+    "public/og/pokeio.png": {
+      "source": "Drawn from src/data.js by tools/og.mjs",
+      "licence": "Own work, Yash Vaibhav Awasthi"
+    },
+    "public/og/sign-setu.png": {
+      "source": "Drawn from src/data.js by tools/og.mjs",
+      "licence": "Own work, Yash Vaibhav Awasthi"
+    },
+    "public/og/warp-lane.png": {
+      "source": "Drawn from src/data.js by tools/og.mjs",
+      "licence": "Own work, Yash Vaibhav Awasthi"
+    },
+    "public/poster/open-board.webp": {
+      "source": "Rendered from this site's live 3D scene by tools/posters.mjs",
+      "licence": "Own work, Yash Vaibhav Awasthi"
+    },
+    "public/poster/pokeio.webp": {
+      "source": "Rendered from this site's live 3D scene by tools/posters.mjs",
+      "licence": "Own work, Yash Vaibhav Awasthi"
+    },
+    "public/poster/sign-setu.webp": {
+      "source": "Rendered from this site's live 3D scene by tools/posters.mjs",
+      "licence": "Own work, Yash Vaibhav Awasthi"
+    },
+    "public/poster/warp-lane.webp": {
+      "source": "Rendered from this site's live 3D scene by tools/posters.mjs",
+      "licence": "Own work, Yash Vaibhav Awasthi"
+    },
+    "public/work/open-board-1280.webp": {
+      "source": "Screenshot of the author's own project interface, captured by the author",
+      "licence": "Own work, Yash Vaibhav Awasthi"
+    },
+    "public/work/open-board-640.webp": {
+      "source": "Screenshot of the author's own project interface, captured by the author",
+      "licence": "Own work, Yash Vaibhav Awasthi"
     }
   }
 }

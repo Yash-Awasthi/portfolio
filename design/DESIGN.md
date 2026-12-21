@@ -38,7 +38,7 @@ Each work row is a stop in its project's tint; the journey has one stop per mile
 | KeyRouter | `#3367a8` | `#dfe6f1` |
 | Open-Board | `#7a4fc9` | `#ebe4f5` |
 | PokéIO | `#c94a38` | `#f6e4e1` |
-| Warp Lane | `#d96b27` | `#f6e7dc` |
+| Warp Lane | `#d26520` | `#f6e7dc` |
 | LobIQ | `#2a8a64` | `#dcede4` |
 
 Accents in small text are mixed 72% toward ink (`ink()` in `src/lib/tint.js`) to keep contrast.
