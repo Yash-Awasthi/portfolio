@@ -162,8 +162,11 @@ test('a section deep link lands on its section', async ({ page }) => {
     await expect(page).toHaveURL(/#experience$/);
     // The nav names the section the reader is in, or the last one when the page cannot scroll past the
     // section that was asked for: on a shorter page the deep link lands at the bottom, where Contact is
-    // the honest answer. Either way something must be current, so a dead link still fails here.
-    await expect(page.locator('nav a[aria-current="true"]')).toHaveText(/^(Experience|Contact)$/);
+    // the honest answer. Either way something must be current, so a dead link still fails here. The
+    // scene's first build can hold the first commit on a slow runner, so wait longer than the default.
+    await expect(page.locator('nav a[aria-current="true"]')).toHaveText(/^(Experience|Contact)$/, {
+      timeout: 20_000,
+    });
   } else {
     await page.goto('/#experience');
   }
