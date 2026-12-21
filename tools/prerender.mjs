@@ -1,8 +1,8 @@
 // Run with `node tools/prerender.mjs` after `vite build` (the build script does both). A link to a
 // project is read by chat clients and search crawlers that never run JavaScript, so each project route
 // gets its own static HTML: the built index.html with that project's title, description, canonical URL
-// and share card substituted in. Vercel serves the file before `vercel.json`'s rewrite, so the browser
-// still boots the same single-page app from the same assets.
+// and share card substituted in. Vercel serves the static file for its own path, so the browser still
+// boots the same single-page app from the same assets.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { PERSON, PROJECTS } from '../src/data.js';

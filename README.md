@@ -62,13 +62,14 @@ To add a project, append an entry to `PROJECTS` in `src/data.js` and give it its
 
 ## Deploy
 
-Vercel. `vercel.json` rewrites every path to `index.html` so unknown URLs render the site's own 404 with its
-navigation, and it carries the caching and security headers (a strict CSP, `nosniff`, `Referrer-Policy`,
-`Permissions-Policy`, HSTS). `tools/serve.mjs` serves `dist/` with the same rules, so the Playwright and axe
-checks exercise the real policy rather than a permissive local one.
+Vercel serves `dist/` as static files, so every real route resolves to its prerendered HTML without a
+rewrite. Unmatched URLs fall through to `dist/404.html`, built from the site's own NotFound page with a
+404 status and `noindex`. `vercel.json` carries the caching and security headers (a strict CSP, `nosniff`,
+`Referrer-Policy`, `Permissions-Policy`, HSTS). `tools/serve.mjs` serves `dist/` with the same rules, so
+the Playwright and axe checks exercise the real policy rather than a permissive local one.
 
 The build writes a static `dist/work/<slug>/index.html` per project for clients that do not run JavaScript;
-`rewrites` are applied after the filesystem check, so those files win for their own path.
+with no catch-all rewrite the static files are the route table.
 
 **Rollback.** Every deploy is immutable. To undo one: Vercel → the project → *Deployments* → the last
 deploy that was good → *⋯* → **Promote to Production**, which takes about ten seconds and needs no rebuild.
